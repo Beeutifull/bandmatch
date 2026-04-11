@@ -1,15 +1,20 @@
 import { notFound } from "next/navigation";
 import { getPublicProfile } from "@/actions/profile";
+import { isProfileSaved } from "@/actions/saved";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { AudioPlayer } from "@/components/profile/audio-player";
+import { SaveButton } from "@/components/profile/save-button";
 import Link from "next/link";
 
 export default async function ProfilePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const user = await getPublicProfile(id);
+  const [user, saved] = await Promise.all([
+    getPublicProfile(id),
+    isProfileSaved(id),
+  ]);
   if (!user) notFound();
 
   const profile = user.musicianProfile ?? user.bandProfile;
@@ -56,9 +61,12 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
               ))}
             </div>
           </div>
-          <Button asChild>
-            <Link href={`/poruke?to=${user.id}`}>Pošalji poruku</Link>
-          </Button>
+          <div className="flex items-center gap-2">
+            <SaveButton userId={user.id} initialSaved={saved} />
+            <Button asChild>
+              <Link href={`/poruke?to=${user.id}`}>Pošalji poruku</Link>
+            </Button>
+          </div>
         </CardContent>
       </Card>
 
