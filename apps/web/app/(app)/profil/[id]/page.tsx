@@ -33,107 +33,144 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
   const bp = user.bandProfile;
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
-      {/* Header */}
-      <Card>
-        <CardContent className="flex items-start gap-4 pt-6">
-          <Avatar className="h-20 w-20">
-            <AvatarImage src={user.image ?? ""} />
-            <AvatarFallback className="text-2xl">
-              {user.name?.charAt(0).toUpperCase() ?? "?"}
-            </AvatarFallback>
-          </Avatar>
-          <div className="flex-1">
-            <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-bold">{isMusician ? user.name : bp?.name}</h1>
-              {user.schoolVerification && (
-                <Badge variant="secondary">
-                  {user.schoolVerification.school.name}
-                </Badge>
+    <div className="max-w-3xl mx-auto space-y-6 pb-12">
+      {/* Header with gradient banner */}
+      <div className="bg-card border border-border rounded-2xl overflow-hidden">
+        {/* Gradient banner */}
+        <div className="h-[120px] bg-gradient-to-br from-primary/80 via-primary to-primary/60 relative" />
+
+        {/* Profile info overlapping banner */}
+        <div className="px-6 pb-6">
+          {/* Avatar overlapping bottom of banner */}
+          <div className="-mt-10 mb-4">
+            <Avatar className="h-20 w-20 bg-card border-4 border-card rounded-full">
+              <AvatarImage src={user.image ?? ""} />
+              <AvatarFallback className="text-2xl bg-card">
+                {user.name?.charAt(0).toUpperCase() ?? "?"}
+              </AvatarFallback>
+            </Avatar>
+          </div>
+
+          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+            <div className="space-y-2">
+              {/* Name + verification badge */}
+              <div className="flex items-center gap-2">
+                <h1 className="font-bold text-xl">{isMusician ? user.name : bp?.name}</h1>
+                {user.schoolVerification && (
+                  <span className="bg-[#e7c021] text-white rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold shrink-0" title={user.schoolVerification.school.name}>
+                    &#10003;
+                  </span>
+                )}
+              </div>
+
+              {/* City */}
+              <p className="text-muted-foreground">{profile.city}</p>
+
+              {/* Instrument badges */}
+              {isMusician && mp && (
+                <div className="flex flex-wrap gap-1.5 mt-1">
+                  {mp.instruments.map((mi) => (
+                    <span
+                      key={mi.id}
+                      className="inline-flex items-center gap-1 bg-primary/10 text-primary rounded-lg px-2.5 py-1 text-sm font-medium"
+                    >
+                      {mi.isPrimary && <span className="text-xs">&#9733;</span>}
+                      {mi.instrument.name}
+                    </span>
+                  ))}
+                </div>
               )}
-            </div>
-            <p className="text-muted-foreground">{profile.city}</p>
-            {isMusician && mp && (
-              <div className="flex flex-wrap gap-1 mt-2">
-                {mp.instruments.map((mi) => (
-                  <Badge key={mi.id} variant="outline">
-                    {mi.instrument.name}
-                    {mi.isPrimary && " \u2605"}
-                  </Badge>
+
+              {/* Genre tags */}
+              <div className="flex flex-wrap gap-1.5 mt-1">
+                {(isMusician ? mp!.genres : bp!.genres).map((g) => (
+                  <span
+                    key={g.genreId}
+                    className="bg-secondary text-secondary-foreground rounded-md px-2.5 py-1 text-sm"
+                  >
+                    {g.genre.name}
+                  </span>
                 ))}
               </div>
-            )}
-            <div className="flex flex-wrap gap-1 mt-2">
-              {(isMusician ? mp!.genres : bp!.genres).map((g) => (
-                <Badge key={g.genreId}>{g.genre.name}</Badge>
-              ))}
+            </div>
+
+            {/* Action buttons */}
+            <div className="flex items-center gap-2 shrink-0">
+              {!isOwnProfile && <ReportButton reportedId={user.id} />}
+              <SaveButton userId={user.id} initialSaved={saved} />
+              <Button asChild className="bg-accent text-accent-foreground font-bold rounded-xl">
+                <Link href={`/poruke?to=${user.id}`}>Pošalji poruku</Link>
+              </Button>
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            {!isOwnProfile && <ReportButton reportedId={user.id} />}
-            <SaveButton userId={user.id} initialSaved={saved} />
-            <Button asChild>
-              <Link href={`/poruke?to=${user.id}`}>Pošalji poruku</Link>
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
       {/* Bio */}
-      <Card>
-        <CardHeader><h2 className="text-lg font-semibold">O {isMusician ? "meni" : "bendu"}</h2></CardHeader>
-        <CardContent>
-          <p className="whitespace-pre-wrap">{profile.bio}</p>
-        </CardContent>
-      </Card>
+      <div className="bg-card border border-border rounded-2xl p-6">
+        <h2 className="text-lg font-semibold mb-3">O {isMusician ? "meni" : "bendu"}</h2>
+        <p className="whitespace-pre-wrap text-sm leading-relaxed">{profile.bio}</p>
+      </div>
 
       {/* Audio/Video */}
       {user.media.length > 0 && (
-        <Card>
-          <CardHeader><h2 className="text-lg font-semibold">Snimci</h2></CardHeader>
-          <CardContent className="space-y-2">
+        <div className="bg-card border border-border rounded-2xl overflow-hidden">
+          <div className="p-6 pb-0">
+            <h2 className="text-lg font-semibold mb-3">Snimci</h2>
+          </div>
+          <div className="p-6 pt-0 space-y-2">
             {user.media
               .filter((m) => m.type === "AUDIO")
               .map((m) => (
                 <AudioPlayer key={m.id} src={m.url} title={m.title ?? undefined} />
               ))}
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       )}
 
       {/* Band: What we need */}
       {bp && bp.instrumentNeeds.length > 0 && (
-        <Card>
-          <CardHeader><h2 className="text-lg font-semibold">Tražimo</h2></CardHeader>
-          <CardContent className="space-y-2">
+        <div className="bg-card border border-border rounded-2xl p-6">
+          <h2 className="text-lg font-semibold mb-3">Tražimo</h2>
+          <div className="space-y-3">
             {bp.instrumentNeeds.map((need) => (
               <div key={need.id} className="flex items-center gap-2">
-                <Badge variant={need.urgency === "HIGH" ? "destructive" : "secondary"}>
+                <span
+                  className={`inline-flex items-center rounded-md px-2.5 py-1 text-sm font-medium ${
+                    need.urgency === "HIGH"
+                      ? "bg-destructive/10 text-destructive"
+                      : "bg-secondary text-secondary-foreground"
+                  }`}
+                >
                   {need.instrument.name}
-                </Badge>
-                {need.description && <span className="text-sm text-muted-foreground">{need.description}</span>}
+                </span>
+                {need.description && (
+                  <span className="text-sm text-muted-foreground">{need.description}</span>
+                )}
               </div>
             ))}
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       )}
 
       {/* Reviews */}
       {user.reviewsReceived.length > 0 && (
-        <Card>
-          <CardHeader><h2 className="text-lg font-semibold">Recenzije</h2></CardHeader>
-          <CardContent className="space-y-4">
+        <div className="bg-card border border-border rounded-2xl p-6">
+          <h2 className="text-lg font-semibold mb-4">Recenzije</h2>
+          <div className="space-y-4">
             {user.reviewsReceived.map((review) => (
-              <div key={review.id} className="border-b pb-3 last:border-0">
+              <div key={review.id} className="border-b border-border pb-4 last:border-0 last:pb-0">
                 <div className="flex items-center gap-2">
-                  <span className="font-medium">{review.reviewer.name}</span>
-                  <span className="text-yellow-500">{"\u2605".repeat(review.rating)}</span>
+                  <span className="font-bold">{review.reviewer.name}</span>
+                  <span className="text-[#e7c021]">{"\u2605".repeat(review.rating)}</span>
                 </div>
-                {review.text && <p className="text-sm mt-1">{review.text}</p>}
+                {review.text && (
+                  <p className="text-sm mt-1 text-muted-foreground">{review.text}</p>
+                )}
               </div>
             ))}
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       )}
 
       {/* Review Form */}
