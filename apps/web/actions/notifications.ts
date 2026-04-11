@@ -6,7 +6,7 @@ import { sendNotificationEmail } from "@/lib/email";
 
 export async function createNotification(
   userId: string,
-  type: "NEW_MESSAGE" | "NEW_MATCH" | "PROFILE_VIEW" | "EVENT_REMINDER" | "REVIEW_RECEIVED" | "SCHOOL_VERIFIED",
+  type: "NEW_MESSAGE" | "NEW_MATCH" | "PROFILE_VIEW" | "EVENT_REMINDER" | "REVIEW_RECEIVED" | "SCHOOL_VERIFIED" | "BAND_INVITE" | "BAND_ACCEPTED",
   title: string,
   body: string,
   link?: string
