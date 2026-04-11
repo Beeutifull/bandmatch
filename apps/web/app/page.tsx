@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
+import { Users, Music2, Handshake, GraduationCap, ArrowRight } from "lucide-react";
 
 export default async function HomePage() {
   const [musicianCount, bandCount, schoolCount] = await Promise.all([
@@ -43,7 +44,7 @@ export default async function HomePage() {
                 href="/registracija"
                 className="inline-flex items-center bg-[#88cb10] text-[#0c0a10] px-7 py-3.5 rounded-xl text-base font-bold transition-all hover:bg-[#7ab80e] hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(136,203,16,0.3)]"
               >
-                Registruj se besplatno
+                Registruj se besplatno <ArrowRight className="h-5 w-5 ml-2" />
               </Link>
               <Link
                 href="/pretraga"
@@ -105,14 +106,17 @@ export default async function HomePage() {
       <section className="bg-card border-b border-border">
         <div className="max-w-4xl mx-auto flex justify-center gap-12 md:gap-20 py-10 px-6">
           <div className="text-center">
+            <Users className="h-5 w-5 text-muted-foreground mx-auto mb-1" />
             <div className="text-3xl md:text-4xl font-black text-primary tracking-tight">{musicianCount}</div>
             <div className="text-sm text-muted-foreground mt-1 font-medium">Muzičara</div>
           </div>
           <div className="text-center">
+            <Music2 className="h-5 w-5 text-muted-foreground mx-auto mb-1" />
             <div className="text-3xl md:text-4xl font-black text-primary tracking-tight">{bandCount}</div>
             <div className="text-sm text-muted-foreground mt-1 font-medium">Bendova</div>
           </div>
           <div className="text-center">
+            <GraduationCap className="h-5 w-5 text-muted-foreground mx-auto mb-1" />
             <div className="text-3xl md:text-4xl font-black text-[#88cb10] tracking-tight">{schoolCount}</div>
             <div className="text-sm text-muted-foreground mt-1 font-medium">Partner škola</div>
           </div>
@@ -240,14 +244,14 @@ export default async function HomePage() {
           href="/registracija"
           className="inline-flex items-center bg-[#88cb10] text-[#0c0a10] px-9 py-4 rounded-xl text-lg font-bold transition-all hover:bg-[#7ab80e] hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(136,203,16,0.3)]"
         >
-          Registruj se besplatno
+          Registruj se besplatno <ArrowRight className="h-5 w-5 ml-2" />
         </Link>
       </section>
 
       {/* ===== FOOTER ===== */}
       <footer className="border-t border-border py-8 px-6 text-center">
         <p className="text-sm text-muted-foreground">
-          BandMatch © 2026 · Uslovi korišćenja · Politika privatnosti
+          BandMatch © 2026 · <span>Uslovi korišćenja</span> · <span>Politika privatnosti</span>
         </p>
       </footer>
     </div>

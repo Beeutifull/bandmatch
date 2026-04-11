@@ -12,6 +12,7 @@ import { SaveButton } from "@/components/profile/save-button";
 import { ReviewForm } from "@/components/profile/review-form";
 import { ReportButton } from "@/components/profile/report-button";
 import Link from "next/link";
+import { ArrowLeft, MessageCircle, User } from "lucide-react";
 
 export default async function ProfilePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -34,6 +35,10 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
 
   return (
     <div className="space-y-6 pb-12">
+      <Link href="/pretraga" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary mb-4">
+        <ArrowLeft className="h-4 w-4" /> Nazad na pretragu
+      </Link>
+
       {/* Header with gradient banner */}
       <div className="bg-card border border-border rounded-2xl overflow-hidden">
         {/* Gradient banner */}
@@ -99,7 +104,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
               {!isOwnProfile && <ReportButton reportedId={user.id} />}
               <SaveButton userId={user.id} initialSaved={saved} />
               <Button asChild className="bg-accent text-accent-foreground font-bold rounded-xl">
-                <Link href={`/poruke?to=${user.id}`}>Pošalji poruku</Link>
+                <Link href={`/poruke?to=${user.id}`}><MessageCircle className="h-4 w-4 mr-1.5 inline" />Pošalji poruku</Link>
               </Button>
             </div>
           </div>
@@ -108,7 +113,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
 
       {/* Bio */}
       <div className="bg-card border border-border rounded-2xl p-6">
-        <h2 className="text-lg font-semibold mb-3">O {isMusician ? "meni" : "bendu"}</h2>
+        <h2 className="text-lg font-semibold mb-3 flex items-center gap-2"><User className="h-4 w-4" />O {isMusician ? "meni" : "bendu"}</h2>
         <p className="whitespace-pre-wrap text-sm leading-relaxed">{profile.bio}</p>
       </div>
 

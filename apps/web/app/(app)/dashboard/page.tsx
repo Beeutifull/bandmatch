@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { getMatchesForMusician, getMatchesForBand } from "@/lib/matching";
 import Link from "next/link";
+import { Star, MessageCircle, Eye, MapPin } from "lucide-react";
 
 const INSTRUMENT_EMOJI: Record<string, string> = {
   gitara: "🎸",
@@ -201,6 +202,7 @@ export default async function DashboardPage() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Recommendations */}
         <div className="rounded-2xl border border-border bg-card p-5 transition-all hover:-translate-y-0.5 hover:shadow-lg hover:border-primary/40">
+          <Star className="h-4 w-4 text-muted-foreground mb-1" />
           <p className="text-sm text-muted-foreground mb-1">Preporuke</p>
           <p className="text-3xl font-bold text-purple-400">
             {matches.length}
@@ -214,6 +216,7 @@ export default async function DashboardPage() {
 
         {/* Messages */}
         <div className="rounded-2xl border border-border bg-card p-5 transition-all hover:-translate-y-0.5 hover:shadow-lg hover:border-primary/40">
+          <MessageCircle className="h-4 w-4 text-muted-foreground mb-1" />
           <p className="text-sm text-muted-foreground mb-1">Poruke</p>
           <p className="text-3xl font-bold text-green-400">{unreadCount}</p>
           {unreadCount > 0 && (
@@ -225,6 +228,7 @@ export default async function DashboardPage() {
 
         {/* Profile views (placeholder) */}
         <div className="rounded-2xl border border-border bg-card p-5 transition-all hover:-translate-y-0.5 hover:shadow-lg hover:border-primary/40">
+          <Eye className="h-4 w-4 text-muted-foreground mb-1" />
           <p className="text-sm text-muted-foreground mb-1">Pregledi profila</p>
           <p className="text-3xl font-bold text-amber-400">--</p>
           <p className="text-xs text-amber-400/70 mt-1">uskoro</p>
@@ -232,6 +236,7 @@ export default async function DashboardPage() {
 
         {/* City */}
         <div className="rounded-2xl border border-border bg-card p-5 transition-all hover:-translate-y-0.5 hover:shadow-lg hover:border-primary/40">
+          <MapPin className="h-4 w-4 text-muted-foreground mb-1" />
           <p className="text-sm text-muted-foreground mb-1">U tvom gradu</p>
           <p className="text-3xl font-bold text-primary">{newInCity.length}</p>
           {newInCity.length > 0 && (

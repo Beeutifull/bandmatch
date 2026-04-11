@@ -17,6 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { ChevronLeft, ChevronRight, Check } from "lucide-react";
 import { upsertBandProfile } from "@/actions/profile";
 
 interface BandFormProps {
@@ -244,12 +245,12 @@ export function BandForm({ genres, instruments, existing }: BandFormProps) {
             Korak {step} od {TOTAL_STEPS}
           </span>
           <span className="text-sm font-normal text-muted-foreground">
-            {step === 1 && "Osnovne informacije"}
-            {step === 2 && "Žanrovi"}
-            {step === 3 && "Tražimo"}
-            {step === 4 && "Detalji"}
-            {step === 5 && "Mediji"}
-            {step === 6 && "Linkovi"}
+            {step === 1 && "🎤 Osnovne informacije"}
+            {step === 2 && "🎵 Žanrovi"}
+            {step === 3 && "🔍 Tražimo"}
+            {step === 4 && "⚙️ Detalji"}
+            {step === 5 && "📸 Mediji"}
+            {step === 6 && "🔗 Linkovi"}
           </span>
         </CardTitle>
         {/* Progress bar */}
@@ -579,11 +580,11 @@ export function BandForm({ genres, instruments, existing }: BandFormProps) {
             onClick={handleBack}
             disabled={step === 1}
           >
-            Nazad
+            <ChevronLeft className="h-4 w-4 mr-1" /> Nazad
           </Button>
           {step < TOTAL_STEPS ? (
             <Button type="button" className="bg-primary" onClick={handleNext}>
-              Dalje
+              Dalje <ChevronRight className="h-4 w-4 ml-1" />
             </Button>
           ) : (
             <Button
@@ -592,7 +593,7 @@ export function BandForm({ genres, instruments, existing }: BandFormProps) {
               onClick={handleSave}
               disabled={isPending}
             >
-              {isPending ? "Čuvanje..." : "Sačuvaj profil"}
+              <Check className="h-4 w-4 mr-1" /> {isPending ? "Čuvanje..." : "Sačuvaj profil"}
             </Button>
           )}
         </div>

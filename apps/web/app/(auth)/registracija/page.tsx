@@ -8,10 +8,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { register } from "@/actions/auth";
+import { Eye, EyeOff, UserPlus } from "lucide-react";
 
 export default function RegisterPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [userType, setUserType] = useState<"MUSICIAN" | "BAND">("MUSICIAN");
 
   async function handleSubmit(formData: FormData) {
@@ -96,14 +98,19 @@ export default function RegisterPage() {
 
           <div className="space-y-2">
             <Label htmlFor="password">Lozinka</Label>
-            <Input id="password" name="password" type="password" required />
+            <div className="relative">
+              <Input id="password" name="password" type={showPassword ? "text" : "password"} required />
+              <button type="button" className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground" onClick={() => setShowPassword(!showPassword)}>
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
             <p className="text-xs text-muted-foreground">
               Min 8 karaktera, veliko slovo i broj
             </p>
           </div>
 
           <Button type="submit" className="w-full bg-accent text-accent-foreground font-bold hover:bg-accent/90" disabled={loading}>
-            {loading ? "Registracija..." : "Registruj se"}
+            {loading ? "Registracija..." : <><UserPlus className="h-4 w-4 mr-2" /> Registruj se</>}
           </Button>
         </form>
 

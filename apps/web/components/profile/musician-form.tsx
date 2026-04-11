@@ -17,6 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { ChevronLeft, ChevronRight, Check } from "lucide-react";
 import { upsertMusicianProfile } from "@/actions/profile";
 
 interface MusicianFormProps {
@@ -298,12 +299,12 @@ export function MusicianForm({
             Korak {step} od {TOTAL_STEPS}
           </span>
           <span className="text-sm font-normal text-muted-foreground">
-            {step === 1 && "Osnovne informacije"}
-            {step === 2 && "Instrumenti"}
-            {step === 3 && "Žanrovi"}
-            {step === 4 && "Preferencije"}
-            {step === 5 && "Mediji"}
-            {step === 6 && "Linkovi"}
+            {step === 1 && "🎤 Osnovne informacije"}
+            {step === 2 && "🎸 Instrumenti"}
+            {step === 3 && "🎵 Žanrovi"}
+            {step === 4 && "⚙️ Preferencije"}
+            {step === 5 && "📸 Mediji"}
+            {step === 6 && "🔗 Linkovi"}
           </span>
         </CardTitle>
         {/* Progress bar */}
@@ -632,11 +633,11 @@ export function MusicianForm({
             onClick={handleBack}
             disabled={step === 1}
           >
-            Nazad
+            <ChevronLeft className="h-4 w-4 mr-1" /> Nazad
           </Button>
           {step < TOTAL_STEPS ? (
             <Button type="button" className="bg-primary" onClick={handleNext}>
-              Dalje
+              Dalje <ChevronRight className="h-4 w-4 ml-1" />
             </Button>
           ) : (
             <Button
@@ -645,7 +646,7 @@ export function MusicianForm({
               onClick={handleSave}
               disabled={isPending}
             >
-              {isPending ? "Čuvanje..." : "Sačuvaj profil"}
+              <Check className="h-4 w-4 mr-1" /> {isPending ? "Čuvanje..." : "Sačuvaj profil"}
             </Button>
           )}
         </div>

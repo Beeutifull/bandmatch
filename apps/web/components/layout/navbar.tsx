@@ -15,12 +15,13 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { MobileNav } from "./mobile-nav";
 import { NotificationBell } from "./notification-bell";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { LayoutDashboard, Search, MessageCircle, Calendar } from "lucide-react";
 
 const navLinks = [
-  { href: "/dashboard", label: "Dashboard" },
-  { href: "/pretraga", label: "Pretraga" },
-  { href: "/poruke", label: "Poruke" },
-  { href: "/dogadjaji", label: "Događaji" },
+  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/pretraga", label: "Pretraga", icon: Search },
+  { href: "/poruke", label: "Poruke", icon: MessageCircle },
+  { href: "/dogadjaji", label: "Događaji", icon: Calendar },
 ];
 
 export function Navbar() {
@@ -47,12 +48,13 @@ export function Navbar() {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={
+                  className={`flex items-center gap-1.5 ${
                     pathname === link.href
                       ? "text-primary font-semibold transition-colors"
                       : "text-muted-foreground transition-colors hover:text-foreground/80"
-                  }
+                  }`}
                 >
+                  <link.icon className="h-4 w-4" />
                   {link.label}
                 </Link>
               ))}
