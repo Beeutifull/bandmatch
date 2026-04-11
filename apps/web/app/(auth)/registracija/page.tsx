@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
 import { register } from "@/actions/auth";
 
 export default function RegisterPage() {
@@ -27,26 +26,25 @@ export default function RegisterPage() {
   }
 
   return (
-    <Card>
+    <Card className="border-primary/20 shadow-xl shadow-primary/5">
       <CardHeader className="text-center">
         <CardTitle className="text-2xl">Registracija</CardTitle>
         <CardDescription>Napravi nalog na BandMatch</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="grid grid-cols-2 gap-2">
-          <Button variant="outline" onClick={() => signIn("google", { callbackUrl: "/dashboard" })}>
+          <Button variant="outline" className="hover:border-primary/40" onClick={() => signIn("google", { callbackUrl: "/dashboard" })}>
             Google
           </Button>
-          <Button variant="outline" onClick={() => signIn("facebook", { callbackUrl: "/dashboard" })}>
+          <Button variant="outline" className="hover:border-primary/40" onClick={() => signIn("facebook", { callbackUrl: "/dashboard" })}>
             Facebook
           </Button>
         </div>
 
-        <div className="relative">
-          <Separator />
-          <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-background px-2 text-xs text-muted-foreground">
-            ili
-          </span>
+        <div className="relative flex items-center gap-3">
+          <div className="h-px flex-1 bg-gradient-to-r from-transparent via-border to-primary/20" />
+          <span className="text-xs text-muted-foreground">ili</span>
+          <div className="h-px flex-1 bg-gradient-to-l from-transparent via-border to-primary/20" />
         </div>
 
         <form action={handleSubmit} className="space-y-4">
@@ -58,21 +56,29 @@ export default function RegisterPage() {
 
           <div className="space-y-2">
             <Label>Ja sam</Label>
-            <div className="grid grid-cols-2 gap-2">
-              <Button
+            <div className="flex rounded-full border border-primary/20 p-1">
+              <button
                 type="button"
-                variant={userType === "MUSICIAN" ? "default" : "outline"}
+                className={`flex-1 rounded-full px-4 py-2 text-sm font-medium transition-all ${
+                  userType === "MUSICIAN"
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
                 onClick={() => setUserType("MUSICIAN")}
               >
                 Muzičar
-              </Button>
-              <Button
+              </button>
+              <button
                 type="button"
-                variant={userType === "BAND" ? "default" : "outline"}
+                className={`flex-1 rounded-full px-4 py-2 text-sm font-medium transition-all ${
+                  userType === "BAND"
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
                 onClick={() => setUserType("BAND")}
               >
                 Bend
-              </Button>
+              </button>
             </div>
           </div>
 
@@ -96,14 +102,14 @@ export default function RegisterPage() {
             </p>
           </div>
 
-          <Button type="submit" className="w-full" disabled={loading}>
+          <Button type="submit" className="w-full bg-accent text-accent-foreground font-bold hover:bg-accent/90" disabled={loading}>
             {loading ? "Registracija..." : "Registruj se"}
           </Button>
         </form>
 
         <p className="text-center text-sm text-muted-foreground">
           Već imaš nalog?{" "}
-          <Link href="/prijava" className="underline underline-offset-4 hover:text-primary">
+          <Link href="/prijava" className="text-primary underline underline-offset-4 hover:text-primary/80">
             Prijavi se
           </Link>
         </p>
