@@ -51,11 +51,6 @@ export async function upsertMusicianProfile(data: unknown) {
       },
     });
 
-    await db.user.update({
-      where: { id: session.user.id },
-      data: { type: "MUSICIAN" },
-    });
-
     revalidatePath("/profil");
     revalidatePath("/dashboard");
     return { success: true, profileId: session.user.id };
