@@ -1,0 +1,36 @@
+import { getGenres, getInstruments, getMyProfile } from "@/actions/profile";
+import { MusicianForm } from "@/components/profile/musician-form";
+import { auth } from "@/lib/auth";
+import { redirect } from "next/navigation";
+
+export default async function EditProfilePage() {
+  const session = await auth();
+  if (!session?.user) redirect("/prijava");
+
+  const [genres, instruments, profile] = await Promise.all([
+    getGenres(),
+    getInstruments(),
+    getMyProfile(),
+  ]);
+
+  const userType = profile?.type ?? "MUSICIAN";
+
+  return (
+    <div className="max-w-2xl mx-auto">
+      <h1 className="text-2xl font-bold mb-6">
+        {profile?.musicianProfile || profile?.bandProfile
+          ? "Izmeni profil"
+          : "Napravi profil"}
+      </h1>
+      {userType === "MUSICIAN" ? (
+        <MusicianForm
+          genres={genres}
+          instruments={instruments}
+          existing={profile?.musicianProfile}
+        />
+      ) : (
+        <p className="text-muted-foreground">Band form dolazi uskoro.</p>
+      )}
+    </div>
+  );
+}
