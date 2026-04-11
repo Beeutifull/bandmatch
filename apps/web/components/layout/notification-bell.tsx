@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useTransition } from "react";
 import { Bell } from "lucide-react";
+import { getSocket } from "@/lib/socket-client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -29,6 +30,21 @@ export function NotificationBell({ initialCount = 0 }: NotificationBellProps) {
 
   useEffect(() => {
     getUnreadCount().then(setCount);
+  }, []);
+
+  // Real-time notification updates via Socket.io
+  useEffect(() => {
+    const socket = getSocket();
+
+    const handleNewNotification = () => {
+      setCount((prev) => prev + 1);
+    };
+
+    socket.on("notification:new", handleNewNotification);
+
+    return () => {
+      socket.off("notification:new", handleNewNotification);
+    };
   }, []);
 
   async function loadNotifications() {

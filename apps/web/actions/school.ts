@@ -3,6 +3,7 @@
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
+import { createNotification } from "./notifications";
 
 export async function getSchoolBySlug(slug: string) {
   return db.schoolPartner.findUnique({
@@ -61,6 +62,14 @@ export async function verifyStudentCode(code: string) {
       program: "Vocal",
     },
   });
+
+  await createNotification(
+    session.user.id,
+    "SCHOOL_VERIFIED",
+    `Verifikacija uspešna — ${school.name}`,
+    "Tvoj profil je sada verifikovan. Badge je dodat.",
+    `/profil/${session.user.id}`
+  );
 
   revalidatePath(`/profil/${session.user.id}`);
   return { success: true };

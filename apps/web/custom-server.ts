@@ -53,6 +53,9 @@ app.prepare().then(async () => {
   io.on("connection", (socket) => {
     console.log(`Socket connected: ${socket.data.userId}`);
 
+    // Join user-specific room for notifications
+    socket.join(`user:${socket.data.userId}`);
+
     socket.on("join-conversation", (conversationId: string) => {
       socket.join(`conversation:${conversationId}`);
     });

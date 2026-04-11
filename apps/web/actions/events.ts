@@ -5,6 +5,7 @@ import { auth } from "@/lib/auth";
 import { eventSchema } from "@/lib/validators";
 import { revalidatePath } from "next/cache";
 import type { z } from "zod";
+import { createNotification } from "./notifications";
 
 type EventInput = z.input<typeof eventSchema>;
 
@@ -119,6 +120,27 @@ export async function toggleRSVP(eventId: string, status: "GOING" | "INTERESTED"
       status,
     },
   });
+
+  if (status !== "NOT_GOING") {
+    const event = await db.event.findUnique({
+      where: { id: eventId },
+      select: { creatorId: true, title: true },
+    });
+    if (event && event.creatorId !== session.user.id) {
+      const userName = (await db.user.findUnique({
+        where: { id: session.user.id },
+        select: { name: true },
+      }))?.name || "Korisnik";
+
+      await createNotification(
+        event.creatorId,
+        "EVENT_REMINDER",
+        `${userName} ${status === "GOING" ? "dolazi" : "je zainteresovan"}`,
+        `Za događaj: ${event.title}`,
+        `/dogadjaji/${eventId}`
+      );
+    }
+  }
 
   revalidatePath(`/dogadjaji/${eventId}`);
   revalidatePath("/dogadjaji");

@@ -3,6 +3,7 @@
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { sendNotificationEmail } from "@/lib/email";
+import { getIO } from "@/lib/socket";
 
 export async function createNotification(
   userId: string,
@@ -14,6 +15,11 @@ export async function createNotification(
   const notification = await db.notification.create({
     data: { userId, type, title, body, link },
   });
+
+  const io = getIO();
+  if (io) {
+    io.to(`user:${userId}`).emit("notification:new", notification);
+  }
 
   if (type === "NEW_MESSAGE" || type === "NEW_MATCH") {
     const user = await db.user.findUnique({

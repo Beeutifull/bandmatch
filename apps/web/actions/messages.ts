@@ -4,6 +4,7 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getIO } from "@/lib/socket";
 import { messageSchema } from "@/lib/validators";
+import { createNotification } from "./notifications";
 
 export async function getOrCreateConversation(otherUserId: string) {
   const session = await auth();
@@ -82,6 +83,24 @@ export async function sendMessage(data: { conversationId: string; content: strin
     },
     data: { lastReadAt: new Date() },
   });
+
+  // Notify recipients
+  const recipients = await db.conversationParticipant.findMany({
+    where: {
+      conversationId: parsed.conversationId,
+      userId: { not: session.user.id },
+    },
+  });
+
+  for (const r of recipients) {
+    await createNotification(
+      r.userId,
+      "NEW_MESSAGE",
+      `Poruka od ${message.sender.name}`,
+      parsed.content.substring(0, 100),
+      `/poruke/${parsed.conversationId}`
+    );
+  }
 
   // Emit via Socket.io
   const io = getIO();
