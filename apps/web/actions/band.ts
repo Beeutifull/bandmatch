@@ -1,0 +1,221 @@
+"use server";
+
+import { db } from "@/lib/db";
+import { auth } from "@/lib/auth";
+import { bandSchema } from "@/lib/validators";
+import { revalidatePath } from "next/cache";
+import type { z } from "zod";
+
+type BandInput = z.input<typeof bandSchema>;
+
+export async function createBand(data: BandInput) {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return { error: "Morate biti prijavljeni." };
+  }
+
+  const parsed = bandSchema.safeParse(data);
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0].message };
+  }
+
+  const { genreIds, instrumentNeeds, ...bandData } = parsed.data;
+
+  const band = await db.band.create({
+    data: {
+      ...bandData,
+      createdById: session.user.id,
+      members: {
+        create: {
+          userId: session.user.id,
+          role: "ADMIN",
+        },
+      },
+      genres: {
+        create: genreIds.map((genreId) => ({ genreId })),
+      },
+      instrumentNeeds: {
+        create: instrumentNeeds.map((need) => ({
+          instrumentId: need.instrumentId,
+          description: need.description,
+          urgency: need.urgency,
+        })),
+      },
+    },
+  });
+
+  revalidatePath("/bendovi");
+  return { success: true, bandId: band.id };
+}
+
+export async function updateBand(bandId: string, data: BandInput) {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return { error: "Morate biti prijavljeni." };
+  }
+
+  const member = await db.bandMember.findUnique({
+    where: { bandId_userId: { bandId, userId: session.user.id } },
+  });
+
+  if (!member || member.role !== "ADMIN") {
+    return { error: "Nemate dozvolu za izmenu ovog benda." };
+  }
+
+  const parsed = bandSchema.safeParse(data);
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0].message };
+  }
+
+  const { genreIds, instrumentNeeds, ...bandData } = parsed.data;
+
+  await db.$transaction([
+    db.bandGenre.deleteMany({ where: { bandId } }),
+    db.bandInstrumentNeed.deleteMany({ where: { bandId } }),
+    db.band.update({
+      where: { id: bandId },
+      data: {
+        ...bandData,
+        genres: {
+          create: genreIds.map((genreId) => ({ genreId })),
+        },
+        instrumentNeeds: {
+          create: instrumentNeeds.map((need) => ({
+            instrumentId: need.instrumentId,
+            description: need.description,
+            urgency: need.urgency,
+          })),
+        },
+      },
+    }),
+  ]);
+
+  revalidatePath("/bendovi");
+  revalidatePath(`/bendovi/${bandId}`);
+  return { success: true };
+}
+
+export async function deleteBand(bandId: string) {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return { error: "Morate biti prijavljeni." };
+  }
+
+  const member = await db.bandMember.findUnique({
+    where: { bandId_userId: { bandId, userId: session.user.id } },
+  });
+
+  if (!member || member.role !== "ADMIN") {
+    return { error: "Nemate dozvolu za brisanje ovog benda." };
+  }
+
+  await db.band.delete({ where: { id: bandId } });
+
+  revalidatePath("/bendovi");
+  return { success: true };
+}
+
+export async function removeMember(bandId: string, userId: string) {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return { error: "Morate biti prijavljeni." };
+  }
+
+  if (userId === session.user.id) {
+    return { error: "Ne možete ukloniti sebe. Koristite opciju napuštanja benda." };
+  }
+
+  const member = await db.bandMember.findUnique({
+    where: { bandId_userId: { bandId, userId: session.user.id } },
+  });
+
+  if (!member || member.role !== "ADMIN") {
+    return { error: "Nemate dozvolu za uklanjanje članova." };
+  }
+
+  await db.bandMember.delete({
+    where: { bandId_userId: { bandId, userId } },
+  });
+
+  revalidatePath("/bendovi");
+  revalidatePath(`/bendovi/${bandId}`);
+  return { success: true };
+}
+
+export async function leaveBand(bandId: string) {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return { error: "Morate biti prijavljeni." };
+  }
+
+  const member = await db.bandMember.findUnique({
+    where: { bandId_userId: { bandId, userId: session.user.id } },
+  });
+
+  if (!member) {
+    return { error: "Niste član ovog benda." };
+  }
+
+  if (member.role === "ADMIN") {
+    return { error: "Admin ne može napustiti bend. Obrišite bend umesto toga." };
+  }
+
+  await db.bandMember.delete({
+    where: { bandId_userId: { bandId, userId: session.user.id } },
+  });
+
+  revalidatePath("/bendovi");
+  revalidatePath(`/bendovi/${bandId}`);
+  return { success: true };
+}
+
+export async function getBand(bandId: string) {
+  const band = await db.band.findUnique({
+    where: { id: bandId },
+    include: {
+      genres: {
+        include: { genre: true },
+      },
+      instrumentNeeds: {
+        include: { instrument: true },
+      },
+      members: {
+        include: {
+          user: true,
+          instrument: true,
+        },
+      },
+      createdBy: true,
+    },
+  });
+
+  return band;
+}
+
+export async function getMyBands() {
+  const session = await auth();
+  if (!session?.user?.id) return [];
+
+  return db.band.findMany({
+    where: {
+      members: {
+        some: { userId: session.user.id },
+      },
+    },
+    include: {
+      genres: {
+        include: { genre: true },
+      },
+      members: {
+        include: { user: true },
+      },
+      _count: {
+        select: {
+          members: true,
+          invites: true,
+        },
+      },
+    },
+    orderBy: { createdAt: "desc" },
+  });
+}
