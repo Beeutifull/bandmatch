@@ -130,3 +130,41 @@ export async function getMyProfile() {
     },
   });
 }
+
+export async function getPublicProfile(userId: string) {
+  const user = await db.user.findUnique({
+    where: { id: userId },
+    include: {
+      musicianProfile: {
+        include: {
+          instruments: { include: { instrument: true } },
+          genres: { include: { genre: true } },
+        },
+      },
+      bandProfile: {
+        include: {
+          genres: { include: { genre: true } },
+          instrumentNeeds: { include: { instrument: true } },
+        },
+      },
+      media: { orderBy: { sortOrder: "asc" } },
+      reviewsReceived: {
+        include: { reviewer: { select: { id: true, name: true, image: true } } },
+        orderBy: { createdAt: "desc" },
+        take: 10,
+      },
+      schoolVerification: {
+        include: { school: true },
+      },
+    },
+  });
+
+  if (!user) return null;
+
+  await db.user.update({
+    where: { id: userId },
+    data: { lastActiveAt: new Date() },
+  });
+
+  return user;
+}
