@@ -150,3 +150,58 @@ export async function searchMusicians(input: SearchInput) {
   return { results, total, page, totalPages };
 }
 
+export async function searchBands(input: unknown) {
+  const params = searchSchema.parse(input);
+  const { query, genreIds, instrumentIds, city, maxDistance, latitude, longitude, page, perPage } = params;
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const where: Record<string, any> = {};
+
+  if (genreIds?.length) {
+    where.genres = { some: { genreId: { in: genreIds } } };
+  }
+
+  if (instrumentIds?.length) {
+    where.instrumentNeeds = { some: { instrumentId: { in: instrumentIds } } };
+  }
+
+  if (city) {
+    where.city = { contains: city, mode: "insensitive" };
+  }
+
+  if (query) {
+    where.OR = [
+      { name: { contains: query, mode: "insensitive" } },
+      { bio: { contains: query, mode: "insensitive" } },
+    ];
+  }
+
+  const [results, total] = await Promise.all([
+    db.band.findMany({
+      where,
+      include: {
+        genres: { include: { genre: true } },
+        instrumentNeeds: { include: { instrument: true } },
+        members: {
+          include: { user: { select: { id: true, name: true, image: true } } },
+        },
+        _count: { select: { members: true } },
+      },
+      orderBy: { createdAt: "desc" },
+      skip: (page - 1) * perPage,
+      take: perPage,
+    }),
+    db.band.count({ where }),
+  ]);
+
+  let filtered = results;
+  if (latitude && longitude && maxDistance) {
+    filtered = results.filter((r) => {
+      if (!r.latitude || !r.longitude) return false;
+      return haversine(latitude, longitude, r.latitude, r.longitude) <= maxDistance;
+    });
+  }
+
+  return { results: filtered, total, page, totalPages: Math.ceil(total / perPage) };
+}
+

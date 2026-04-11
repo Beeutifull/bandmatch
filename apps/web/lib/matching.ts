@@ -13,6 +13,7 @@ export interface MatchBreakdown {
 
 export interface MatchScore {
   userId: string;
+  bandId?: string;
   score: number;
   breakdown: MatchBreakdown;
 }
@@ -75,6 +76,132 @@ export async function getMatchesForMusician(
   musicianProfileId: string,
   limit = 20,
 ): Promise<MatchScore[]> {
-  // TODO: Will be rebuilt to use new Band model in Task 7
-  return [];
+  const musician = await db.musicianProfile.findUnique({
+    where: { id: musicianProfileId },
+    include: { instruments: true, genres: true },
+  });
+
+  if (!musician) return [];
+
+  const bands = await db.band.findMany({
+    include: {
+      genres: true,
+      instrumentNeeds: true,
+      members: true,
+    },
+  });
+
+  const scores: MatchScore[] = bands.map((band) => {
+    // Genre overlap (Jaccard)
+    const musicianGenres = new Set(musician.genres.map((g) => g.genreId));
+    const bandGenres = new Set(band.genres.map((g) => g.genreId));
+    const genreScore = jaccard(musicianGenres, bandGenres);
+
+    // Instrument match — does musician play something the band needs?
+    const musicianInstrumentIds = new Set(musician.instruments.map((i) => i.instrumentId));
+    const bandNeedIds = new Set(band.instrumentNeeds.map((n) => n.instrumentId));
+    const instrumentMatch = [...musicianInstrumentIds].some((id) => bandNeedIds.has(id)) ? 1 : 0;
+
+    // Proximity
+    let proximityScore = 0;
+    if (musician.latitude && musician.longitude && band.latitude && band.longitude) {
+      const dist = haversine(musician.latitude, musician.longitude, band.latitude, band.longitude);
+      proximityScore = Math.max(0, 1 - dist / 50);
+    }
+
+    // Experience
+    const musicianLevel = EXP_LEVEL_MAP[musician.experienceLevel] ?? 1;
+    const experienceScore = 1 - Math.abs(musicianLevel - 1.5) / 3;
+
+    // Availability (neutral)
+    const availabilityScore = 0.5;
+
+    const score =
+      genreScore * WEIGHTS.genre +
+      instrumentMatch * WEIGHTS.instrument +
+      proximityScore * WEIGHTS.proximity +
+      experienceScore * WEIGHTS.experience +
+      availabilityScore * WEIGHTS.availability;
+
+    // Find admin userId for messaging
+    const admin = band.members.find((m) => m.role === "ADMIN");
+
+    return {
+      userId: admin?.userId ?? band.createdById,
+      bandId: band.id,
+      score: Math.round(score * 10) / 10,
+      breakdown: {
+        genre: Math.round(genreScore * 100) / 100,
+        instrument: instrumentMatch,
+        proximity: Math.round(proximityScore * 100) / 100,
+        experience: Math.round(experienceScore * 100) / 100,
+        availability: availabilityScore,
+      },
+    };
+  });
+
+  return scores.sort((a, b) => b.score - a.score).slice(0, limit);
+}
+
+// ── Matching for Bands (find musicians) ───────────────────────────────
+
+export async function getMatchesForBand(
+  bandId: string,
+  limit = 20,
+): Promise<MatchScore[]> {
+  const band = await db.band.findUnique({
+    where: { id: bandId },
+    include: { genres: true, instrumentNeeds: true },
+  });
+
+  if (!band) return [];
+
+  const musicians = await db.musicianProfile.findMany({
+    include: {
+      user: { select: { id: true } },
+      instruments: true,
+      genres: true,
+    },
+  });
+
+  const scores: MatchScore[] = musicians.map((musician) => {
+    const bandGenres = new Set(band.genres.map((g) => g.genreId));
+    const musicianGenres = new Set(musician.genres.map((g) => g.genreId));
+    const genreScore = jaccard(bandGenres, musicianGenres);
+
+    const bandNeedIds = new Set(band.instrumentNeeds.map((n) => n.instrumentId));
+    const musicianInstrumentIds = new Set(musician.instruments.map((i) => i.instrumentId));
+    const instrumentMatch = [...bandNeedIds].some((id) => musicianInstrumentIds.has(id)) ? 1 : 0;
+
+    let proximityScore = 0;
+    if (band.latitude && band.longitude && musician.latitude && musician.longitude) {
+      const dist = haversine(band.latitude, band.longitude, musician.latitude, musician.longitude);
+      proximityScore = Math.max(0, 1 - dist / 50);
+    }
+
+    const musicianLevel = EXP_LEVEL_MAP[musician.experienceLevel] ?? 1;
+    const experienceScore = 1 - Math.abs(musicianLevel - 1.5) / 3;
+    const availabilityScore = 0.5;
+
+    const score =
+      genreScore * WEIGHTS.genre +
+      instrumentMatch * WEIGHTS.instrument +
+      proximityScore * WEIGHTS.proximity +
+      experienceScore * WEIGHTS.experience +
+      availabilityScore * WEIGHTS.availability;
+
+    return {
+      userId: musician.user.id,
+      score: Math.round(score * 10) / 10,
+      breakdown: {
+        genre: Math.round(genreScore * 100) / 100,
+        instrument: instrumentMatch,
+        proximity: Math.round(proximityScore * 100) / 100,
+        experience: Math.round(experienceScore * 100) / 100,
+        availability: availabilityScore,
+      },
+    };
+  });
+
+  return scores.sort((a, b) => b.score - a.score).slice(0, limit);
 }
