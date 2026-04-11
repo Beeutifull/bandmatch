@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { signIn } from "next-auth/react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,14 +15,37 @@ export default function RegisterPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const router = useRouter();
 
-  async function handleSubmit(formData: FormData) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
     setLoading(true);
     setError(null);
+
+    const formData = new FormData(e.currentTarget);
+    const password = formData.get("password") as string;
+
+    // Step 1: Create user via server action
     const result = await register(formData);
     if (result?.error) {
       setError(result.error);
       setLoading(false);
+      return;
+    }
+
+    // Step 2: Sign in via client-side (updates SessionProvider immediately)
+    const signInResult = await signIn("credentials", {
+      email: result.email,
+      password,
+      redirect: false,
+    });
+
+    if (signInResult?.error) {
+      setError("Greška pri prijavljivanju");
+      setLoading(false);
+    } else {
+      router.push("/dashboard");
+      router.refresh();
     }
   }
 
@@ -47,7 +71,7 @@ export default function RegisterPage() {
           <div className="h-px flex-1 bg-gradient-to-l from-transparent via-border to-primary/20" />
         </div>
 
-        <form action={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
             <div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">
               {error}

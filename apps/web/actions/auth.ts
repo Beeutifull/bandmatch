@@ -2,8 +2,7 @@
 
 import bcrypt from "bcryptjs";
 import { db } from "@/lib/db";
-import { registerSchema, loginSchema } from "@/lib/validators";
-import { signIn } from "@/lib/auth";
+import { registerSchema } from "@/lib/validators";
 
 export async function register(formData: FormData) {
   const raw = {
@@ -35,32 +34,7 @@ export async function register(formData: FormData) {
     },
   });
 
-  await signIn("credentials", {
-    email: result.data.email,
-    password: result.data.password,
-    redirectTo: "/dashboard",
-  });
-}
-
-export async function login(formData: FormData) {
-  const raw = {
-    email: formData.get("email") as string,
-    password: formData.get("password") as string,
-  };
-
-  const result = loginSchema.safeParse(raw);
-  if (!result.success) {
-    return { error: result.error.issues[0].message };
-  }
-
-  try {
-    await signIn("credentials", {
-      email: result.data.email,
-      password: result.data.password,
-      redirectTo: "/dashboard",
-    });
-  } catch (error) {
-    if ((error as Error).message?.includes("NEXT_REDIRECT")) throw error;
-    return { error: "Pogrešan email ili lozinka" };
-  }
+  // Don't signIn here — client will call signIn from next-auth/react
+  // so SessionProvider updates immediately
+  return { success: true, email: result.data.email };
 }
