@@ -33,7 +33,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
   const bp = user.bandProfile;
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6 pb-12">
+    <div className="space-y-6 pb-12">
       {/* Header with gradient banner */}
       <div className="bg-card border border-border rounded-2xl overflow-hidden">
         {/* Gradient banner */}

@@ -23,7 +23,7 @@ export default async function ConversationPage({
   const otherUser = currentConv?.participants.find(p => p.user.id !== session.user.id)?.user;
 
   return (
-    <div className="mx-auto h-[calc(100vh-5rem)] max-w-5xl px-4">
+    <div className="h-[calc(100vh-5rem)]">
       <div className="grid h-full md:grid-cols-[300px_1fr] gap-4">
         <div className="hidden md:block bg-card border border-border rounded-2xl p-2 overflow-y-auto">
           <ConversationList

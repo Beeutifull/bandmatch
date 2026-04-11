@@ -59,7 +59,7 @@ export default function NewEventPage() {
   }
 
   return (
-    <div className="max-w-2xl mx-auto">
+    <div className="max-w-3xl mx-auto">
       <div className="bg-card border border-border rounded-2xl overflow-hidden">
         <div className="p-6 border-b border-border">
           <h1 className="text-xl font-bold">Kreiraj događaj</h1>
