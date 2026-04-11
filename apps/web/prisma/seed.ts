@@ -390,6 +390,94 @@ async function main() {
     console.log(`  Created musician: ${m.name}`);
   }
 
+  // ========== DEMO BANDS ==========
+
+  console.log("Seeding demo bands...");
+
+  const demoMusicians = await prisma.user.findMany({
+    where: { email: { endsWith: "@bandmatch.test" } },
+    orderBy: { email: "asc" },
+    take: 15,
+  });
+
+  const bandsData = [
+    {
+      name: "Stakleni Zid", bio: "Rock bend iz Beograda osnovan 2019. Sviramo alternativni rok sa elementima posta.",
+      city: "Beograd", lat: 44.787, lng: 20.457, foundedYear: 2019, hasGigs: true,
+      genres: ["rock", "alternativa"],
+      needs: [{ inst: "Vokal", urgency: "HIGH" as const }],
+      creatorIdx: 0, memberIdxs: [1, 2], memberInstruments: ["Električna gitara", "Bubnjevi"],
+    },
+    {
+      name: "Crni Oblak", bio: "Metal bend iz Niša. Teški rifovi, brzi tempovi.",
+      city: "Niš", lat: 43.321, lng: 21.896, foundedYear: 2020, hasGigs: true,
+      genres: ["metal", "rock"],
+      needs: [{ inst: "Bas gitara", urgency: "NORMAL" as const }],
+      creatorIdx: 3, memberIdxs: [4], memberInstruments: ["Električna gitara"],
+    },
+    {
+      name: "Zvučni Talasi", bio: "Pop-rock iz Novog Sada sa modernom produkcijom.",
+      city: "Novi Sad", lat: 45.267, lng: 19.833, foundedYear: 2021, hasGigs: false,
+      genres: ["pop", "rock"],
+      needs: [{ inst: "Klavir", urgency: "NORMAL" as const }, { inst: "Vokal", urgency: "HIGH" as const }],
+      creatorIdx: 5, memberIdxs: [6, 7], memberInstruments: ["Akustična gitara", "Bas gitara"],
+    },
+    {
+      name: "Sumrak Kvintet", bio: "Jazz kvintet koji kombinuje tradicionalni jazz sa modernim zvukom.",
+      city: "Beograd", lat: 44.787, lng: 20.457, foundedYear: 2018, hasGigs: true,
+      genres: ["jazz", "funk"],
+      needs: [{ inst: "Truba", urgency: "LOW" as const }],
+      creatorIdx: 8, memberIdxs: [9, 10], memberInstruments: ["Saksofon", "Klavir"],
+    },
+    {
+      name: "Digitalni Puls", bio: "Elektronski projekat iz Beograda. Live nastupima.",
+      city: "Beograd", lat: 44.787, lng: 20.457, foundedYear: 2022, hasGigs: true,
+      genres: ["elektronska", "alternativa"],
+      needs: [{ inst: "Vokal", urgency: "NORMAL" as const }],
+      creatorIdx: 11, memberIdxs: [12], memberInstruments: ["Sintisajzer"],
+    },
+  ];
+
+  for (const b of bandsData) {
+    if (!demoMusicians[b.creatorIdx]) continue;
+
+    const existing = await prisma.band.findFirst({ where: { name: b.name } });
+    if (existing) { console.log(`  Skipping band ${b.name} (exists)`); continue; }
+
+    const band = await prisma.band.create({
+      data: {
+        name: b.name,
+        bio: b.bio,
+        city: b.city,
+        latitude: b.lat,
+        longitude: b.lng,
+        foundedYear: b.foundedYear,
+        hasGigs: b.hasGigs,
+        createdById: demoMusicians[b.creatorIdx].id,
+        genres: {
+          create: b.genres.filter(s => genreMap[s]).map(s => ({ genreId: genreMap[s] })),
+        },
+        instrumentNeeds: {
+          create: b.needs.filter(n => instrumentMap[n.inst]).map(n => ({
+            instrumentId: instrumentMap[n.inst],
+            urgency: n.urgency,
+          })),
+        },
+        members: {
+          create: [
+            { userId: demoMusicians[b.creatorIdx].id, role: "ADMIN" },
+            ...b.memberIdxs.filter(i => demoMusicians[i]).map((i, idx) => ({
+              userId: demoMusicians[i].id,
+              role: "MEMBER" as const,
+              instrumentId: b.memberInstruments[idx] ? instrumentMap[b.memberInstruments[idx]] ?? null : null,
+            })),
+          ],
+        },
+      },
+    });
+    console.log(`  Created band: ${band.name}`);
+  }
+
   console.log("Seed complete.");
 }
 
