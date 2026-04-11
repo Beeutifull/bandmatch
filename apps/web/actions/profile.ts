@@ -9,50 +9,60 @@ export async function upsertMusicianProfile(data: unknown) {
   const session = await auth();
   if (!session?.user) throw new Error("Unauthorized");
 
-  const parsed = musicianProfileSchema.parse(data);
+  const result = musicianProfileSchema.safeParse(data);
+  if (!result.success) {
+    console.error("Validation errors:", JSON.stringify(result.error.issues, null, 2));
+    return { error: result.error.issues.map((i) => i.message).join(", ") };
+  }
+  const parsed = result.data;
   const { instrumentIds, genreIds, ...profileData } = parsed;
 
-  const profile = await db.musicianProfile.upsert({
-    where: { userId: session.user.id },
-    create: {
-      userId: session.user.id,
-      ...profileData,
-      instruments: {
-        create: instrumentIds.map((i) => ({
-          instrumentId: i.instrumentId,
-          skillLevel: i.skillLevel,
-          isPrimary: i.isPrimary,
-        })),
+  try {
+    const profile = await db.musicianProfile.upsert({
+      where: { userId: session.user.id },
+      create: {
+        userId: session.user.id,
+        ...profileData,
+        instruments: {
+          create: instrumentIds.map((i) => ({
+            instrumentId: i.instrumentId,
+            skillLevel: i.skillLevel,
+            isPrimary: i.isPrimary,
+          })),
+        },
+        genres: {
+          create: genreIds.map((id) => ({ genreId: id })),
+        },
       },
-      genres: {
-        create: genreIds.map((id) => ({ genreId: id })),
+      update: {
+        ...profileData,
+        instruments: {
+          deleteMany: {},
+          create: instrumentIds.map((i) => ({
+            instrumentId: i.instrumentId,
+            skillLevel: i.skillLevel,
+            isPrimary: i.isPrimary,
+          })),
+        },
+        genres: {
+          deleteMany: {},
+          create: genreIds.map((id) => ({ genreId: id })),
+        },
       },
-    },
-    update: {
-      ...profileData,
-      instruments: {
-        deleteMany: {},
-        create: instrumentIds.map((i) => ({
-          instrumentId: i.instrumentId,
-          skillLevel: i.skillLevel,
-          isPrimary: i.isPrimary,
-        })),
-      },
-      genres: {
-        deleteMany: {},
-        create: genreIds.map((id) => ({ genreId: id })),
-      },
-    },
-  });
+    });
 
-  await db.user.update({
-    where: { id: session.user.id },
-    data: { type: "MUSICIAN" },
-  });
+    await db.user.update({
+      where: { id: session.user.id },
+      data: { type: "MUSICIAN" },
+    });
 
-  revalidatePath("/profil");
-  revalidatePath("/dashboard");
-  return { success: true, profileId: profile.id };
+    revalidatePath("/profil");
+    revalidatePath("/dashboard");
+    return { success: true, profileId: session.user.id };
+  } catch (error) {
+    console.error("Prisma upsert error:", error);
+    return { error: `Greška pri čuvanju: ${error instanceof Error ? error.message : "Nepoznata greška"}` };
+  }
 }
 
 export async function upsertBandProfile(data: unknown) {

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,42 +14,59 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { MobileNav } from "./mobile-nav";
 import { NotificationBell } from "./notification-bell";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
+
+const navLinks = [
+  { href: "/dashboard", label: "Dashboard" },
+  { href: "/pretraga", label: "Pretraga" },
+  { href: "/poruke", label: "Poruke" },
+  { href: "/dogadjaji", label: "Događaji" },
+];
 
 export function Navbar() {
   const { data: session } = useSession();
+  const pathname = usePathname();
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <header className="sticky top-0 z-50 w-full bg-background/80 backdrop-blur-xl border-b border-border/50">
       <div className="container flex h-14 items-center">
         <Link href="/" className="mr-6 flex items-center space-x-2">
+          <svg viewBox="0 0 28 28" className="h-7 w-7" fill="none">
+            <rect width="28" height="28" rx="7" fill="url(#logo-grad)"/>
+            <path d="M9 20V13l5-3.5 5 3.5v7" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+            <circle cx="14" cy="15" r="2.5" stroke="white" strokeWidth="1.8"/>
+            <defs><linearGradient id="logo-grad" x1="0" y1="0" x2="28" y2="28"><stop stopColor="#9d44cc"/><stop offset="1" stopColor="#7c3aed"/></linearGradient></defs>
+          </svg>
           <span className="text-xl font-bold">BandMatch</span>
         </Link>
 
         {session ? (
           <>
             <nav className="hidden md:flex items-center gap-6 text-sm">
-              <Link href="/dashboard" className="transition-colors hover:text-foreground/80">
-                Dashboard
-              </Link>
-              <Link href="/pretraga" className="transition-colors hover:text-foreground/80">
-                Pretraga
-              </Link>
-              <Link href="/poruke" className="transition-colors hover:text-foreground/80">
-                Poruke
-              </Link>
-              <Link href="/dogadjaji" className="transition-colors hover:text-foreground/80">
-                Događaji
-              </Link>
+              {navLinks.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className={
+                    pathname === link.href
+                      ? "text-primary font-semibold transition-colors"
+                      : "text-muted-foreground transition-colors hover:text-foreground/80"
+                  }
+                >
+                  {link.label}
+                </Link>
+              ))}
             </nav>
 
             <div className="ml-auto flex items-center gap-2">
+              <ThemeToggle />
               <NotificationBell />
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" className="relative h-8 w-8 rounded-full">
                     <Avatar className="h-8 w-8">
                       <AvatarImage src={session.user.image ?? ""} alt={session.user.name ?? ""} />
-                      <AvatarFallback>
+                      <AvatarFallback className="bg-gradient-to-br from-primary to-primary/70">
                         {session.user.name?.charAt(0).toUpperCase()}
                       </AvatarFallback>
                     </Avatar>

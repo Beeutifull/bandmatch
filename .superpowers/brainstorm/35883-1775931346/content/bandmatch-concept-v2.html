@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BandMatch Concept v2</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Inter', -apple-system, sans-serif; background: #faf8fc; color: #1a1523; }
+
+  /* ===== NAVBAR ===== */
+  .nav { background: white; border-bottom: 1px solid #ede9f0; padding: 0 40px; height: 64px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; backdrop-filter: blur(12px); background: rgba(255,255,255,0.85); }
+  .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .nav-logo svg { width: 32px; height: 32px; }
+  .nav-logo span { font-weight: 800; font-size: 20px; color: #1a1523; letter-spacing: -0.5px; }
+  .nav-links { display: flex; gap: 32px; }
+  .nav-links a { text-decoration: none; font-size: 14px; font-weight: 500; color: #6b5b7b; transition: color 0.2s; }
+  .nav-links a:hover, .nav-links a.active { color: #9d44cc; }
+  .nav-right { display: flex; align-items: center; gap: 16px; }
+  .nav-cta { background: #9d44cc; color: white; padding: 8px 20px; border-radius: 10px; font-size: 13px; font-weight: 600; text-decoration: none; transition: all 0.2s; }
+  .nav-cta:hover { background: #8a3bb5; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(157,68,204,0.3); }
+
+  /* ===== HERO ===== */
+  .hero { position: relative; overflow: hidden; padding: 80px 40px 60px; background: linear-gradient(135deg, #1a1523 0%, #2d1b4e 50%, #4a1d7a 100%); }
+  .hero::before { content: ''; position: absolute; top: -50%; right: -20%; width: 600px; height: 600px; background: radial-gradient(circle, rgba(157,68,204,0.3) 0%, transparent 70%); }
+  .hero::after { content: ''; position: absolute; bottom: -30%; left: -10%; width: 400px; height: 400px; background: radial-gradient(circle, rgba(136,203,16,0.15) 0%, transparent 70%); }
+  .hero-content { position: relative; z-index: 1; max-width: 700px; }
+  .hero-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(136,203,16,0.15); border: 1px solid rgba(136,203,16,0.3); color: #88cb10; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; margin-bottom: 24px; }
+  .hero-badge .dot { width: 6px; height: 6px; border-radius: 50%; background: #88cb10; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+  .hero h1 { font-size: 48px; font-weight: 900; color: white; line-height: 1.1; letter-spacing: -1.5px; margin-bottom: 16px; }
+  .hero h1 .accent { background: linear-gradient(135deg, #c36fef, #88cb10); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .hero p { font-size: 18px; color: rgba(255,255,255,0.6); line-height: 1.6; margin-bottom: 32px; max-width: 500px; }
+  .hero-buttons { display: flex; gap: 12px; }
+  .btn-primary { background: #88cb10; color: #1a1523; padding: 14px 28px; border-radius: 12px; font-size: 15px; font-weight: 700; text-decoration: none; transition: all 0.2s; border: none; cursor: pointer; }
+  .btn-primary:hover { background: #7ab80e; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(136,203,16,0.3); }
+  .btn-secondary { background: rgba(255,255,255,0.1); color: white; padding: 14px 28px; border-radius: 12px; font-size: 15px; font-weight: 600; text-decoration: none; border: 1px solid rgba(255,255,255,0.2); transition: all 0.2s; }
+  .btn-secondary:hover { background: rgba(255,255,255,0.15); }
+
+  /* Floating avatars */
+  .hero-visual { position: absolute; right: 60px; top: 50%; transform: translateY(-50%); z-index: 1; }
+  .floating-cards { position: relative; width: 320px; height: 360px; }
+  .float-card { position: absolute; background: rgba(255,255,255,0.08); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.12); border-radius: 16px; padding: 16px; transition: transform 0.3s; }
+  .float-card:hover { transform: scale(1.05); }
+  .float-card.c1 { top: 0; left: 0; width: 200px; }
+  .float-card.c2 { top: 80px; right: 0; width: 180px; }
+  .float-card.c3 { bottom: 20px; left: 30px; width: 220px; }
+  .float-avatar { width: 40px; height: 40px; border-radius: 50%; display: inline-block; }
+  .float-name { color: white; font-size: 13px; font-weight: 600; }
+  .float-role { color: rgba(255,255,255,0.5); font-size: 11px; }
+  .float-tag { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 10px; font-weight: 600; margin-top: 8px; }
+
+  /* ===== STATS ===== */
+  .stats { display: flex; justify-content: center; gap: 48px; padding: 40px; background: white; border-bottom: 1px solid #ede9f0; }
+  .stat { text-align: center; }
+  .stat-number { font-size: 36px; font-weight: 900; color: #9d44cc; letter-spacing: -1px; }
+  .stat-label { font-size: 13px; color: #6b5b7b; margin-top: 4px; font-weight: 500; }
+
+  /* ===== HOW IT WORKS ===== */
+  .steps { padding: 60px 40px; max-width: 900px; margin: 0 auto; }
+  .steps h2 { font-size: 28px; font-weight: 800; text-align: center; margin-bottom: 48px; letter-spacing: -0.5px; }
+  .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+  .step { text-align: center; }
+  .step-icon { width: 64px; height: 64px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 28px; margin: 0 auto 16px; }
+  .step-icon.s1 { background: #f3e8ff; }
+  .step-icon.s2 { background: #ecfdf5; }
+  .step-icon.s3 { background: #fef3c7; }
+  .step h3 { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+  .step p { font-size: 13px; color: #6b5b7b; line-height: 1.6; }
+
+  /* ===== FEATURED PROFILES ===== */
+  .featured { padding: 60px 40px; background: white; }
+  .featured h2 { font-size: 28px; font-weight: 800; text-align: center; margin-bottom: 12px; letter-spacing: -0.5px; }
+  .featured .subtitle { text-align: center; color: #6b5b7b; font-size: 15px; margin-bottom: 40px; }
+  .profiles-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; max-width: 1000px; margin: 0 auto; }
+  .profile-card { background: #faf8fc; border-radius: 16px; overflow: hidden; border: 1px solid #ede9f0; transition: all 0.3s; cursor: pointer; }
+  .profile-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(157,68,204,0.12); border-color: #c36fef; }
+  .profile-header { height: 80px; position: relative; }
+  .profile-header.g1 { background: linear-gradient(135deg, #9d44cc, #c36fef); }
+  .profile-header.g2 { background: linear-gradient(135deg, #2563eb, #7c3aed); }
+  .profile-header.g3 { background: linear-gradient(135deg, #dc2626, #f97316); }
+  .profile-header.g4 { background: linear-gradient(135deg, #059669, #88cb10); }
+  .profile-avatar { width: 56px; height: 56px; border-radius: 50%; background: white; border: 3px solid white; position: absolute; bottom: -28px; left: 16px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 20px; color: #9d44cc; }
+  .profile-body { padding: 36px 16px 16px; }
+  .profile-name { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+  .verified { width: 16px; height: 16px; border-radius: 50%; background: #e7c021; display: flex; align-items: center; justify-content: center; font-size: 9px; color: white; }
+  .profile-loc { font-size: 12px; color: #6b5b7b; margin-top: 2px; }
+  .profile-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px; }
+  .tag { padding: 3px 10px; border-radius: 8px; font-size: 11px; font-weight: 600; }
+  .tag.purple { background: #f3e8ff; color: #7c3aed; }
+  .tag.green { background: #ecfdf5; color: #059669; }
+  .tag.orange { background: #fff7ed; color: #ea580c; }
+  .tag.blue { background: #eff6ff; color: #2563eb; }
+  .tag.red { background: #fef2f2; color: #dc2626; }
+  .profile-match { display: flex; align-items: center; gap: 6px; margin-top: 12px; padding-top: 12px; border-top: 1px solid #ede9f0; }
+  .match-bar { flex: 1; height: 4px; background: #ede9f0; border-radius: 2px; overflow: hidden; }
+  .match-fill { height: 100%; border-radius: 2px; }
+  .match-fill.high { background: linear-gradient(90deg, #88cb10, #059669); width: 87%; }
+  .match-fill.med { background: linear-gradient(90deg, #e7c021, #f97316); width: 64%; }
+  .match-fill.low { background: linear-gradient(90deg, #9d44cc, #c36fef); width: 45%; }
+  .match-pct { font-size: 12px; font-weight: 700; color: #1a1523; }
+
+  /* ===== PARTNER ===== */
+  .partner { padding: 60px 40px; }
+  .partner-card { max-width: 800px; margin: 0 auto; background: linear-gradient(135deg, #2d1b4e, #1a1225); border-radius: 20px; padding: 40px; display: flex; align-items: center; gap: 32px; }
+  .partner-logo { width: 80px; height: 80px; border-radius: 16px; background: rgba(157,68,204,0.3); display: flex; align-items: center; justify-content: center; font-size: 32px; flex-shrink: 0; }
+  .partner-info h3 { color: white; font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+  .partner-info p { color: rgba(255,255,255,0.6); font-size: 14px; line-height: 1.6; }
+  .partner-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(231,192,33,0.2); border: 1px solid rgba(231,192,33,0.3); color: #e7c021; padding: 4px 12px; border-radius: 8px; font-size: 11px; font-weight: 600; margin-top: 12px; }
+
+  /* ===== CTA ===== */
+  .cta { padding: 80px 40px; text-align: center; background: white; }
+  .cta h2 { font-size: 32px; font-weight: 900; letter-spacing: -1px; margin-bottom: 12px; }
+  .cta p { color: #6b5b7b; font-size: 16px; margin-bottom: 32px; }
+
+  /* ===== FOOTER ===== */
+  .footer { padding: 40px; border-top: 1px solid #ede9f0; text-align: center; }
+  .footer p { font-size: 13px; color: #6b5b7b; }
+
+  @media (max-width: 768px) {
+    .hero h1 { font-size: 32px; }
+    .hero-visual { display: none; }
+    .profiles-grid { grid-template-columns: repeat(2, 1fr); }
+    .steps-grid { grid-template-columns: 1fr; }
+    .stats { flex-direction: column; gap: 24px; }
+    .partner-card { flex-direction: column; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="nav">
+  <a class="nav-logo" href="#">
+    <svg viewBox="0 0 32 32" fill="none">
+      <rect width="32" height="32" rx="8" fill="url(#g1)"/>
+      <path d="M10 22V14l6-4 6 4v8" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="16" cy="17" r="3" stroke="white" stroke-width="2"/>
+      <defs><linearGradient id="g1" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#9d44cc"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs>
+    </svg>
+    <span>BandMatch</span>
+  </a>
+  <div class="nav-links">
+    <a href="#">Pretraga</a>
+    <a href="#">Događaji</a>
+    <a href="#">Za škole</a>
+  </div>
+  <div class="nav-right">
+    <a href="#" style="font-size: 14px; color: #6b5b7b; text-decoration: none; font-weight: 500;">Prijava</a>
+    <a href="#" class="nav-cta">Registruj se</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge"><span class="dot"></span> 156 muzičara aktivno traži saradnju</div>
+    <h1>Pronađi muzičare.<br>Napravi bend.<br><span class="accent">Zasviraj.</span></h1>
+    <p>Prva platforma za povezivanje muzičara u Srbiji. Od škole pevanja do bine — sve počinje ovde.</p>
+    <div class="hero-buttons">
+      <button class="btn-primary">Registruj se besplatno</button>
+      <a href="#" class="btn-secondary">Pretraži muzičare</a>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="floating-cards">
+      <div class="float-card c1">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+          <div class="float-avatar" style="background: linear-gradient(135deg,#e7c021,#f59e0b);"></div>
+          <div><div class="float-name">Ana P.</div><div class="float-role">Vokal · Pop, R&B</div></div>
+        </div>
+        <div class="float-tag" style="background:rgba(136,203,16,0.2);color:#88cb10;">87% match</div>
+      </div>
+      <div class="float-card c2">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+          <div class="float-avatar" style="background: linear-gradient(135deg,#2563eb,#7c3aed);"></div>
+          <div><div class="float-name">Zvuk BG</div><div class="float-role">Bend · Rock</div></div>
+        </div>
+        <div class="float-tag" style="background:rgba(231,192,33,0.2);color:#e7c021;">Traži vokala</div>
+      </div>
+      <div class="float-card c3">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+          <div class="float-avatar" style="background: linear-gradient(135deg,#059669,#88cb10);"></div>
+          <div><div class="float-name">Marko D.</div><div class="float-role">Gitara · Jazz</div></div>
+        </div>
+        <div class="float-tag" style="background:rgba(157,68,204,0.2);color:#c36fef;">Jam Session</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="stats">
+  <div class="stat"><div class="stat-number">156</div><div class="stat-label">Muzičara</div></div>
+  <div class="stat"><div class="stat-number">42</div><div class="stat-label">Bendova</div></div>
+  <div class="stat"><div class="stat-number">28</div><div class="stat-label">Uspešnih saradnji</div></div>
+  <div class="stat"><div class="stat-number" style="color:#88cb10;">1</div><div class="stat-label">Partner škola</div></div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="steps">
+  <h2>Kako funkcioniše?</h2>
+  <div class="steps-grid">
+    <div class="step">
+      <div class="step-icon s1">🎤</div>
+      <h3>Napravi profil</h3>
+      <p>Dodaj instrumente, žanrove, audio snimke. Pokaži šta znaš.</p>
+    </div>
+    <div class="step">
+      <div class="step-icon s2">🎯</div>
+      <h3>Pronađi match</h3>
+      <p>Algoritam ti predlaže muzičare i bendove koji ti odgovaraju.</p>
+    </div>
+    <div class="step">
+      <div class="step-icon s3">🎸</div>
+      <h3>Zasviraj</h3>
+      <p>Poveži se, dogovori probu, i kreni da sviraš zajedno.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURED PROFILES -->
+<section class="featured">
+  <h2>Istaknuti muzičari</h2>
+  <p class="subtitle">Neki od aktivnih članova BandMatch zajednice</p>
+  <div class="profiles-grid">
+    <div class="profile-card">
+      <div class="profile-header g1"><div class="profile-avatar">A</div></div>
+      <div class="profile-body">
+        <div class="profile-name">Ana Petrović <span class="verified">✓</span></div>
+        <div class="profile-loc">Beograd · Vokal</div>
+        <div class="profile-tags">
+          <span class="tag green">Pop</span>
+          <span class="tag purple">R&B</span>
+        </div>
+        <div class="profile-match">
+          <div class="match-bar"><div class="match-fill high"></div></div>
+          <span class="match-pct">87%</span>
+        </div>
+      </div>
+    </div>
+    <div class="profile-card">
+      <div class="profile-header g2"><div class="profile-avatar">M</div></div>
+      <div class="profile-body">
+        <div class="profile-name">Marko Đorđević</div>
+        <div class="profile-loc">Novi Sad · Gitara</div>
+        <div class="profile-tags">
+          <span class="tag red">Rock</span>
+          <span class="tag blue">Blues</span>
+        </div>
+        <div class="profile-match">
+          <div class="match-bar"><div class="match-fill med"></div></div>
+          <span class="match-pct">64%</span>
+        </div>
+      </div>
+    </div>
+    <div class="profile-card">
+      <div class="profile-header g3"><div class="profile-avatar">S</div></div>
+      <div class="profile-body">
+        <div class="profile-name">Stefan Ilić</div>
+        <div class="profile-loc">Niš · Bubnjevi</div>
+        <div class="profile-tags">
+          <span class="tag orange">Funk</span>
+          <span class="tag green">Jazz</span>
+        </div>
+        <div class="profile-match">
+          <div class="match-bar"><div class="match-fill low"></div></div>
+          <span class="match-pct">45%</span>
+        </div>
+      </div>
+    </div>
+    <div class="profile-card">
+      <div class="profile-header g4"><div class="profile-avatar">J</div></div>
+      <div class="profile-body">
+        <div class="profile-name">Jelena Marić <span class="verified">✓</span></div>
+        <div class="profile-loc">Beograd · Klavir</div>
+        <div class="profile-tags">
+          <span class="tag blue">Klasična</span>
+          <span class="tag purple">Jazz</span>
+        </div>
+        <div class="profile-match">
+          <div class="match-bar"><div class="match-fill high"></div></div>
+          <span class="match-pct">82%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PARTNER -->
+<section class="partner">
+  <div class="partner-card">
+    <div class="partner-logo">🎵</div>
+    <div class="partner-info">
+      <h3>SuperVoice & Pegart Studio</h3>
+      <p>Škola pevanja sa 7 programa. Jedini sertifikovani Steinberg centar u Srbiji. Studenti SuperVoice škole dobijaju verifikovan profil.</p>
+      <div class="partner-badge">⭐ Verifikovan partner</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta">
+  <h2>Spreman da nađeš svoj bend?</h2>
+  <p>Pridruži se besplatno i poveži se sa muzičarima u tvom gradu.</p>
+  <button class="btn-primary" style="font-size: 16px; padding: 16px 36px;">Registruj se besplatno</button>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <p>BandMatch © 2026 · Uslovi korišćenja · Politika privatnosti</p>
+</footer>
+
+</body>
+</html>

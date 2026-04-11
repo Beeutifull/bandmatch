@@ -276,15 +276,16 @@ export function MusicianForm({
 
     startTransition(async () => {
       try {
-        await upsertMusicianProfile(data);
-        toast.success("Profil je uspešno sačuvan!");
-        router.push("/profil");
-      } catch (error) {
-        if (error instanceof Error) {
-          toast.error(error.message);
-        } else {
-          toast.error("Greška pri čuvanju profila");
+        const result = await upsertMusicianProfile(data);
+        if (result && "error" in result) {
+          toast.error(result.error);
+        } else if (result && "success" in result) {
+          toast.success("Profil je uspešno sačuvan!");
+          router.push(`/profil/${result.profileId}`);
         }
+      } catch (error: unknown) {
+        console.error("Save error:", error);
+        toast.error("Greška pri čuvanju profila");
       }
     });
   }

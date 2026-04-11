@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BandMatch Dark Theme Concept</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Inter', -apple-system, sans-serif; background: #0c0a10; color: #e8e0f0; }
+
+  .label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #88cb10; margin-bottom: 16px; padding: 24px 40px 0; }
+
+  /* ===== NAVBAR ===== */
+  .nav { background: rgba(18,14,24,0.85); backdrop-filter: blur(16px); border-bottom: 1px solid rgba(157,68,204,0.15); padding: 0 40px; height: 64px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; }
+  .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .nav-logo svg { width: 32px; height: 32px; }
+  .nav-logo span { font-weight: 800; font-size: 20px; color: #f5f0fa; letter-spacing: -0.5px; }
+  .nav-links { display: flex; gap: 32px; }
+  .nav-links a { text-decoration: none; font-size: 14px; font-weight: 500; color: #8b7b9b; transition: color 0.2s; }
+  .nav-links a:hover, .nav-links a.active { color: #c36fef; }
+  .nav-right { display: flex; align-items: center; gap: 16px; }
+  .nav-cta { background: #88cb10; color: #0c0a10; padding: 8px 20px; border-radius: 10px; font-size: 13px; font-weight: 700; text-decoration: none; transition: all 0.2s; }
+
+  /* ===== DASHBOARD ===== */
+  .dashboard { padding: 32px 40px; }
+  .dash-header { margin-bottom: 28px; }
+  .dash-header h1 { font-size: 28px; font-weight: 800; color: #f5f0fa; letter-spacing: -0.5px; }
+  .dash-header p { color: #8b7b9b; font-size: 14px; margin-top: 4px; }
+
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px; }
+  .stat-card { background: #161222; border: 1px solid #2a2238; border-radius: 14px; padding: 20px; transition: border-color 0.2s; }
+  .stat-card:hover { border-color: rgba(157,68,204,0.4); }
+  .stat-card .stat-label { font-size: 12px; color: #8b7b9b; font-weight: 500; }
+  .stat-card .stat-value { font-size: 32px; font-weight: 900; margin-top: 4px; letter-spacing: -1px; }
+  .stat-card .stat-value.purple { color: #c36fef; }
+  .stat-card .stat-value.green { color: #88cb10; }
+  .stat-card .stat-value.gold { color: #e7c021; }
+  .stat-card .stat-change { font-size: 11px; color: #88cb10; margin-top: 4px; font-weight: 600; }
+
+  /* Recommendations */
+  .section-title { font-size: 18px; font-weight: 700; color: #f5f0fa; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; }
+  .section-title a { font-size: 13px; color: #c36fef; text-decoration: none; font-weight: 500; }
+
+  .rec-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 32px; }
+  .rec-card { background: #161222; border: 1px solid #2a2238; border-radius: 14px; overflow: hidden; transition: all 0.3s; cursor: pointer; }
+  .rec-card:hover { border-color: #9d44cc; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(157,68,204,0.15); }
+  .rec-cover { height: 100px; position: relative; overflow: hidden; }
+  .rec-cover img { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.7); }
+  .rec-cover .rec-match { position: absolute; top: 10px; right: 10px; background: rgba(12,10,16,0.7); backdrop-filter: blur(8px); padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; }
+  .rec-cover .rec-match.high { color: #88cb10; }
+  .rec-cover .rec-match.med { color: #e7c021; }
+  .rec-body { padding: 14px 16px; }
+  .rec-avatar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .rec-avatar { width: 36px; height: 36px; border-radius: 50%; border: 2px solid #2a2238; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; }
+  .rec-name { font-size: 14px; font-weight: 600; color: #f5f0fa; }
+  .rec-loc { font-size: 11px; color: #8b7b9b; }
+  .rec-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .tag { padding: 3px 10px; border-radius: 8px; font-size: 11px; font-weight: 600; }
+  .tag.purple { background: rgba(157,68,204,0.15); color: #c36fef; }
+  .tag.green { background: rgba(136,203,16,0.12); color: #88cb10; }
+  .tag.gold { background: rgba(231,192,33,0.12); color: #e7c021; }
+  .tag.red { background: rgba(220,38,38,0.12); color: #f87171; }
+  .tag.blue { background: rgba(37,99,235,0.12); color: #60a5fa; }
+
+  /* ===== SEARCH PAGE ===== */
+  .search-section { padding: 32px 40px; border-top: 1px solid #2a2238; margin-top: 24px; }
+
+  .search-bar { display: flex; gap: 12px; margin-bottom: 20px; }
+  .search-input { flex: 1; background: #161222; border: 1px solid #2a2238; border-radius: 12px; padding: 12px 16px; color: #f5f0fa; font-size: 14px; outline: none; transition: border-color 0.2s; }
+  .search-input:focus { border-color: #9d44cc; box-shadow: 0 0 0 3px rgba(157,68,204,0.15); }
+  .search-input::placeholder { color: #5a4d6b; }
+  .filter-btn { background: #161222; border: 1px solid #2a2238; border-radius: 12px; padding: 12px 16px; color: #8b7b9b; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 6px; }
+  .filter-btn:hover { border-color: #9d44cc; color: #c36fef; }
+
+  .genre-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+  .genre-chip { padding: 6px 14px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s; border: 1px solid #2a2238; background: #161222; color: #8b7b9b; }
+  .genre-chip:hover { border-color: #9d44cc; color: #c36fef; }
+  .genre-chip.active { background: #9d44cc; color: white; border-color: #9d44cc; }
+
+  .results-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .result-card { background: #161222; border: 1px solid #2a2238; border-radius: 14px; padding: 16px; display: flex; gap: 14px; transition: all 0.2s; cursor: pointer; }
+  .result-card:hover { border-color: #9d44cc; background: #1a1428; }
+  .result-avatar { width: 52px; height: 52px; border-radius: 14px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px; color: white; }
+  .result-info { flex: 1; }
+  .result-name { font-size: 15px; font-weight: 700; color: #f5f0fa; display: flex; align-items: center; gap: 6px; }
+  .result-meta { font-size: 12px; color: #8b7b9b; margin-top: 2px; }
+  .result-tags { display: flex; gap: 4px; margin-top: 8px; }
+  .result-actions { display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; }
+  .result-match { font-size: 13px; font-weight: 700; }
+  .heart-btn { width: 32px; height: 32px; border-radius: 8px; border: 1px solid #2a2238; background: transparent; color: #8b7b9b; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 14px; transition: all 0.2s; }
+  .heart-btn:hover { border-color: #dc2626; color: #f87171; }
+
+  /* ===== CHAT PREVIEW ===== */
+  .chat-section { padding: 32px 40px; border-top: 1px solid #2a2238; margin-top: 24px; }
+  .chat-layout { display: grid; grid-template-columns: 280px 1fr; gap: 16px; }
+  .chat-sidebar { background: #161222; border: 1px solid #2a2238; border-radius: 14px; overflow: hidden; }
+  .chat-sidebar-item { padding: 14px 16px; display: flex; gap: 10px; align-items: center; border-bottom: 1px solid #2a2238; cursor: pointer; transition: background 0.2s; }
+  .chat-sidebar-item:hover, .chat-sidebar-item.active { background: rgba(157,68,204,0.08); }
+  .chat-sidebar-item.active { border-left: 3px solid #9d44cc; }
+  .chat-avatar { width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; color: white; }
+  .chat-preview-name { font-size: 13px; font-weight: 600; color: #f5f0fa; }
+  .chat-preview-msg { font-size: 11px; color: #8b7b9b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 160px; }
+  .chat-preview-time { font-size: 10px; color: #5a4d6b; margin-left: auto; }
+  .unread-dot { width: 8px; height: 8px; border-radius: 50%; background: #88cb10; margin-left: auto; flex-shrink: 0; }
+
+  .chat-main { background: #161222; border: 1px solid #2a2238; border-radius: 14px; display: flex; flex-direction: column; }
+  .chat-header { padding: 14px 16px; border-bottom: 1px solid #2a2238; display: flex; align-items: center; gap: 10px; }
+  .chat-header .online-dot { width: 8px; height: 8px; border-radius: 50%; background: #88cb10; }
+  .chat-messages { flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 12px; min-height: 200px; }
+  .msg { max-width: 70%; padding: 10px 14px; border-radius: 14px; font-size: 13px; line-height: 1.5; }
+  .msg.received { background: #1e1832; color: #e8e0f0; border-bottom-left-radius: 4px; align-self: flex-start; }
+  .msg.sent { background: #9d44cc; color: white; border-bottom-right-radius: 4px; align-self: flex-end; }
+  .msg-time { font-size: 10px; opacity: 0.5; margin-top: 4px; }
+  .chat-input-row { padding: 12px 16px; border-top: 1px solid #2a2238; display: flex; gap: 8px; }
+  .chat-input { flex: 1; background: #0c0a10; border: 1px solid #2a2238; border-radius: 10px; padding: 10px 14px; color: #f5f0fa; font-size: 13px; outline: none; }
+  .chat-input::placeholder { color: #5a4d6b; }
+  .chat-send { background: #9d44cc; border: none; border-radius: 10px; width: 40px; height: 40px; color: white; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.2s; }
+  .chat-send:hover { background: #8a3bb5; }
+
+  .divider { height: 1px; background: #2a2238; margin: 0 40px; }
+
+  @media (max-width: 768px) {
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .rec-grid { grid-template-columns: 1fr; }
+    .results-grid { grid-template-columns: 1fr; }
+    .chat-layout { grid-template-columns: 1fr; }
+    .chat-sidebar { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="nav">
+  <a class="nav-logo" href="#">
+    <svg viewBox="0 0 32 32" fill="none">
+      <rect width="32" height="32" rx="8" fill="url(#g1)"/>
+      <path d="M10 22V14l6-4 6 4v8" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="16" cy="17" r="3" stroke="white" stroke-width="2"/>
+      <defs><linearGradient id="g1" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#9d44cc"/><stop offset="1" stop-color="#c36fef"/></linearGradient></defs>
+    </svg>
+    <span>BandMatch</span>
+  </a>
+  <div class="nav-links">
+    <a href="#" class="active">Dashboard</a>
+    <a href="#">Pretraga</a>
+    <a href="#">Poruke</a>
+    <a href="#">Događaji</a>
+  </div>
+  <div class="nav-right">
+    <div style="position:relative;">
+      <span style="font-size:18px;">🔔</span>
+      <span style="position:absolute;top:-4px;right:-6px;width:14px;height:14px;background:#dc2626;border-radius:50%;font-size:9px;color:white;display:flex;align-items:center;justify-content:center;font-weight:700;">3</span>
+    </div>
+    <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#9d44cc,#c36fef);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:white;cursor:pointer;">N</div>
+  </div>
+</nav>
+
+<!-- DASHBOARD -->
+<section class="dashboard">
+  <div class="dash-header">
+    <h1>Dobrodošao, Nemanja! 👋</h1>
+    <p>Imaš 3 nova match-a i 2 nepročitane poruke</p>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-label">Preporuke</div>
+      <div class="stat-value purple">12</div>
+      <div class="stat-change">+3 novih</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Nepročitane poruke</div>
+      <div class="stat-value green">2</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Pregledi profila</div>
+      <div class="stat-value gold">47</div>
+      <div class="stat-change">+12 ove nedelje</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Sačuvani profili</div>
+      <div class="stat-value purple">5</div>
+    </div>
+  </div>
+
+  <div class="section-title">Preporučeno za tebe <a href="#">Vidi sve →</a></div>
+  <div class="rec-grid">
+    <div class="rec-card">
+      <div class="rec-cover" style="background: linear-gradient(135deg,#9d44cc,#6d28d9);display:flex;align-items:center;justify-content:center;">
+        <span style="font-size:40px;filter:grayscale(0.2);">🎤</span>
+        <div class="rec-match high">87%</div>
+      </div>
+      <div class="rec-body">
+        <div class="rec-avatar-row">
+          <div class="rec-avatar" style="background:linear-gradient(135deg,#e7c021,#f59e0b);">A</div>
+          <div><div class="rec-name">Ana Petrović</div><div class="rec-loc">Beograd · Vokal</div></div>
+        </div>
+        <div class="rec-tags">
+          <span class="tag green">Pop</span><span class="tag purple">R&B</span><span class="tag gold">SuperVoice ✓</span>
+        </div>
+      </div>
+    </div>
+    <div class="rec-card">
+      <div class="rec-cover" style="background: linear-gradient(135deg,#2563eb,#7c3aed);display:flex;align-items:center;justify-content:center;">
+        <span style="font-size:40px;filter:grayscale(0.2);">🎸</span>
+        <div class="rec-match med">72%</div>
+      </div>
+      <div class="rec-body">
+        <div class="rec-avatar-row">
+          <div class="rec-avatar" style="background:linear-gradient(135deg,#2563eb,#3b82f6);">M</div>
+          <div><div class="rec-name">Marko Đorđević</div><div class="rec-loc">Novi Sad · Gitara</div></div>
+        </div>
+        <div class="rec-tags">
+          <span class="tag red">Rock</span><span class="tag blue">Blues</span>
+        </div>
+      </div>
+    </div>
+    <div class="rec-card">
+      <div class="rec-cover" style="background: linear-gradient(135deg,#059669,#88cb10);display:flex;align-items:center;justify-content:center;">
+        <span style="font-size:40px;filter:grayscale(0.2);">🥁</span>
+        <div class="rec-match high">91%</div>
+      </div>
+      <div class="rec-body">
+        <div class="rec-avatar-row">
+          <div class="rec-avatar" style="background:linear-gradient(135deg,#059669,#10b981);">S</div>
+          <div><div class="rec-name">Stefan Ilić</div><div class="rec-loc">Beograd · Bubnjevi</div></div>
+        </div>
+        <div class="rec-tags">
+          <span class="tag green">Funk</span><span class="tag blue">Jazz</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SEARCH -->
+<div class="label">Pretraga</div>
+<section class="search-section">
+  <div class="search-bar">
+    <input class="search-input" placeholder="Traži muzičare, bendove, instrumente...">
+    <button class="filter-btn">🎵 Instrument ▾</button>
+    <button class="filter-btn">📍 Grad ▾</button>
+    <button class="filter-btn">⭐ Nivo ▾</button>
+  </div>
+
+  <div class="genre-filters">
+    <span class="genre-chip active">Svi</span>
+    <span class="genre-chip">Rock</span>
+    <span class="genre-chip">Pop</span>
+    <span class="genre-chip">Jazz</span>
+    <span class="genre-chip">Metal</span>
+    <span class="genre-chip">Funk</span>
+    <span class="genre-chip">Blues</span>
+    <span class="genre-chip">R&B</span>
+    <span class="genre-chip">Folk</span>
+    <span class="genre-chip">Elektronska</span>
+  </div>
+
+  <div class="results-grid">
+    <div class="result-card">
+      <div class="result-avatar" style="background:linear-gradient(135deg,#e7c021,#f59e0b);">A</div>
+      <div class="result-info">
+        <div class="result-name">Ana Petrović <span style="font-size:12px;">✓</span></div>
+        <div class="result-meta">Beograd · Vokal · Profesionalac</div>
+        <div class="result-tags"><span class="tag green">Pop</span><span class="tag purple">R&B</span></div>
+      </div>
+      <div class="result-actions">
+        <span class="result-match" style="color:#88cb10;">87%</span>
+        <button class="heart-btn">♡</button>
+      </div>
+    </div>
+    <div class="result-card">
+      <div class="result-avatar" style="background:linear-gradient(135deg,#2563eb,#3b82f6);">M</div>
+      <div class="result-info">
+        <div class="result-name">Marko Đorđević</div>
+        <div class="result-meta">Novi Sad · Električna gitara · Napredni</div>
+        <div class="result-tags"><span class="tag red">Rock</span><span class="tag blue">Blues</span></div>
+      </div>
+      <div class="result-actions">
+        <span class="result-match" style="color:#e7c021;">64%</span>
+        <button class="heart-btn">♡</button>
+      </div>
+    </div>
+    <div class="result-card">
+      <div class="result-avatar" style="background:linear-gradient(135deg,#059669,#10b981);">S</div>
+      <div class="result-info">
+        <div class="result-name">Stefan Ilić</div>
+        <div class="result-meta">Niš · Bubnjevi · Napredni</div>
+        <div class="result-tags"><span class="tag green">Funk</span><span class="tag blue">Jazz</span></div>
+      </div>
+      <div class="result-actions">
+        <span class="result-match" style="color:#c36fef;">45%</span>
+        <button class="heart-btn" style="color:#f87171;border-color:#f87171;">♥</button>
+      </div>
+    </div>
+    <div class="result-card">
+      <div class="result-avatar" style="background:linear-gradient(135deg,#dc2626,#f97316);">Z</div>
+      <div class="result-info">
+        <div class="result-name">Zvuk BG <span class="tag red" style="font-size:9px;padding:1px 6px;">Bend</span></div>
+        <div class="result-meta">Beograd · 4 člana · Traži vokala</div>
+        <div class="result-tags"><span class="tag red">Rock</span><span class="tag purple">Alt</span></div>
+      </div>
+      <div class="result-actions">
+        <span class="result-match" style="color:#88cb10;">78%</span>
+        <button class="heart-btn">♡</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CHAT -->
+<div class="label">Poruke</div>
+<section class="chat-section">
+  <div class="chat-layout">
+    <div class="chat-sidebar">
+      <div class="chat-sidebar-item active">
+        <div class="chat-avatar" style="background:linear-gradient(135deg,#e7c021,#f59e0b);">A</div>
+        <div style="flex:1;min-width:0;">
+          <div class="chat-preview-name">Ana Petrović</div>
+          <div class="chat-preview-msg">Super, vidimo se u subotu na probi!</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+          <span class="chat-preview-time">14:32</span>
+          <span class="unread-dot"></span>
+        </div>
+      </div>
+      <div class="chat-sidebar-item">
+        <div class="chat-avatar" style="background:linear-gradient(135deg,#dc2626,#f97316);">Z</div>
+        <div style="flex:1;min-width:0;">
+          <div class="chat-preview-name">Zvuk BG</div>
+          <div class="chat-preview-msg">Jesi slobodan za audiciju?</div>
+        </div>
+        <span class="chat-preview-time">juče</span>
+      </div>
+      <div class="chat-sidebar-item">
+        <div class="chat-avatar" style="background:linear-gradient(135deg,#059669,#10b981);">S</div>
+        <div style="flex:1;min-width:0;">
+          <div class="chat-preview-name">Stefan Ilić</div>
+          <div class="chat-preview-msg">Može jam session u petak?</div>
+        </div>
+        <span class="chat-preview-time">pon</span>
+      </div>
+    </div>
+
+    <div class="chat-main">
+      <div class="chat-header">
+        <div class="chat-avatar" style="background:linear-gradient(135deg,#e7c021,#f59e0b);width:36px;height:36px;font-size:13px;">A</div>
+        <div>
+          <div style="font-size:14px;font-weight:600;color:#f5f0fa;">Ana Petrović</div>
+          <div style="font-size:11px;color:#8b7b9b;display:flex;align-items:center;gap:4px;"><span class="online-dot"></span> Online</div>
+        </div>
+      </div>
+      <div class="chat-messages">
+        <div class="msg received">
+          Zdravo! Videla sam da tražiš vokalistu za rock bend. Ja pevam pop i rock, imam iskustva sa nastupima.
+          <div class="msg-time">14:28</div>
+        </div>
+        <div class="msg sent">
+          Zdravo Ana! Da, tražimo vokalistu. Imaš neke snimke?
+          <div class="msg-time">14:30</div>
+        </div>
+        <div class="msg received">
+          Imam, poslaću ti link. Inače sam studentkinja SuperVoice škole, imamo koncert sledeće nedelje pa možeš da dođeš da čuješ uživo 🎤
+          <div class="msg-time">14:31</div>
+        </div>
+        <div class="msg sent">
+          Super, vidimo se u subotu na probi! 🎸
+          <div class="msg-time">14:32</div>
+        </div>
+      </div>
+      <div class="chat-input-row">
+        <input class="chat-input" placeholder="Napiši poruku...">
+        <button class="chat-send">➤</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

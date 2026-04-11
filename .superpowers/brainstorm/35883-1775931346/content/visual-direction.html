@@ -1,0 +1,88 @@
+<h2>Vizuelni pravac za BandMatch</h2>
+<p class="subtitle">Izaberi karakter koji najbolje odgovara platformi za muzičare</p>
+
+<div class="cards">
+  <div class="card" data-choice="a" onclick="toggleSelect(this)">
+    <div class="card-image" style="background: linear-gradient(135deg, #6366f1, #8b5cf6, #a855f7); padding: 40px; text-align: center;">
+      <div style="color: white; font-size: 32px; font-weight: 800; letter-spacing: -1px;">BandMatch</div>
+      <div style="color: rgba(255,255,255,0.7); font-size: 14px; margin-top: 8px;">Pronađi muzičare. Napravi bend.</div>
+      <div style="display: flex; gap: 8px; justify-content: center; margin-top: 20px;">
+        <span style="background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 20px; color: white; font-size: 12px;">Rock</span>
+        <span style="background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 20px; color: white; font-size: 12px;">Pop</span>
+        <span style="background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 20px; color: white; font-size: 12px;">Jazz</span>
+      </div>
+      <div style="margin-top: 20px; display: flex; gap: 12px; justify-content: center;">
+        <div style="width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.3);"></div>
+        <div style="width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.3);"></div>
+        <div style="width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.3);"></div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A: Modern & Vibrant</h3>
+      <p>Ljubičasto-plavi gradijenti, zaobljeni elementi, mekani prelazi. Moderan i pristupačan — kao Spotify ili Figma. Topao, pozivajući, profesionalan ali ne korporativan.</p>
+      <div style="display: flex; gap: 6px; margin-top: 12px;">
+        <div style="width: 32px; height: 32px; border-radius: 8px; background: #6366f1;"></div>
+        <div style="width: 32px; height: 32px; border-radius: 8px; background: #8b5cf6;"></div>
+        <div style="width: 32px; height: 32px; border-radius: 8px; background: #f59e0b;"></div>
+        <div style="width: 32px; height: 32px; border-radius: 8px; background: #10b981;"></div>
+        <div style="width: 32px; height: 32px; border-radius: 8px; background: #f1f5f9; border: 1px solid #e2e8f0;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" data-choice="b" onclick="toggleSelect(this)">
+    <div class="card-image" style="background: linear-gradient(135deg, #0f172a, #1e293b); padding: 40px; text-align: center;">
+      <div style="color: #f97316; font-size: 32px; font-weight: 800; letter-spacing: -1px;">BandMatch</div>
+      <div style="color: rgba(255,255,255,0.5); font-size: 14px; margin-top: 8px;">Pronađi muzičare. Napravi bend.</div>
+      <div style="display: flex; gap: 8px; justify-content: center; margin-top: 20px;">
+        <span style="background: #f97316; padding: 4px 12px; border-radius: 4px; color: white; font-size: 12px; font-weight: 600;">Rock</span>
+        <span style="background: rgba(249,115,22,0.2); padding: 4px 12px; border-radius: 4px; color: #f97316; font-size: 12px; font-weight: 600; border: 1px solid rgba(249,115,22,0.3);">Pop</span>
+        <span style="background: rgba(249,115,22,0.2); padding: 4px 12px; border-radius: 4px; color: #f97316; font-size: 12px; font-weight: 600; border: 1px solid rgba(249,115,22,0.3);">Jazz</span>
+      </div>
+      <div style="margin-top: 20px; display: flex; gap: 12px; justify-content: center;">
+        <div style="width: 40px; height: 40px; border-radius: 50%; background: rgba(249,115,22,0.3); border: 2px solid #f97316;"></div>
+        <div style="width: 40px; height: 40px; border-radius: 50%; background: rgba(249,115,22,0.3); border: 2px solid #f97316;"></div>
+        <div style="width: 40px; height: 40px; border-radius: 50%; background: rgba(249,115,22,0.3); border: 2px solid #f97316;"></div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B: Dark & Bold</h3>
+      <p>Tamna pozadina, narandžasti akcenti, oštre linije. Energičan i rock-inspired — kao Guitar Center ili SoundCloud. Snažan karakter, više underground feel.</p>
+      <div style="display: flex; gap: 6px; margin-top: 12px;">
+        <div style="width: 32px; height: 32px; border-radius: 8px; background: #0f172a;"></div>
+        <div style="width: 32px; height: 32px; border-radius: 8px; background: #1e293b;"></div>
+        <div style="width: 32px; height: 32px; border-radius: 8px; background: #f97316;"></div>
+        <div style="width: 32px; height: 32px; border-radius: 8px; background: #eab308;"></div>
+        <div style="width: 32px; height: 32px; border-radius: 8px; background: #e2e8f0; border: 1px solid #cbd5e1;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" data-choice="c" onclick="toggleSelect(this)">
+    <div class="card-image" style="background: linear-gradient(135deg, #fafaf9, #f5f5f4); padding: 40px; text-align: center; border-bottom: 1px solid #e7e5e4;">
+      <div style="color: #dc2626; font-size: 32px; font-weight: 800; letter-spacing: -1px;">BandMatch</div>
+      <div style="color: #78716c; font-size: 14px; margin-top: 8px;">Pronađi muzičare. Napravi bend.</div>
+      <div style="display: flex; gap: 8px; justify-content: center; margin-top: 20px;">
+        <span style="background: white; padding: 4px 12px; border-radius: 20px; color: #44403c; font-size: 12px; border: 1px solid #d6d3d1;">Rock</span>
+        <span style="background: #dc2626; padding: 4px 12px; border-radius: 20px; color: white; font-size: 12px;">Pop</span>
+        <span style="background: white; padding: 4px 12px; border-radius: 20px; color: #44403c; font-size: 12px; border: 1px solid #d6d3d1;">Jazz</span>
+      </div>
+      <div style="margin-top: 20px; display: flex; gap: 12px; justify-content: center;">
+        <div style="width: 40px; height: 40px; border-radius: 12px; background: white; border: 2px solid #e7e5e4;"></div>
+        <div style="width: 40px; height: 40px; border-radius: 12px; background: white; border: 2px solid #e7e5e4;"></div>
+        <div style="width: 40px; height: 40px; border-radius: 12px; background: white; border: 2px solid #e7e5e4;"></div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>C: Clean & Warm</h3>
+      <p>Svetla topla pozadina, crveni akcenti, elegantne linije. Čist i prijatan — kao Airbnb ili Pinterest. Pristupačan svim žanrovima, ne favorizuje nijedan muzički stil.</p>
+      <div style="display: flex; gap: 6px; margin-top: 12px;">
+        <div style="width: 32px; height: 32px; border-radius: 8px; background: #fafaf9; border: 1px solid #d6d3d1;"></div>
+        <div style="width: 32px; height: 32px; border-radius: 8px; background: #44403c;"></div>
+        <div style="width: 32px; height: 32px; border-radius: 8px; background: #dc2626;"></div>
+        <div style="width: 32px; height: 32px; border-radius: 8px; background: #2563eb;"></div>
+        <div style="width: 32px; height: 32px; border-radius: 8px; background: #16a34a;"></div>
+      </div>
+    </div>
+  </div>
+</div>
