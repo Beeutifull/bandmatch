@@ -14,12 +14,10 @@ export default function RegisterPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [userType, setUserType] = useState<"MUSICIAN" | "BAND">("MUSICIAN");
 
   async function handleSubmit(formData: FormData) {
     setLoading(true);
     setError(null);
-    formData.set("type", userType);
     const result = await register(formData);
     if (result?.error) {
       setError(result.error);
@@ -57,37 +55,7 @@ export default function RegisterPage() {
           )}
 
           <div className="space-y-2">
-            <Label>Ja sam</Label>
-            <div className="flex rounded-full border border-primary/20 p-1">
-              <button
-                type="button"
-                className={`flex-1 rounded-full px-4 py-2 text-sm font-medium transition-all ${
-                  userType === "MUSICIAN"
-                    ? "bg-primary text-primary-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-                onClick={() => setUserType("MUSICIAN")}
-              >
-                Muzičar
-              </button>
-              <button
-                type="button"
-                className={`flex-1 rounded-full px-4 py-2 text-sm font-medium transition-all ${
-                  userType === "BAND"
-                    ? "bg-primary text-primary-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-                onClick={() => setUserType("BAND")}
-              >
-                Bend
-              </button>
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="name">
-              {userType === "MUSICIAN" ? "Ime i prezime" : "Ime benda"}
-            </Label>
+            <Label htmlFor="name">Ime i prezime</Label>
             <Input id="name" name="name" required />
           </div>
 

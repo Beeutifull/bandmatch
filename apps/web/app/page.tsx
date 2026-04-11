@@ -5,7 +5,7 @@ import { Users, Music2, Handshake, GraduationCap, ArrowRight } from "lucide-reac
 export default async function HomePage() {
   const [musicianCount, bandCount, schoolCount] = await Promise.all([
     db.musicianProfile.count(),
-    db.bandProfile.count(),
+    db.band.count(),
     db.schoolPartner.count({ where: { isActive: true } }),
   ]);
 

@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { musicianProfileSchema, bandProfileSchema } from "@/lib/validators";
+import { musicianProfileSchema } from "@/lib/validators";
 
 export async function upsertMusicianProfile(data: unknown) {
   const session = await auth();
@@ -65,56 +65,6 @@ export async function upsertMusicianProfile(data: unknown) {
   }
 }
 
-export async function upsertBandProfile(data: unknown) {
-  const session = await auth();
-  if (!session?.user) throw new Error("Unauthorized");
-
-  const parsed = bandProfileSchema.parse(data);
-  const { genreIds, instrumentNeeds, ...profileData } = parsed;
-
-  const profile = await db.bandProfile.upsert({
-    where: { userId: session.user.id },
-    create: {
-      userId: session.user.id,
-      ...profileData,
-      genres: {
-        create: genreIds.map((id) => ({ genreId: id })),
-      },
-      instrumentNeeds: {
-        create: instrumentNeeds.map((n) => ({
-          instrumentId: n.instrumentId,
-          description: n.description,
-          urgency: n.urgency,
-        })),
-      },
-    },
-    update: {
-      ...profileData,
-      genres: {
-        deleteMany: {},
-        create: genreIds.map((id) => ({ genreId: id })),
-      },
-      instrumentNeeds: {
-        deleteMany: {},
-        create: instrumentNeeds.map((n) => ({
-          instrumentId: n.instrumentId,
-          description: n.description,
-          urgency: n.urgency,
-        })),
-      },
-    },
-  });
-
-  await db.user.update({
-    where: { id: session.user.id },
-    data: { type: "BAND" },
-  });
-
-  revalidatePath("/profil");
-  revalidatePath("/dashboard");
-  return { success: true, profileId: profile.id };
-}
-
 export async function getGenres() {
   return db.genre.findMany({ orderBy: { name: "asc" } });
 }
@@ -133,9 +83,6 @@ export async function getMyProfile() {
       musicianProfile: {
         include: { instruments: true, genres: true },
       },
-      bandProfile: {
-        include: { genres: true, instrumentNeeds: true },
-      },
       media: { orderBy: { sortOrder: "asc" } },
     },
   });
@@ -149,12 +96,6 @@ export async function getPublicProfile(userId: string) {
         include: {
           instruments: { include: { instrument: true } },
           genres: { include: { genre: true } },
-        },
-      },
-      bandProfile: {
-        include: {
-          genres: { include: { genre: true } },
-          instrumentNeeds: { include: { instrument: true } },
         },
       },
       media: { orderBy: { sortOrder: "asc" } },

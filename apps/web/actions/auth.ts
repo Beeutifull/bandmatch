@@ -10,7 +10,6 @@ export async function register(formData: FormData) {
     name: formData.get("name") as string,
     email: formData.get("email") as string,
     password: formData.get("password") as string,
-    type: formData.get("type") as string,
   };
 
   const result = registerSchema.safeParse(raw);
@@ -33,7 +32,6 @@ export async function register(formData: FormData) {
       name: result.data.name,
       email: result.data.email,
       passwordHash,
-      type: result.data.type as "MUSICIAN" | "BAND",
     },
   });
 

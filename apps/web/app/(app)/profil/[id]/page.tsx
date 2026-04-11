@@ -26,12 +26,8 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
 
   const isOwnProfile = session?.user?.id === id;
 
-  const profile = user.musicianProfile ?? user.bandProfile;
+  const profile = user.musicianProfile;
   if (!profile) notFound();
-
-  const isMusician = !!user.musicianProfile;
-  const mp = user.musicianProfile;
-  const bp = user.bandProfile;
 
   return (
     <div className="space-y-6 pb-12">
@@ -60,7 +56,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
             <div className="space-y-2">
               {/* Name + verification badge */}
               <div className="flex items-center gap-2">
-                <h1 className="font-bold text-xl">{isMusician ? user.name : bp?.name}</h1>
+                <h1 className="font-bold text-xl">{user.name}</h1>
                 {user.schoolVerification && (
                   <span className="bg-[#e7c021] text-white rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold shrink-0" title={user.schoolVerification.school.name}>
                     &#10003;
@@ -72,23 +68,21 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
               <p className="text-muted-foreground">{profile.city}</p>
 
               {/* Instrument badges */}
-              {isMusician && mp && (
-                <div className="flex flex-wrap gap-1.5 mt-1">
-                  {mp.instruments.map((mi) => (
-                    <span
-                      key={mi.id}
-                      className="inline-flex items-center gap-1 bg-primary/10 text-primary rounded-lg px-2.5 py-1 text-sm font-medium"
-                    >
-                      {mi.isPrimary && <span className="text-xs">&#9733;</span>}
-                      {mi.instrument.name}
-                    </span>
-                  ))}
-                </div>
-              )}
+              <div className="flex flex-wrap gap-1.5 mt-1">
+                {profile.instruments.map((mi) => (
+                  <span
+                    key={mi.id}
+                    className="inline-flex items-center gap-1 bg-primary/10 text-primary rounded-lg px-2.5 py-1 text-sm font-medium"
+                  >
+                    {mi.isPrimary && <span className="text-xs">&#9733;</span>}
+                    {mi.instrument.name}
+                  </span>
+                ))}
+              </div>
 
               {/* Genre tags */}
               <div className="flex flex-wrap gap-1.5 mt-1">
-                {(isMusician ? mp!.genres : bp!.genres).map((g) => (
+                {profile.genres.map((g) => (
                   <span
                     key={g.genreId}
                     className="bg-secondary text-secondary-foreground rounded-md px-2.5 py-1 text-sm"
@@ -113,7 +107,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
 
       {/* Bio */}
       <div className="bg-card border border-border rounded-2xl p-6">
-        <h2 className="text-lg font-semibold mb-3 flex items-center gap-2"><User className="h-4 w-4" />O {isMusician ? "meni" : "bendu"}</h2>
+        <h2 className="text-lg font-semibold mb-3 flex items-center gap-2"><User className="h-4 w-4" />O meni</h2>
         <p className="whitespace-pre-wrap text-sm leading-relaxed">{profile.bio}</p>
       </div>
 
@@ -129,31 +123,6 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
               .map((m) => (
                 <AudioPlayer key={m.id} src={m.url} title={m.title ?? undefined} />
               ))}
-          </div>
-        </div>
-      )}
-
-      {/* Band: What we need */}
-      {bp && bp.instrumentNeeds.length > 0 && (
-        <div className="bg-card border border-border rounded-2xl p-6">
-          <h2 className="text-lg font-semibold mb-3">Tražimo</h2>
-          <div className="space-y-3">
-            {bp.instrumentNeeds.map((need) => (
-              <div key={need.id} className="flex items-center gap-2">
-                <span
-                  className={`inline-flex items-center rounded-md px-2.5 py-1 text-sm font-medium ${
-                    need.urgency === "HIGH"
-                      ? "bg-destructive/10 text-destructive"
-                      : "bg-secondary text-secondary-foreground"
-                  }`}
-                >
-                  {need.instrument.name}
-                </span>
-                {need.description && (
-                  <span className="text-sm text-muted-foreground">{need.description}</span>
-                )}
-              </div>
-            ))}
           </div>
         </div>
       )}

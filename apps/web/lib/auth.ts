@@ -54,11 +54,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (token.email) {
         const dbUser = await db.user.findUnique({
           where: { email: token.email },
-          select: { id: true, type: true },
+          select: { id: true },
         });
         if (dbUser) {
           token.id = dbUser.id;
-          token.userType = dbUser.type;
         }
       }
       return token;
@@ -66,7 +65,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     async session({ session, token }) {
       if (session.user) {
         session.user.id = token.id as string;
-        session.user.userType = token.userType as string | null;
       }
       return session;
     },

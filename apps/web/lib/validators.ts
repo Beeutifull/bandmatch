@@ -8,7 +8,6 @@ export const registerSchema = z.object({
     .min(8, "Lozinka mora imati bar 8 karaktera")
     .regex(/[A-Z]/, "Lozinka mora sadržati veliko slovo")
     .regex(/[0-9]/, "Lozinka mora sadržati broj"),
-  type: z.enum(["MUSICIAN", "BAND"]),
 });
 
 export const loginSchema = z.object({
@@ -38,14 +37,13 @@ export const musicianProfileSchema = z.object({
   genreIds: z.array(z.string()).min(1, "Izaberite bar jedan žanr"),
 });
 
-export const bandProfileSchema = z.object({
+export const bandSchema = z.object({
   name: z.string().min(2, "Ime benda mora imati bar 2 karaktera"),
   bio: z.string().min(10, "Bio mora imati bar 10 karaktera").max(2000),
   city: z.string().min(2, "Unesite grad"),
   latitude: z.number().optional(),
   longitude: z.number().optional(),
   foundedYear: z.number().min(1950).max(new Date().getFullYear()).optional(),
-  membersCount: z.number().min(1).max(50),
   rehearsalFreq: z.string().optional(),
   hasGigs: z.boolean(),
   repertoireDesc: z.string().max(2000).optional(),
@@ -68,7 +66,6 @@ export const messageSchema = z.object({
 
 export const searchSchema = z.object({
   query: z.string().optional(),
-  type: z.enum(["MUSICIAN", "BAND"]).optional(),
   genreIds: z.array(z.string()).optional(),
   instrumentIds: z.array(z.string()).optional(),
   city: z.string().optional(),

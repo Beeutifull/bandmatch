@@ -1,7 +1,7 @@
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { getMatchesForMusician, getMatchesForBand } from "@/lib/matching";
+import { getMatchesForMusician } from "@/lib/matching";
 import Link from "next/link";
 import { Star, MessageCircle, Eye, MapPin } from "lucide-react";
 

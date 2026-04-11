@@ -46,7 +46,9 @@ export function SearchTabs({ tab, musicianResults, bandResults }: SearchTabsProp
         )}
       </TabsContent>
       <TabsContent value="bands">
-        {bandResults && <ResultsGrid type="band" data={bandResults} />}
+        <div className="py-16 text-center text-muted-foreground">
+          <p className="text-lg font-medium">Pretraga bendova uskoro</p>
+        </div>
       </TabsContent>
     </Tabs>
   );
