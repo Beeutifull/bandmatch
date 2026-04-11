@@ -2,11 +2,49 @@ import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { getMatchesForMusician, getMatchesForBand } from "@/lib/matching";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import Link from "next/link";
+
+const INSTRUMENT_EMOJI: Record<string, string> = {
+  gitara: "🎸",
+  guitar: "🎸",
+  bas: "🎸",
+  bass: "🎸",
+  bubnjevi: "🥁",
+  drums: "🥁",
+  klavijature: "🎹",
+  keyboard: "🎹",
+  piano: "🎹",
+  vokal: "🎤",
+  vocals: "🎤",
+  violina: "🎻",
+  violin: "🎻",
+  saksofon: "🎷",
+  saxophone: "🎷",
+  truba: "🎺",
+  trumpet: "🎺",
+};
+
+function getInstrumentEmoji(name?: string): string {
+  if (!name) return "🎵";
+  const key = name.toLowerCase();
+  for (const [k, v] of Object.entries(INSTRUMENT_EMOJI)) {
+    if (key.includes(k)) return v;
+  }
+  return "🎵";
+}
+
+const GENRE_COLORS: string[] = [
+  "bg-purple-500/20 text-purple-300",
+  "bg-pink-500/20 text-pink-300",
+  "bg-blue-500/20 text-blue-300",
+  "bg-emerald-500/20 text-emerald-300",
+  "bg-amber-500/20 text-amber-300",
+  "bg-rose-500/20 text-rose-300",
+];
+
+function genreColor(index: number): string {
+  return GENRE_COLORS[index % GENRE_COLORS.length];
+}
 
 export default async function DashboardPage() {
   const session = await auth();
@@ -27,14 +65,20 @@ export default async function DashboardPage() {
 
   if (!hasProfile) {
     return (
-      <div className="max-w-xl mx-auto text-center space-y-4 py-12">
-        <h1 className="text-2xl font-bold">Dobrodošao, {user.name}!</h1>
-        <p className="text-muted-foreground">
-          Napravi profil da bi mogao da pronađeš muzičare i bendove.
+      <div className="flex flex-col items-center justify-center text-center py-24 px-4">
+        <div className="text-6xl mb-6">🎶</div>
+        <h1 className="text-3xl font-bold text-primary mb-3">
+          Dobrodošao, {user.name}! 👋
+        </h1>
+        <p className="text-muted-foreground text-lg max-w-md mb-8">
+          Napravi profil da bi mogao da pronađeš muzičare i bendove u svom gradu.
         </p>
-        <Button asChild>
-          <Link href="/profil/izmeni">Napravi profil</Link>
-        </Button>
+        <Link
+          href="/profil/izmeni"
+          className="inline-flex items-center px-8 py-3 rounded-xl bg-accent text-accent-foreground font-semibold text-lg hover:opacity-90 transition-opacity"
+        >
+          Napravi profil
+        </Link>
       </div>
     );
   }
@@ -135,56 +179,105 @@ export default async function DashboardPage() {
   const hasMedia = user.media.length > 0;
 
   return (
-    <div className="space-y-8">
-      <h1 className="text-2xl font-bold">Dobrodošao, {user.name}!</h1>
+    <div className="space-y-10 pb-12">
+      {/* Welcome header */}
+      <div>
+        <h1 className="text-3xl sm:text-4xl font-bold text-primary">
+          Dobrodošao, {user.name}! 👋
+        </h1>
+        <p className="text-muted-foreground mt-2 text-lg">
+          Imaš{" "}
+          <span className="font-semibold text-primary">
+            {matches.length} novih match-ova
+          </span>{" "}
+          i{" "}
+          <span className="font-semibold text-primary">
+            {unreadCount} nepročitanih poruka
+          </span>
+        </p>
+      </div>
 
-      {/* Quick stats */}
-      <div className="grid grid-cols-2 gap-4">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              Preporuke
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-3xl font-bold">{matches.length}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              Nepročitane poruke
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-3xl font-bold">{unreadCount}</p>
-          </CardContent>
-        </Card>
+      {/* Stats cards - 4 column grid */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* Recommendations */}
+        <div className="rounded-2xl border border-border bg-card p-5 transition-all hover:-translate-y-0.5 hover:shadow-lg hover:border-primary/40">
+          <p className="text-sm text-muted-foreground mb-1">Preporuke</p>
+          <p className="text-3xl font-bold text-purple-400">
+            {matches.length}
+          </p>
+          {matches.length > 0 && (
+            <p className="text-xs text-purple-400/70 mt-1">
+              +{matches.length} novih
+            </p>
+          )}
+        </div>
+
+        {/* Messages */}
+        <div className="rounded-2xl border border-border bg-card p-5 transition-all hover:-translate-y-0.5 hover:shadow-lg hover:border-primary/40">
+          <p className="text-sm text-muted-foreground mb-1">Poruke</p>
+          <p className="text-3xl font-bold text-green-400">{unreadCount}</p>
+          {unreadCount > 0 && (
+            <p className="text-xs text-green-400/70 mt-1">
+              +{unreadCount} novih
+            </p>
+          )}
+        </div>
+
+        {/* Profile views (placeholder) */}
+        <div className="rounded-2xl border border-border bg-card p-5 transition-all hover:-translate-y-0.5 hover:shadow-lg hover:border-primary/40">
+          <p className="text-sm text-muted-foreground mb-1">Pregledi profila</p>
+          <p className="text-3xl font-bold text-amber-400">--</p>
+          <p className="text-xs text-amber-400/70 mt-1">uskoro</p>
+        </div>
+
+        {/* City */}
+        <div className="rounded-2xl border border-border bg-card p-5 transition-all hover:-translate-y-0.5 hover:shadow-lg hover:border-primary/40">
+          <p className="text-sm text-muted-foreground mb-1">U tvom gradu</p>
+          <p className="text-3xl font-bold text-primary">{newInCity.length}</p>
+          {newInCity.length > 0 && (
+            <p className="text-xs text-primary/70 mt-1">
+              +{newInCity.length} novih
+            </p>
+          )}
+        </div>
       </div>
 
       {/* Profile completeness hint */}
       {!hasMedia && (
-        <Card className="border-dashed">
-          <CardContent className="pt-6">
-            <p className="text-sm text-muted-foreground">
-              Tvoj profil nema medijski sadržaj. Dodaj slike, audio ili video da
-              bi privukao više pažnje.{" "}
+        <div className="rounded-2xl border-2 border-dashed border-border bg-card/50 p-6">
+          <div className="flex items-start gap-3">
+            <span className="text-2xl">📸</span>
+            <div>
+              <p className="text-sm text-muted-foreground">
+                Tvoj profil nema medijski sadržaj. Dodaj slike, audio ili video
+                da bi privukao više pažnje.
+              </p>
               <Link
                 href="/profil/izmeni"
-                className="underline font-medium text-foreground"
+                className="inline-flex items-center mt-3 text-sm font-semibold text-primary hover:text-primary/80 transition-colors"
               >
-                Dopuni profil
+                Dopuni profil &rarr;
               </Link>
-            </p>
-          </CardContent>
-        </Card>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* Recommendations */}
       {sortedMatchProfiles.length > 0 && (
-        <section className="space-y-4">
-          <h2 className="text-lg font-semibold">Preporučeno za tebe</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <section className="space-y-5">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xl font-semibold text-primary">
+              Preporučeno za tebe
+            </h2>
+            <Link
+              href="/pretraga"
+              className="text-sm font-medium text-primary hover:text-primary/80 transition-colors"
+            >
+              Vidi sve &rarr;
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {sortedMatchProfiles.map(({ profile, score }) => {
               if (!profile) return null;
               const mp = profile.musicianProfile;
@@ -201,40 +294,63 @@ export default async function DashboardPage() {
                 .join("")
                 .slice(0, 2)
                 .toUpperCase();
+              const primaryInstrument =
+                mp?.instruments?.[0]?.instrument?.name ??
+                bp?.instrumentNeeds?.[0]?.instrument?.name;
+              const emoji = getInstrumentEmoji(primaryInstrument);
 
               return (
                 <Link key={profile.id} href={`/profil/${profile.id}`}>
-                  <Card className="hover:shadow-md transition-shadow h-full">
-                    <CardContent className="pt-6">
-                      <div className="flex items-start gap-3">
-                        <Avatar className="h-10 w-10">
-                          <AvatarImage
-                            src={profile.image ?? undefined}
-                            alt={displayName}
-                          />
-                          <AvatarFallback>{initials}</AvatarFallback>
-                        </Avatar>
-                        <div className="flex-1 min-w-0">
-                          <p className="font-medium truncate">{displayName}</p>
-                          {city && (
-                            <p className="text-sm text-muted-foreground">
-                              {city}
-                            </p>
-                          )}
-                          <div className="flex flex-wrap gap-1 mt-2">
-                            {genres.map((g) => (
-                              <Badge key={g} variant="secondary" className="text-xs">
-                                {g}
-                              </Badge>
-                            ))}
-                          </div>
-                        </div>
-                        <Badge variant="outline" className="shrink-0">
-                          {Math.round(score)}%
-                        </Badge>
+                  <div className="group rounded-2xl border border-border bg-card overflow-hidden transition-all hover:-translate-y-0.5 hover:shadow-lg hover:border-primary/40 h-full">
+                    {/* Gradient cover with instrument emoji */}
+                    <div className="relative h-24 bg-gradient-to-br from-purple-600/40 via-primary/30 to-pink-600/30 flex items-center justify-center">
+                      <span className="text-4xl opacity-60 group-hover:opacity-90 transition-opacity">
+                        {emoji}
+                      </span>
+                      {/* Match % badge */}
+                      <div className="absolute top-3 right-3 bg-primary/90 text-primary-foreground text-xs font-bold px-2.5 py-1 rounded-full backdrop-blur-sm">
+                        {Math.round(score)}%
                       </div>
-                    </CardContent>
-                  </Card>
+                    </div>
+
+                    <div className="p-4 pt-0">
+                      {/* Avatar overlapping the gradient */}
+                      <div className="relative -mt-7 mb-3">
+                        {profile.image ? (
+                          <img
+                            src={profile.image}
+                            alt={displayName}
+                            className="w-14 h-14 rounded-full border-4 border-card object-cover"
+                          />
+                        ) : (
+                          <div className="w-14 h-14 rounded-full border-4 border-card bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold text-sm">
+                            {initials}
+                          </div>
+                        )}
+                      </div>
+
+                      <p className="font-semibold text-primary truncate">
+                        {displayName}
+                      </p>
+                      {city && (
+                        <p className="text-sm text-muted-foreground mt-0.5">
+                          📍 {city}
+                        </p>
+                      )}
+
+                      {/* Genre tags */}
+                      <div className="flex flex-wrap gap-1.5 mt-3">
+                        {genres.map((g, i) => (
+                          <span
+                            key={g}
+                            className={`text-xs font-medium px-2.5 py-1 rounded-full ${genreColor(i)}`}
+                          >
+                            {g}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
                 </Link>
               );
             })}
@@ -244,9 +360,11 @@ export default async function DashboardPage() {
 
       {/* New in your city */}
       {newInCity.length > 0 && (
-        <section className="space-y-4">
-          <h2 className="text-lg font-semibold">Novo u tvom gradu</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <section className="space-y-5">
+          <h2 className="text-xl font-semibold text-primary">
+            Novo u tvom gradu {myCity && `(${myCity})`}
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {newInCity.map((person) => {
               const mp = person.musicianProfile;
               const bp = person.bandProfile;
@@ -254,7 +372,7 @@ export default async function DashboardPage() {
               const genres = [
                 ...(mp?.genres?.map((g) => g.genre.name) ?? []),
                 ...(bp?.genres?.map((g) => g.genre.name) ?? []),
-              ].slice(0, 3);
+              ].slice(0, 2);
               const initials = displayName
                 .split(" ")
                 .map((w) => w[0])
@@ -264,29 +382,36 @@ export default async function DashboardPage() {
 
               return (
                 <Link key={person.id} href={`/profil/${person.id}`}>
-                  <Card className="hover:shadow-md transition-shadow">
-                    <CardContent className="pt-6">
-                      <div className="flex items-center gap-3">
-                        <Avatar className="h-10 w-10">
-                          <AvatarImage
-                            src={person.image ?? undefined}
-                            alt={displayName}
-                          />
-                          <AvatarFallback>{initials}</AvatarFallback>
-                        </Avatar>
-                        <div className="min-w-0">
-                          <p className="font-medium truncate">{displayName}</p>
-                          <div className="flex flex-wrap gap-1 mt-1">
-                            {genres.map((g) => (
-                              <Badge key={g} variant="secondary" className="text-xs">
-                                {g}
-                              </Badge>
-                            ))}
-                          </div>
+                  <div className="group rounded-2xl border border-border bg-card p-4 transition-all hover:-translate-y-0.5 hover:shadow-lg hover:border-primary/40 h-full">
+                    <div className="flex items-center gap-3">
+                      {person.image ? (
+                        <img
+                          src={person.image}
+                          alt={displayName}
+                          className="w-11 h-11 rounded-full object-cover"
+                        />
+                      ) : (
+                        <div className="w-11 h-11 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold text-xs">
+                          {initials}
+                        </div>
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <p className="font-medium text-primary truncate text-sm">
+                          {displayName}
+                        </p>
+                        <div className="flex flex-wrap gap-1 mt-1.5">
+                          {genres.map((g, i) => (
+                            <span
+                              key={g}
+                              className={`text-[11px] font-medium px-2 py-0.5 rounded-full ${genreColor(i)}`}
+                            >
+                              {g}
+                            </span>
+                          ))}
                         </div>
                       </div>
-                    </CardContent>
-                  </Card>
+                    </div>
+                  </div>
                 </Link>
               );
             })}
