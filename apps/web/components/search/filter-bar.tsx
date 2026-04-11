@@ -70,12 +70,12 @@ export function FilterBar({ genres, instruments }: FilterBarProps) {
     <div className="rounded-2xl border border-border bg-card p-5 space-y-5">
       {/* Search input - larger with icon */}
       <div className="relative">
-        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground pointer-events-none" />
+        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
         <Input
           id="search-q"
           placeholder="Ime, instrument, bio..."
           defaultValue={query}
-          className="h-12 pl-11 text-base rounded-xl border-border bg-secondary/50 focus-visible:ring-primary/30 focus-visible:ring-2"
+          className="h-10 pl-11 rounded-xl border-border bg-secondary/50 focus-visible:ring-primary/30 focus-visible:ring-2"
           onKeyDown={(e) => {
             if (e.key === "Enter") {
               updateParams({ q: e.currentTarget.value || null });
