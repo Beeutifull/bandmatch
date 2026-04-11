@@ -48,6 +48,7 @@ interface MusicianFormProps {
     }[];
     genres: { genreId: string }[];
   } | null;
+  defaultStep?: number;
 }
 
 const EXP_LEVELS = [
@@ -88,10 +89,11 @@ export function MusicianForm({
   genres,
   instruments,
   existing,
+  defaultStep,
 }: MusicianFormProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
-  const [step, setStep] = useState(1);
+  const [step, setStep] = useState(defaultStep ?? 1);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   // Step 1

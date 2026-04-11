@@ -31,6 +31,7 @@ interface BandFormProps {
   }[];
   existing?: any;
   bandId?: string;
+  defaultStep?: number;
 }
 
 const URGENCY_OPTIONS = [
@@ -47,10 +48,10 @@ type InstrumentNeed = {
   urgency: "LOW" | "NORMAL" | "HIGH";
 };
 
-export function BandForm({ genres, instruments, existing, bandId }: BandFormProps) {
+export function BandForm({ genres, instruments, existing, bandId, defaultStep }: BandFormProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
-  const [step, setStep] = useState(1);
+  const [step, setStep] = useState(defaultStep ?? 1);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   // Step 1: Osnovne informacije

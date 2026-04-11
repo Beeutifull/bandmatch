@@ -13,7 +13,7 @@ import { ReviewForm } from "@/components/profile/review-form";
 import { ReportButton } from "@/components/profile/report-button";
 import { InviteButton } from "@/components/band/invite-button";
 import Link from "next/link";
-import { ArrowLeft, MessageCircle, User } from "lucide-react";
+import { ArrowLeft, Camera, MessageCircle, User } from "lucide-react";
 
 export default async function ProfilePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -45,12 +45,23 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
         <div className="px-6 pb-6">
           {/* Avatar overlapping bottom of banner */}
           <div className="-mt-10 mb-4">
-            <Avatar className="h-20 w-20 bg-card border-4 border-card rounded-full">
-              <AvatarImage src={user.image ?? ""} />
-              <AvatarFallback className="text-2xl bg-card">
-                {user.name?.charAt(0).toUpperCase() ?? "?"}
-              </AvatarFallback>
-            </Avatar>
+            <div className="relative">
+              <Avatar className="h-20 w-20 bg-card border-4 border-card rounded-full">
+                <AvatarImage src={user.image ?? ""} />
+                <AvatarFallback className="text-2xl bg-card">
+                  {user.name?.charAt(0).toUpperCase() ?? "?"}
+                </AvatarFallback>
+              </Avatar>
+              {isOwnProfile && (
+                <Link
+                  href="/profil/izmeni?step=5"
+                  className="absolute -bottom-1 -right-1 w-7 h-7 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-xs hover:bg-primary/90"
+                  title="Promeni sliku"
+                >
+                  <Camera className="h-3.5 w-3.5" />
+                </Link>
+              )}
+            </div>
           </div>
 
           <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
@@ -69,7 +80,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
               <p className="text-muted-foreground">{profile.city}</p>
 
               {/* Instrument badges */}
-              <div className="flex flex-wrap gap-1.5 mt-1">
+              <div className="flex flex-wrap gap-1.5 mt-1 items-center">
                 {profile.instruments.map((mi) => (
                   <span
                     key={mi.id}
@@ -79,10 +90,15 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
                     {mi.instrument.name}
                   </span>
                 ))}
+                {isOwnProfile && (
+                  <Link href="/profil/izmeni?step=2" className="text-xs text-primary hover:underline">
+                    Izmeni
+                  </Link>
+                )}
               </div>
 
               {/* Genre tags */}
-              <div className="flex flex-wrap gap-1.5 mt-1">
+              <div className="flex flex-wrap gap-1.5 mt-1 items-center">
                 {profile.genres.map((g) => (
                   <span
                     key={g.genreId}
@@ -91,11 +107,21 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
                     {g.genre.name}
                   </span>
                 ))}
+                {isOwnProfile && (
+                  <Link href="/profil/izmeni?step=3" className="text-xs text-primary hover:underline ml-2">
+                    Izmeni
+                  </Link>
+                )}
               </div>
             </div>
 
             {/* Action buttons */}
             <div className="flex items-center gap-2 shrink-0">
+              {isOwnProfile && (
+                <Link href="/profil/izmeni" className="text-xs text-primary hover:underline">
+                  Izmeni profil
+                </Link>
+              )}
               {!isOwnProfile && <InviteButton userId={user.id} />}
               {!isOwnProfile && <ReportButton reportedId={user.id} />}
               <SaveButton userId={user.id} initialSaved={saved} />
@@ -109,15 +135,37 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
 
       {/* Bio */}
       <div className="bg-card border border-border rounded-2xl p-6">
-        <h2 className="text-lg font-semibold mb-3 flex items-center gap-2"><User className="h-4 w-4" />O meni</h2>
+        <h2 className="text-lg font-semibold mb-3 flex items-center gap-2">
+          <User className="h-4 w-4" />
+          O meni
+          {isOwnProfile && (
+            <Link href="/profil/izmeni?step=1" className="ml-auto text-xs text-primary hover:underline font-normal">
+              Izmeni
+            </Link>
+          )}
+        </h2>
         <p className="whitespace-pre-wrap text-sm leading-relaxed">{profile.bio}</p>
       </div>
 
       {/* Audio/Video */}
+      {user.media.length === 0 && isOwnProfile && (
+        <div className="bg-card border border-border rounded-2xl p-6 text-center">
+          <p className="text-muted-foreground text-sm mb-3">Nemas snimke. Dodaj audio ili video da pokazes sta znas.</p>
+          <Link href="/profil/izmeni?step=5" className="text-sm text-primary hover:underline font-medium">
+            Dodaj snimak &rarr;
+          </Link>
+        </div>
+      )}
+
       {user.media.length > 0 && (
         <div className="bg-card border border-border rounded-2xl overflow-hidden">
-          <div className="p-6 pb-0">
-            <h2 className="text-lg font-semibold mb-3">Snimci</h2>
+          <div className="p-6 pb-0 flex items-center justify-between">
+            <h2 className="text-lg font-semibold">Snimci</h2>
+            {isOwnProfile && (
+              <Link href="/profil/izmeni?step=5" className="text-xs text-primary hover:underline">
+                Dodaj snimak
+              </Link>
+            )}
           </div>
           <div className="p-6 pt-0 space-y-2">
             {user.media
