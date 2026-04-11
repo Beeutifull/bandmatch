@@ -15,9 +15,10 @@ interface ResultsGridProps {
     page: number;
     totalPages: number;
   };
+  matchScores?: Record<string, number>;
 }
 
-export function ResultsGrid({ type, data }: ResultsGridProps) {
+export function ResultsGrid({ type, data, matchScores }: ResultsGridProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -63,6 +64,7 @@ export function ResultsGrid({ type, data }: ResultsGridProps) {
               experienceLevel={item.experienceLevel}
               instruments={item.instruments}
               genres={item.genres}
+              matchScore={matchScores?.[item.user?.id]}
             />
           )
         )}

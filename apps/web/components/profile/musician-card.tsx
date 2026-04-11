@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Heart, MapPin, Music, Star, GraduationCap } from "lucide-react";
+import { Heart, MapPin, Music, Star, GraduationCap, Info } from "lucide-react";
 
 interface MusicianCardProps {
   user: { id: string; name: string; image: string | null; createdAt: Date };
@@ -143,14 +143,20 @@ export function MusicianCard({
 
         {/* Match bar */}
         {matchScore !== undefined && (
-          <div className="pt-3 border-t border-border">
+          <div className="pt-3 border-t border-border group/match relative">
             <div className="flex items-center justify-between mb-1.5">
-              <span className="text-xs text-muted-foreground flex items-center gap-1">
+              <span className="text-xs text-muted-foreground flex items-center gap-1 cursor-help">
                 <Star className="h-3 w-3" /> Podudaranje
+                <Info className="h-3 w-3 opacity-50" />
               </span>
               <span className="text-xs font-semibold">
                 {matchScore}%
               </span>
+            </div>
+            {/* Tooltip */}
+            <div className="absolute bottom-full left-0 right-0 mb-2 p-3 bg-popover border border-border rounded-xl shadow-lg text-xs text-muted-foreground hidden group-hover/match:block z-20">
+              <p className="font-medium text-foreground mb-1">Kako se računa?</p>
+              <p>Žanrovi (30%) · Instrument (25%) · Blizina (20%) · Iskustvo (15%) · Dostupnost (10%)</p>
             </div>
             <div className="h-1.5 w-full rounded-full bg-secondary overflow-hidden">
               <div

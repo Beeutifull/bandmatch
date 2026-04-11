@@ -11,9 +11,10 @@ interface SearchTabsProps {
   musicianResults: any | null;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   bandResults: any | null;
+  matchScores?: Record<string, number>;
 }
 
-export function SearchTabs({ tab, musicianResults, bandResults }: SearchTabsProps) {
+export function SearchTabs({ tab, musicianResults, bandResults, matchScores }: SearchTabsProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -43,7 +44,7 @@ export function SearchTabs({ tab, musicianResults, bandResults }: SearchTabsProp
       </TabsList>
       <TabsContent value="musicians">
         {musicianResults && (
-          <ResultsGrid type="musician" data={musicianResults} />
+          <ResultsGrid type="musician" data={musicianResults} matchScores={matchScores} />
         )}
       </TabsContent>
       <TabsContent value="bands">
