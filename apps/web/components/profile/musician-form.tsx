@@ -8,7 +8,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   Select,
   SelectContent,
@@ -53,7 +52,7 @@ interface MusicianFormProps {
 }
 
 const EXP_LEVELS = [
-  { value: "BEGINNER", label: "Pocetnik" },
+  { value: "BEGINNER", label: "Početnik" },
   { value: "INTERMEDIATE", label: "Srednji nivo" },
   { value: "ADVANCED", label: "Napredni" },
   { value: "PROFESSIONAL", label: "Profesionalac" },
@@ -72,7 +71,7 @@ const DAY_NAMES = [
   "Ponedeljak",
   "Utorak",
   "Sreda",
-  "Cetvrtak",
+  "Četvrtak",
   "Petak",
   "Subota",
   "Nedelja",
@@ -161,7 +160,7 @@ export function MusicianForm({
     if (selectedInstruments.length === 0)
       newErrors.instruments = "Izaberite bar jedan instrument";
     if (selectedGenreIds.length === 0)
-      newErrors.genres = "Izaberite bar jedan zanr";
+      newErrors.genres = "Izaberite bar jedan žanr";
     if (lookingFor.length === 0)
       newErrors.lookingFor = "Izaberite bar jednu opciju";
 
@@ -310,12 +309,12 @@ export function MusicianForm({
             const { saveMedia } = await import("@/actions/profile");
             await saveMedia([]);
           }
-          toast.success("Profil je uspesno sacuvan!");
+          toast.success("Profil je uspešno sačuvan!");
           router.push(`/profil/${result.profileId}`);
         }
       } catch (error: unknown) {
         console.error("Save error:", error);
-        toast.error("Greska pri cuvanju profila");
+        toast.error("Greška pri čuvanju profila");
       }
     });
   }
@@ -325,7 +324,7 @@ export function MusicianForm({
       {/* Section 1: Profilna slika */}
       <div id="avatar" className="bg-card border border-border rounded-2xl p-6">
         <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-          Profilna slika
+          📸 Profilna slika
         </h2>
         <FileUpload
           type="avatar"
@@ -337,14 +336,14 @@ export function MusicianForm({
       {/* Section 2: Osnovne informacije */}
       <div id="basic" className="bg-card border border-border rounded-2xl p-6">
         <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-          Osnovne informacije
+          🎤 Osnovne informacije
         </h2>
         <div className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="bio">Bio</Label>
             <Textarea
               id="bio"
-              placeholder="Ukratko opisite sebe kao muzicara..."
+              placeholder="Ukratko opišite sebe kao muzičara..."
               value={bio}
               onChange={(e) => setBio(e.target.value)}
               rows={4}
@@ -354,41 +353,42 @@ export function MusicianForm({
             )}
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="experienceLevel">Nivo iskustva</Label>
-            <Select
-              value={experienceLevel}
-              onValueChange={setExperienceLevel}
-            >
-              <SelectTrigger id="experienceLevel">
-                <SelectValue placeholder="Izaberite nivo" />
-              </SelectTrigger>
-              <SelectContent>
-                {EXP_LEVELS.map((level) => (
-                  <SelectItem key={level.value} value={level.value}>
-                    {level.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {errors.experienceLevel && (
-              <p className="text-sm text-destructive">
-                {errors.experienceLevel}
-              </p>
-            )}
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="city">Grad</Label>
-            <Input
-              id="city"
-              placeholder="npr. Beograd"
-              value={city}
-              onChange={(e) => setCity(e.target.value)}
-            />
-            {errors.city && (
-              <p className="text-sm text-destructive">{errors.city}</p>
-            )}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="experienceLevel">Nivo iskustva</Label>
+              <Select
+                value={experienceLevel}
+                onValueChange={setExperienceLevel}
+              >
+                <SelectTrigger id="experienceLevel">
+                  <SelectValue placeholder="Izaberite nivo" />
+                </SelectTrigger>
+                <SelectContent>
+                  {EXP_LEVELS.map((level) => (
+                    <SelectItem key={level.value} value={level.value}>
+                      {level.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {errors.experienceLevel && (
+                <p className="text-sm text-destructive">
+                  {errors.experienceLevel}
+                </p>
+              )}
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="city">Grad</Label>
+              <Input
+                id="city"
+                placeholder="npr. Beograd"
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+              />
+              {errors.city && (
+                <p className="text-sm text-destructive">{errors.city}</p>
+              )}
+            </div>
           </div>
         </div>
       </div>
@@ -396,11 +396,11 @@ export function MusicianForm({
       {/* Section 3: Instrumenti */}
       <div id="instruments" className="bg-card border border-border rounded-2xl p-6">
         <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-          Instrumenti
+          🎸 Instrumenti
         </h2>
         <div className="space-y-4">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-            <div className="flex-1 space-y-2">
+          <div className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-3 items-end">
+            <div className="space-y-2">
               <Label>Instrument</Label>
               <Select
                 value={newInstrumentId}
@@ -426,7 +426,7 @@ export function MusicianForm({
                 </SelectContent>
               </Select>
             </div>
-            <div className="flex-1 space-y-2">
+            <div className="space-y-2">
               <Label>Nivo</Label>
               <Select value={newSkillLevel} onValueChange={setNewSkillLevel}>
                 <SelectTrigger>
@@ -466,7 +466,7 @@ export function MusicianForm({
                   >
                     <span
                       onClick={() => setPrimaryInstrument(inst.instrumentId)}
-                      title="Kliknite da oznacite kao primarni"
+                      title="Kliknite da označite kao primarni"
                     >
                       {getInstrumentName(inst.instrumentId)} (
                       {getSkillLabel(inst.skillLevel)})
@@ -484,7 +484,7 @@ export function MusicianForm({
                 ))}
               </div>
               <p className="text-xs text-muted-foreground">
-                Kliknite na instrument da ga oznacite kao primarni. * =
+                Kliknite na instrument da ga označite kao primarni. * =
                 primarni
               </p>
             </div>
@@ -492,10 +492,10 @@ export function MusicianForm({
         </div>
       </div>
 
-      {/* Section 4: Zanrovi */}
+      {/* Section 4: Žanrovi */}
       <div id="genres" className="bg-card border border-border rounded-2xl p-6">
         <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-          Zanrovi
+          🎵 Žanrovi
         </h2>
         <div className="space-y-4">
           {errors.genres && (
@@ -510,10 +510,10 @@ export function MusicianForm({
                     ? "default"
                     : "secondary"
                 }
-                className={`cursor-pointer px-3 py-1.5 text-sm transition-colors ${
+                className={`cursor-pointer px-3 py-1.5 text-sm transition-all ${
                   selectedGenreIds.includes(genre.id)
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-secondary text-secondary-foreground"
+                    ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                    : "bg-secondary/50 text-muted-foreground hover:bg-secondary border border-border"
                 }`}
                 onClick={() => toggleGenre(genre.id)}
               >
@@ -532,67 +532,72 @@ export function MusicianForm({
       {/* Section 5: Preferencije */}
       <div id="preferences" className="bg-card border border-border rounded-2xl p-6">
         <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-          Preferencije
+          ⚙️ Preferencije
         </h2>
         <div className="space-y-6">
           <div className="space-y-3">
-            <Label>Trazim</Label>
+            <Label>Tražim</Label>
             {errors.lookingFor && (
               <p className="text-sm text-destructive">{errors.lookingFor}</p>
             )}
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            <div className="flex flex-wrap gap-2">
               {LOOKING_FOR_OPTIONS.map((opt) => (
-                <label
+                <button
                   key={opt.value}
-                  className="flex items-center gap-2 cursor-pointer"
+                  type="button"
+                  onClick={() => toggleLookingFor(opt.value)}
+                  className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all ${
+                    lookingFor.includes(opt.value)
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-secondary/50 text-muted-foreground border border-border hover:bg-secondary"
+                  }`}
                 >
-                  <Checkbox
-                    checked={lookingFor.includes(opt.value)}
-                    onCheckedChange={() => toggleLookingFor(opt.value)}
-                  />
-                  <span className="text-sm">{opt.label}</span>
-                </label>
+                  {opt.label}
+                </button>
               ))}
             </div>
           </div>
 
           <div className="space-y-3">
             <Label>Dostupni dani</Label>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <div className="flex flex-wrap gap-2">
               {DAY_NAMES.map((day, idx) => (
-                <label
+                <button
                   key={idx}
-                  className="flex items-center gap-2 cursor-pointer"
+                  type="button"
+                  onClick={() => toggleDay(idx)}
+                  className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all ${
+                    availableDays.includes(idx)
+                      ? "bg-accent text-accent-foreground"
+                      : "bg-secondary/50 text-muted-foreground border border-border hover:bg-secondary"
+                  }`}
                 >
-                  <Checkbox
-                    checked={availableDays.includes(idx)}
-                    onCheckedChange={() => toggleDay(idx)}
-                  />
-                  <span className="text-sm">{day}</span>
-                </label>
+                  {day}
+                </button>
               ))}
             </div>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="influences">Uticaji / omiljeni izvodjaci</Label>
-            <Textarea
-              id="influences"
-              placeholder="npr. Led Zeppelin, Smak, Riblja Corba..."
-              value={influences}
-              onChange={(e) => setInfluences(e.target.value)}
-              rows={3}
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="equipment">Oprema</Label>
-            <Input
-              id="equipment"
-              placeholder="npr. Fender Stratocaster, Marshall JCM800"
-              value={equipment}
-              onChange={(e) => setEquipment(e.target.value)}
-            />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="influences">Uticaji</Label>
+              <Textarea
+                id="influences"
+                placeholder="npr. Led Zeppelin, Smak, Riblja Čorba..."
+                value={influences}
+                onChange={(e) => setInfluences(e.target.value)}
+                rows={2}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="equipment">Oprema</Label>
+              <Input
+                id="equipment"
+                placeholder="npr. Fender Stratocaster, Marshall JCM800"
+                value={equipment}
+                onChange={(e) => setEquipment(e.target.value)}
+              />
+            </div>
           </div>
         </div>
       </div>
@@ -600,44 +605,12 @@ export function MusicianForm({
       {/* Section 6: Mediji */}
       <div id="media" className="bg-card border border-border rounded-2xl p-6">
         <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-          Mediji
+          🎧 Mediji
         </h2>
-        <div className="space-y-6">
-          {/* Existing + new audio files */}
-          {mediaFiles.filter((m) => m.type === "AUDIO").length > 0 && (
-            <div className="space-y-2">
-              <Label>Audio snimci</Label>
-              {mediaFiles
-                .filter((m) => m.type === "AUDIO")
-                .map((m, i) => {
-                  const globalIndex = mediaFiles.indexOf(m);
-                  return (
-                    <div
-                      key={i}
-                      className="flex items-center gap-2 bg-secondary/50 rounded-lg p-2"
-                    >
-                      <div className="flex-1">
-                        <AudioPlayer src={m.url} title={m.title ?? undefined} compact />
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => removeMedia(globalIndex)}
-                        className="text-destructive hover:text-destructive/80 p-1"
-                        aria-label="Ukloni"
-                      >
-                        <X className="h-4 w-4" />
-                      </button>
-                    </div>
-                  );
-                })}
-            </div>
-          )}
-
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
           <div>
-            <h3 className="font-medium mb-2">Dodaj audio snimak</h3>
-            <p className="text-xs text-muted-foreground mb-3">
-              Dodaj demo snimke, pesme, ili snimke sa proba (MP3, WAV, do 20MB)
-            </p>
+            <h3 className="font-medium text-sm mb-2">Audio snimci</h3>
+            <p className="text-xs text-muted-foreground mb-3">MP3, WAV, do 20MB</p>
             <FileUpload
               type="audio"
               onUpload={(url, fileName) => {
@@ -647,13 +620,37 @@ export function MusicianForm({
                 ]);
               }}
             />
+            {mediaFiles.filter((m) => m.type === "AUDIO").length > 0 && (
+              <div className="space-y-2 mt-3">
+                {mediaFiles
+                  .filter((m) => m.type === "AUDIO")
+                  .map((m, i) => {
+                    const globalIndex = mediaFiles.indexOf(m);
+                    return (
+                      <div
+                        key={i}
+                        className="flex items-center gap-2 bg-secondary/50 rounded-lg p-2"
+                      >
+                        <div className="flex-1">
+                          <AudioPlayer src={m.url} title={m.title ?? undefined} compact />
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => removeMedia(globalIndex)}
+                          className="text-destructive hover:text-destructive/80 p-1"
+                          aria-label="Ukloni"
+                        >
+                          <X className="h-4 w-4" />
+                        </button>
+                      </div>
+                    );
+                  })}
+              </div>
+            )}
           </div>
-
           <div>
-            <h3 className="font-medium mb-2">Dodaj video snimak</h3>
-            <p className="text-xs text-muted-foreground mb-3">
-              Dodaj video sa nastupa ili proba (MP4, WebM, do 100MB)
-            </p>
+            <h3 className="font-medium text-sm mb-2">Video snimci</h3>
+            <p className="text-xs text-muted-foreground mb-3">MP4, WebM, do 100MB</p>
             <FileUpload
               type="video"
               onUpload={(url, fileName) => {
@@ -663,43 +660,40 @@ export function MusicianForm({
                 ]);
               }}
             />
-          </div>
-
-          {/* Video files list */}
-          {mediaFiles.filter((m) => m.type === "VIDEO").length > 0 && (
-            <div className="space-y-2">
-              <Label>Video snimci</Label>
-              {mediaFiles
-                .filter((m) => m.type === "VIDEO")
-                .map((m) => {
-                  const globalIndex = mediaFiles.indexOf(m);
-                  return (
-                    <div
-                      key={globalIndex}
-                      className="flex items-center justify-between bg-secondary/50 rounded-lg p-2 text-sm"
-                    >
-                      <span className="truncate">{m.title}</span>
-                      <button
-                        type="button"
-                        onClick={() => removeMedia(globalIndex)}
-                        className="text-destructive text-xs"
+            {mediaFiles.filter((m) => m.type === "VIDEO").length > 0 && (
+              <div className="space-y-2 mt-3">
+                {mediaFiles
+                  .filter((m) => m.type === "VIDEO")
+                  .map((m) => {
+                    const globalIndex = mediaFiles.indexOf(m);
+                    return (
+                      <div
+                        key={globalIndex}
+                        className="flex items-center justify-between bg-secondary/50 rounded-lg p-2 text-sm"
                       >
-                        Ukloni
-                      </button>
-                    </div>
-                  );
-                })}
-            </div>
-          )}
+                        <span className="truncate">{m.title}</span>
+                        <button
+                          type="button"
+                          onClick={() => removeMedia(globalIndex)}
+                          className="text-destructive text-xs"
+                        >
+                          Ukloni
+                        </button>
+                      </div>
+                    );
+                  })}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
       {/* Section 7: Linkovi */}
       <div id="links" className="bg-card border border-border rounded-2xl p-6">
         <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-          Linkovi
+          🔗 Linkovi
         </h2>
-        <div className="space-y-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-2">
             <Label htmlFor="phone">Telefon</Label>
             <Input
@@ -710,7 +704,6 @@ export function MusicianForm({
               onChange={(e) => setPhone(e.target.value)}
             />
           </div>
-
           <div className="space-y-2">
             <Label htmlFor="websiteUrl">Web sajt</Label>
             <Input
@@ -721,17 +714,15 @@ export function MusicianForm({
               onChange={(e) => setWebsiteUrl(e.target.value)}
             />
           </div>
-
           <div className="space-y-2">
             <Label htmlFor="instagramHandle">Instagram</Label>
             <Input
               id="instagramHandle"
-              placeholder="@korisnicko_ime"
+              placeholder="@korisničko_ime"
               value={instagramHandle}
               onChange={(e) => setInstagramHandle(e.target.value)}
             />
           </div>
-
           <div className="space-y-2">
             <Label htmlFor="youtubeUrl">YouTube</Label>
             <Input
@@ -746,18 +737,20 @@ export function MusicianForm({
       </div>
 
       {/* Save button - sticky at bottom */}
-      <div className="sticky bottom-4 bg-background/80 backdrop-blur-xl border border-border rounded-2xl p-4 flex items-center justify-between">
-        <p className="text-sm text-muted-foreground">
-          Sve promene se cuvaju odjednom
-        </p>
-        <Button
-          onClick={handleSave}
-          disabled={isPending}
-          className="bg-accent text-accent-foreground font-bold"
-        >
-          <Check className="h-4 w-4 mr-1" />
-          {isPending ? "Cuvanje..." : "Sacuvaj profil"}
-        </Button>
+      <div className="sticky bottom-4 z-10">
+        <div className="bg-card/90 backdrop-blur-xl border border-border rounded-2xl p-4 flex items-center justify-between shadow-lg">
+          <p className="text-sm text-muted-foreground hidden sm:block">
+            Sve promene se čuvaju odjednom
+          </p>
+          <Button
+            onClick={handleSave}
+            disabled={isPending}
+            className="bg-accent text-accent-foreground font-bold w-full sm:w-auto"
+          >
+            <Check className="h-4 w-4 mr-1.5" />
+            {isPending ? "Čuvanje..." : "Sačuvaj profil"}
+          </Button>
+        </div>
       </div>
     </div>
   );
