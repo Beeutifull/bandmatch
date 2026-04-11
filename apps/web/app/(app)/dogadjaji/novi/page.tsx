@@ -3,11 +3,9 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Select,
   SelectContent,
@@ -62,11 +60,11 @@ export default function NewEventPage() {
 
   return (
     <div className="max-w-2xl mx-auto">
-      <Card>
-        <CardHeader>
-          <CardTitle>Kreiraj događaj</CardTitle>
-        </CardHeader>
-        <CardContent>
+      <div className="bg-card border border-border rounded-2xl overflow-hidden">
+        <div className="p-6 border-b border-border">
+          <h1 className="text-xl font-bold">Kreiraj događaj</h1>
+        </div>
+        <div className="p-6">
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="title">Naziv</Label>
@@ -77,6 +75,7 @@ export default function NewEventPage() {
                 minLength={3}
                 maxLength={200}
                 placeholder="Naziv događaja"
+                className="rounded-xl focus-visible:ring-primary"
               />
             </div>
 
@@ -90,13 +89,14 @@ export default function NewEventPage() {
                 maxLength={5000}
                 placeholder="Opišite događaj..."
                 rows={4}
+                className="rounded-xl focus-visible:ring-primary"
               />
             </div>
 
             <div className="space-y-2">
               <Label>Tip događaja</Label>
               <Select value={type} onValueChange={setType} required>
-                <SelectTrigger>
+                <SelectTrigger className="rounded-xl focus:ring-primary">
                   <SelectValue placeholder="Izaberite tip" />
                 </SelectTrigger>
                 <SelectContent>
@@ -118,6 +118,7 @@ export default function NewEventPage() {
                   required
                   minLength={2}
                   placeholder="Npr. Beograd"
+                  className="rounded-xl focus-visible:ring-primary"
                 />
               </div>
 
@@ -127,6 +128,7 @@ export default function NewEventPage() {
                   id="venue"
                   name="venue"
                   placeholder="Npr. KC Grad"
+                  className="rounded-xl focus-visible:ring-primary"
                 />
               </div>
             </div>
@@ -139,6 +141,7 @@ export default function NewEventPage() {
                   name="startsAt"
                   type="datetime-local"
                   required
+                  className="rounded-xl focus-visible:ring-primary"
                 />
               </div>
 
@@ -148,27 +151,35 @@ export default function NewEventPage() {
                   id="endsAt"
                   name="endsAt"
                   type="datetime-local"
+                  className="rounded-xl focus-visible:ring-primary"
                 />
               </div>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="maxAttendees">Maks. broj učesnika (opciono)</Label>
+              <Label htmlFor="maxAttendees">
+                Maks. broj učesnika (opciono)
+              </Label>
               <Input
                 id="maxAttendees"
                 name="maxAttendees"
                 type="number"
                 min={1}
                 placeholder="Bez ograničenja"
+                className="rounded-xl focus-visible:ring-primary"
               />
             </div>
 
-            <Button type="submit" className="w-full" disabled={isPending}>
+            <button
+              type="submit"
+              className="w-full bg-accent text-accent-foreground font-bold rounded-xl px-5 py-2.5 text-sm transition-colors hover:bg-accent/90 disabled:opacity-50 disabled:pointer-events-none"
+              disabled={isPending}
+            >
               {isPending ? "Kreiranje..." : "Kreiraj događaj"}
-            </Button>
+            </button>
           </form>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </div>
   );
 }

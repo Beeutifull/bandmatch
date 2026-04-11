@@ -2,13 +2,24 @@
 
 import { useTransition } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
 import { toggleRSVP } from "@/actions/events";
 
 const RSVP_OPTIONS = [
-  { status: "GOING" as const, label: "Dolazim", variant: "default" as const },
-  { status: "INTERESTED" as const, label: "Možda", variant: "secondary" as const },
-  { status: "NOT_GOING" as const, label: "Ne dolazim", variant: "outline" as const },
+  {
+    status: "GOING" as const,
+    label: "Dolazim",
+    base: "bg-accent text-accent-foreground font-medium",
+  },
+  {
+    status: "INTERESTED" as const,
+    label: "Možda",
+    base: "bg-[#e7c021]/10 text-[#e7c021] border border-[#e7c021]/30 font-medium",
+  },
+  {
+    status: "NOT_GOING" as const,
+    label: "Ne dolazim",
+    base: "bg-muted text-muted-foreground font-medium",
+  },
 ];
 
 export function RSVPButtons({
@@ -32,15 +43,18 @@ export function RSVPButtons({
   return (
     <div className="flex gap-2 flex-wrap">
       {RSVP_OPTIONS.map((opt) => (
-        <Button
+        <button
           key={opt.status}
-          variant={currentStatus === opt.status ? "default" : opt.variant}
           onClick={() => handleRSVP(opt.status)}
           disabled={isPending}
-          className={currentStatus === opt.status ? "ring-2 ring-primary ring-offset-2" : ""}
+          className={`inline-flex items-center justify-center rounded-xl px-5 py-2.5 text-sm transition-all ${opt.base} ${
+            currentStatus === opt.status
+              ? "ring-2 ring-offset-2 ring-offset-background ring-primary"
+              : "hover:opacity-80"
+          } disabled:opacity-50 disabled:pointer-events-none`}
         >
           {opt.label}
-        </Button>
+        </button>
       ))}
     </div>
   );

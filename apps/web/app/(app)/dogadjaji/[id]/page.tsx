@@ -1,9 +1,6 @@
 import { notFound } from "next/navigation";
 import { getEventById } from "@/actions/events";
 import { auth } from "@/lib/auth";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
 import Link from "next/link";
 import { RSVPButtons } from "./rsvp-buttons";
 import { DeleteEventButton } from "./delete-button";
@@ -16,12 +13,12 @@ const EVENT_TYPE_LABELS: Record<string, string> = {
   WORKSHOP: "Radionica",
 };
 
-const EVENT_TYPE_COLORS: Record<string, string> = {
-  JAM_SESSION: "bg-purple-100 text-purple-800",
-  REHEARSAL: "bg-blue-100 text-blue-800",
-  GIG: "bg-green-100 text-green-800",
-  AUDITION: "bg-orange-100 text-orange-800",
-  WORKSHOP: "bg-yellow-100 text-yellow-800",
+const EVENT_TYPE_BADGE_COLORS: Record<string, string> = {
+  JAM_SESSION: "bg-accent/20 text-accent",
+  GIG: "bg-primary/20 text-primary",
+  REHEARSAL: "bg-blue-500/20 text-blue-500",
+  AUDITION: "bg-[#e7c021]/20 text-[#e7c021]",
+  WORKSHOP: "bg-orange-500/20 text-orange-500",
 };
 
 const RSVP_LABELS: Record<string, string> = {
@@ -66,75 +63,78 @@ export default async function EventDetailPage({
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
-      <Card>
-        <CardHeader>
+      {/* Main Event Card */}
+      <div className="bg-card border border-border rounded-2xl overflow-hidden">
+        <div className="p-6 space-y-5">
           <div className="flex items-start justify-between gap-4">
-            <div className="space-y-1">
-              <CardTitle className="text-2xl">{event.title}</CardTitle>
-              <Badge
-                variant="secondary"
-                className={EVENT_TYPE_COLORS[event.type] || ""}
+            <div className="space-y-2">
+              <span
+                className={`inline-flex items-center rounded-full px-3 py-1 text-sm font-medium ${EVENT_TYPE_BADGE_COLORS[event.type] || ""}`}
               >
                 {EVENT_TYPE_LABELS[event.type] || event.type}
-              </Badge>
+              </span>
+              <h1 className="text-2xl font-bold">{event.title}</h1>
             </div>
             {isCreator && <DeleteEventButton eventId={event.id} />}
           </div>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <p className="whitespace-pre-wrap">{event.description}</p>
 
-          <Separator />
+          <p className="whitespace-pre-wrap text-muted-foreground">
+            {event.description}
+          </p>
 
-          <div className="grid gap-2 text-sm">
+          <hr className="border-border" />
+
+          <div className="grid gap-3 text-sm">
             <div>
-              <span className="font-medium">Datum: </span>
-              {formatDate(event.startsAt)}, {formatTime(event.startsAt)}
-              {event.endsAt && ` — ${formatTime(event.endsAt)}`}
+              <span className="font-medium text-muted-foreground">Datum: </span>
+              <span className="text-lg font-semibold">
+                {formatDate(event.startsAt)}, {formatTime(event.startsAt)}
+                {event.endsAt && ` — ${formatTime(event.endsAt)}`}
+              </span>
             </div>
             <div>
-              <span className="font-medium">Lokacija: </span>
+              <span className="font-medium text-muted-foreground">
+                Lokacija:{" "}
+              </span>
               {event.venue ? `${event.venue}, ` : ""}
               {event.city}
             </div>
             {event.maxAttendees && (
               <div>
-                <span className="font-medium">Maks. učesnika: </span>
+                <span className="font-medium text-muted-foreground">
+                  Maks. učesnika:{" "}
+                </span>
                 {event.maxAttendees}
               </div>
             )}
             <div>
-              <span className="font-medium">Organizator: </span>
+              <span className="font-medium text-muted-foreground">
+                Organizator:{" "}
+              </span>
               <Link
                 href={`/profil/${event.creator.id}`}
-                className="text-primary hover:underline"
+                className="text-primary font-medium hover:underline"
               >
                 {event.creator.name}
               </Link>
             </div>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
       {/* RSVP Section */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg">Prijavite se</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <RSVPButtons
-            eventId={event.id}
-            currentStatus={currentRSVP?.status || null}
-          />
-        </CardContent>
-      </Card>
+      <div className="bg-card border border-border rounded-2xl p-6 space-y-4">
+        <h2 className="text-lg font-bold">Prijavite se</h2>
+        <RSVPButtons
+          eventId={event.id}
+          currentStatus={currentRSVP?.status || null}
+        />
+      </div>
 
       {/* Attendees */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg">Učesnici</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
+      <div className="bg-card border border-border rounded-2xl p-6 space-y-4">
+        <h2 className="text-lg font-bold">Učesnici</h2>
+        <div className="space-y-4">
           {[
             { label: RSVP_LABELS.GOING, list: going },
             { label: RSVP_LABELS.INTERESTED, list: interested },
@@ -151,9 +151,14 @@ export default async function EventDetailPage({
                       <Link
                         key={rsvp.userId}
                         href={`/profil/${rsvp.userId}`}
-                        className="text-sm text-primary hover:underline"
+                        className="inline-flex items-center gap-2 rounded-full bg-muted px-3 py-1 text-sm hover:bg-muted/80 transition-colors"
                       >
-                        {rsvp.user.name}
+                        <span className="h-6 w-6 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center text-[10px] font-bold text-white">
+                          {rsvp.user.name?.charAt(0)?.toUpperCase() || "?"}
+                        </span>
+                        <span className="text-primary font-medium">
+                          {rsvp.user.name}
+                        </span>
                       </Link>
                     ))}
                   </div>
@@ -167,8 +172,8 @@ export default async function EventDetailPage({
                 Još nema prijava.
               </p>
             )}
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </div>
   );
 }

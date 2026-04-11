@@ -1,8 +1,5 @@
 import Link from "next/link";
 import { getEvents } from "@/actions/events";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -20,12 +17,20 @@ const EVENT_TYPE_LABELS: Record<string, string> = {
   WORKSHOP: "Radionica",
 };
 
-const EVENT_TYPE_COLORS: Record<string, string> = {
-  JAM_SESSION: "bg-purple-100 text-purple-800",
-  REHEARSAL: "bg-blue-100 text-blue-800",
-  GIG: "bg-green-100 text-green-800",
-  AUDITION: "bg-orange-100 text-orange-800",
-  WORKSHOP: "bg-yellow-100 text-yellow-800",
+const EVENT_TYPE_BORDER_COLORS: Record<string, string> = {
+  JAM_SESSION: "border-l-accent",
+  GIG: "border-l-primary",
+  REHEARSAL: "border-l-blue-500",
+  AUDITION: "border-l-[#e7c021]",
+  WORKSHOP: "border-l-orange-500",
+};
+
+const EVENT_TYPE_BADGE_COLORS: Record<string, string> = {
+  JAM_SESSION: "bg-accent/20 text-accent",
+  GIG: "bg-primary/20 text-primary",
+  REHEARSAL: "bg-blue-500/20 text-blue-500",
+  AUDITION: "bg-[#e7c021]/20 text-[#e7c021]",
+  WORKSHOP: "bg-orange-500/20 text-orange-500",
 };
 
 function formatDate(date: Date) {
@@ -59,9 +64,12 @@ export default async function EventsPage({
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">Događaji</h1>
-        <Button asChild>
-          <Link href="/dogadjaji/novi">Kreiraj događaj</Link>
-        </Button>
+        <Link
+          href="/dogadjaji/novi"
+          className="inline-flex items-center justify-center bg-accent text-accent-foreground font-bold rounded-xl px-5 py-2.5 text-sm transition-colors hover:bg-accent/90"
+        >
+          Kreiraj događaj
+        </Link>
       </div>
 
       {/* Filters */}
@@ -70,10 +78,10 @@ export default async function EventsPage({
           name="city"
           placeholder="Filtriraj po gradu..."
           defaultValue={city}
-          className="max-w-[200px]"
+          className="max-w-[200px] rounded-xl focus-visible:ring-primary"
         />
         <Select name="type" defaultValue={type || "all"}>
-          <SelectTrigger className="w-[180px]">
+          <SelectTrigger className="w-[180px] rounded-xl focus:ring-primary">
             <SelectValue placeholder="Tip događaja" />
           </SelectTrigger>
           <SelectContent>
@@ -85,49 +93,65 @@ export default async function EventsPage({
             ))}
           </SelectContent>
         </Select>
-        <Button type="submit" variant="secondary">
+        <button
+          type="submit"
+          className="inline-flex items-center justify-center rounded-xl border border-border bg-muted px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted/80"
+        >
           Filtriraj
-        </Button>
+        </button>
       </form>
 
       {/* Events Grid */}
       {events.length === 0 ? (
-        <p className="text-muted-foreground text-center py-12">
-          Nema pronađenih događaja.
-        </p>
+        <div className="flex flex-col items-center justify-center py-20 text-muted-foreground">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            className="h-12 w-12 mb-4 opacity-40"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={1.5}
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+            />
+          </svg>
+          <p className="text-sm">Nema pronađenih događaja.</p>
+        </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {events.map((event) => (
             <Link key={event.id} href={`/dogadjaji/${event.id}`}>
-              <Card className="hover:shadow-md transition-shadow h-full">
-                <CardContent className="pt-6 space-y-3">
-                  <div className="flex items-start justify-between gap-2">
-                    <h2 className="font-semibold text-lg leading-tight">
-                      {event.title}
-                    </h2>
-                    <Badge
-                      variant="secondary"
-                      className={EVENT_TYPE_COLORS[event.type] || ""}
-                    >
-                      {EVENT_TYPE_LABELS[event.type] || event.type}
-                    </Badge>
-                  </div>
+              <div
+                className={`bg-card border border-border rounded-2xl border-l-4 ${EVENT_TYPE_BORDER_COLORS[event.type] || ""} hover:shadow-md transition-shadow h-full p-5 space-y-3`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <h2 className="font-semibold text-lg leading-tight">
+                    {event.title}
+                  </h2>
+                  <span
+                    className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${EVENT_TYPE_BADGE_COLORS[event.type] || ""}`}
+                  >
+                    {EVENT_TYPE_LABELS[event.type] || event.type}
+                  </span>
+                </div>
 
-                  <p className="text-sm text-muted-foreground">
-                    {formatDate(event.startsAt)}, {formatTime(event.startsAt)}
-                  </p>
+                <p className="text-sm font-semibold text-primary">
+                  {formatDate(event.startsAt)}, {formatTime(event.startsAt)}
+                </p>
 
-                  <p className="text-sm">
-                    {event.venue ? `${event.venue}, ` : ""}
-                    {event.city}
-                  </p>
+                <p className="text-sm">
+                  {event.venue ? `${event.venue}, ` : ""}
+                  {event.city}
+                </p>
 
-                  <div className="flex items-center justify-between text-sm text-muted-foreground">
-                    <span>{event._count.rsvps} dolazi</span>
-                    <span>{event.creator.name}</span>
-                  </div>
-                </CardContent>
-              </Card>
+                <div className="flex items-center justify-between text-sm text-muted-foreground">
+                  <span>{event._count.rsvps} dolazi</span>
+                  <span>{event.creator.name}</span>
+                </div>
+              </div>
             </Link>
           ))}
         </div>

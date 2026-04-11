@@ -3,7 +3,6 @@
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
 import { deleteEvent } from "@/actions/events";
 
 export function DeleteEventButton({ eventId }: { eventId: string }) {
@@ -27,13 +26,12 @@ export function DeleteEventButton({ eventId }: { eventId: string }) {
   }
 
   return (
-    <Button
-      variant="destructive"
-      size="sm"
+    <button
       onClick={handleDelete}
       disabled={isPending}
+      className="inline-flex items-center justify-center rounded-xl bg-destructive/10 text-destructive px-4 py-2 text-sm font-medium transition-colors hover:bg-destructive/20 disabled:opacity-50 disabled:pointer-events-none"
     >
       {isPending ? "Brisanje..." : "Obriši"}
-    </Button>
+    </button>
   );
 }
