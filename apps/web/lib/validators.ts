@@ -1,0 +1,108 @@
+import { z } from "zod";
+
+export const registerSchema = z.object({
+  name: z.string().min(2, "Ime mora imati bar 2 karaktera"),
+  email: z.string().email("Unesite validan email"),
+  password: z
+    .string()
+    .min(8, "Lozinka mora imati bar 8 karaktera")
+    .regex(/[A-Z]/, "Lozinka mora sadržati veliko slovo")
+    .regex(/[0-9]/, "Lozinka mora sadržati broj"),
+  type: z.enum(["MUSICIAN", "BAND"]),
+});
+
+export const loginSchema = z.object({
+  email: z.string().email("Unesite validan email"),
+  password: z.string().min(1, "Unesite lozinku"),
+});
+
+export const musicianProfileSchema = z.object({
+  bio: z.string().min(10, "Bio mora imati bar 10 karaktera").max(2000),
+  experienceLevel: z.enum(["BEGINNER", "INTERMEDIATE", "ADVANCED", "PROFESSIONAL"]),
+  city: z.string().min(2, "Unesite grad"),
+  latitude: z.number().optional(),
+  longitude: z.number().optional(),
+  lookingFor: z.array(z.enum(["BAND", "JAM_SESSION", "STUDIO_RECORDING", "TEACHING", "GIG", "COLLABORATION"])).min(1, "Izaberite bar jednu opciju"),
+  availableDays: z.array(z.number().min(0).max(6)),
+  influences: z.string().max(1000).optional(),
+  equipment: z.string().max(500).optional(),
+  phone: z.string().optional(),
+  websiteUrl: z.string().url().optional().or(z.literal("")),
+  instagramHandle: z.string().optional(),
+  youtubeUrl: z.string().url().optional().or(z.literal("")),
+  instrumentIds: z.array(z.object({
+    instrumentId: z.string(),
+    skillLevel: z.enum(["BEGINNER", "INTERMEDIATE", "ADVANCED", "PROFESSIONAL"]),
+    isPrimary: z.boolean(),
+  })).min(1, "Izaberite bar jedan instrument"),
+  genreIds: z.array(z.string()).min(1, "Izaberite bar jedan žanr"),
+});
+
+export const bandProfileSchema = z.object({
+  name: z.string().min(2, "Ime benda mora imati bar 2 karaktera"),
+  bio: z.string().min(10, "Bio mora imati bar 10 karaktera").max(2000),
+  city: z.string().min(2, "Unesite grad"),
+  latitude: z.number().optional(),
+  longitude: z.number().optional(),
+  foundedYear: z.number().min(1950).max(new Date().getFullYear()).optional(),
+  membersCount: z.number().min(1).max(50),
+  rehearsalFreq: z.string().optional(),
+  hasGigs: z.boolean(),
+  repertoireDesc: z.string().max(2000).optional(),
+  phone: z.string().optional(),
+  websiteUrl: z.string().url().optional().or(z.literal("")),
+  instagramHandle: z.string().optional(),
+  youtubeUrl: z.string().url().optional().or(z.literal("")),
+  genreIds: z.array(z.string()).min(1, "Izaberite bar jedan žanr"),
+  instrumentNeeds: z.array(z.object({
+    instrumentId: z.string(),
+    description: z.string().optional(),
+    urgency: z.enum(["LOW", "NORMAL", "HIGH"]),
+  })),
+});
+
+export const messageSchema = z.object({
+  content: z.string().min(1, "Poruka ne može biti prazna").max(5000),
+  conversationId: z.string(),
+});
+
+export const searchSchema = z.object({
+  query: z.string().optional(),
+  type: z.enum(["MUSICIAN", "BAND"]).optional(),
+  genreIds: z.array(z.string()).optional(),
+  instrumentIds: z.array(z.string()).optional(),
+  city: z.string().optional(),
+  experienceLevel: z.enum(["BEGINNER", "INTERMEDIATE", "ADVANCED", "PROFESSIONAL"]).optional(),
+  maxDistance: z.number().min(1).max(200).optional(),
+  latitude: z.number().optional(),
+  longitude: z.number().optional(),
+  page: z.number().min(1).default(1),
+  perPage: z.number().min(1).max(50).default(20),
+  sortBy: z.enum(["relevance", "distance", "newest"]).default("relevance"),
+});
+
+export const eventSchema = z.object({
+  title: z.string().min(3).max(200),
+  description: z.string().min(10).max(5000),
+  type: z.enum(["JAM_SESSION", "REHEARSAL", "GIG", "AUDITION", "WORKSHOP"]),
+  city: z.string().min(2),
+  venue: z.string().optional(),
+  latitude: z.number().optional(),
+  longitude: z.number().optional(),
+  startsAt: z.string().datetime(),
+  endsAt: z.string().datetime().optional(),
+  maxAttendees: z.number().min(1).optional(),
+});
+
+export const reviewSchema = z.object({
+  reviewedId: z.string(),
+  rating: z.number().min(1).max(5),
+  text: z.string().max(1000).optional(),
+  context: z.string().max(200).optional(),
+});
+
+export const reportSchema = z.object({
+  reportedId: z.string(),
+  reason: z.enum(["SPAM", "HARASSMENT", "FAKE_PROFILE", "INAPPROPRIATE_CONTENT", "OTHER"]),
+  details: z.string().max(2000).optional(),
+});
