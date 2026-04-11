@@ -168,13 +168,13 @@ export default async function DashboardPage() {
         <h1 className="text-3xl sm:text-4xl font-bold text-foreground">
           Dobrodošao, <span className="text-accent">{user.name}</span>! 👋
         </h1>
-        <p className="text-muted-foreground mt-2 text-lg">
+        <p className="text-muted-foreground mt-1 text-sm">
           Imaš{" "}
-          <span className="font-semibold text-primary">
+          <span className="font-medium text-primary">
             {matches.length} novih match-ova
           </span>{" "}
           i{" "}
-          <span className="font-semibold text-primary">
+          <span className="font-medium text-primary">
             {unreadCount} nepročitanih poruka
           </span>
         </p>
