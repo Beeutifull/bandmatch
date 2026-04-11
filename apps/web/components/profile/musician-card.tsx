@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Heart } from "lucide-react";
+import { Heart, MapPin, Music, Star, GraduationCap } from "lucide-react";
 
 interface MusicianCardProps {
   user: { id: string; name: string; image: string | null; createdAt: Date };
@@ -14,7 +14,7 @@ interface MusicianCardProps {
 }
 
 const EXP_LABELS: Record<string, string> = {
-  BEGINNER: "Pocetnik",
+  BEGINNER: "Početnik",
   INTERMEDIATE: "Srednji nivo",
   ADVANCED: "Napredni",
   PROFESSIONAL: "Profesionalac",
@@ -49,10 +49,11 @@ export function MusicianCard({
 }: MusicianCardProps) {
   const [saved, setSaved] = useState(false);
   const primary = instruments.find((i) => i.isPrimary);
+  const otherInstruments = instruments.filter((i) => !i.isPrimary);
 
   return (
     <Link href={`/profil/${user.id}`} className="group block h-full">
-      <div className="relative bg-card border border-border rounded-2xl p-4 h-full flex flex-col gap-3 transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:border-primary/40">
+      <div className="relative bg-card border border-border rounded-2xl p-5 h-full flex flex-col gap-4 transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:border-primary/40">
         {/* Save button */}
         <button
           type="button"
@@ -61,8 +62,8 @@ export function MusicianCard({
             e.stopPropagation();
             setSaved(!saved);
           }}
-          className="absolute top-3 right-3 p-1.5 rounded-lg hover:bg-secondary transition-colors z-10"
-          aria-label={saved ? "Ukloni iz sacuvanih" : "Sacuvaj"}
+          className="absolute top-4 right-4 p-1.5 rounded-xl hover:bg-secondary transition-colors z-10"
+          aria-label={saved ? "Ukloni iz sačuvanih" : "Sačuvaj"}
         >
           <Heart
             className={`h-4 w-4 transition-colors ${
@@ -73,38 +74,59 @@ export function MusicianCard({
           />
         </button>
 
-        {/* Avatar + info */}
-        <div className="flex items-center gap-3">
+        {/* Avatar + Name */}
+        <div className="flex items-center gap-3.5">
           <div
-            className={`h-12 w-12 rounded-xl bg-gradient-to-br ${getGradient(user.name)} flex items-center justify-center shrink-0`}
+            className={`h-14 w-14 rounded-2xl bg-gradient-to-br ${getGradient(user.name)} flex items-center justify-center shrink-0 shadow-md`}
           >
-            <span className="text-lg font-bold text-white">
-              {user.name.charAt(0).toUpperCase()}
-            </span>
+            {user.image ? (
+              <img src={user.image} alt={user.name} className="h-14 w-14 rounded-2xl object-cover" />
+            ) : (
+              <span className="text-xl font-bold text-white">
+                {user.name.charAt(0).toUpperCase()}
+              </span>
+            )}
           </div>
           <div className="flex-1 min-w-0">
-            <p className="font-semibold truncate text-card-foreground">
-              {user.name}
-            </p>
-            <p className="text-sm text-muted-foreground">{city}</p>
+            <p className="font-semibold text-base truncate">{user.name}</p>
+            <div className="flex items-center gap-1 text-sm text-muted-foreground mt-0.5">
+              <MapPin className="h-3 w-3 shrink-0" />
+              <span>{city}</span>
+            </div>
           </div>
         </div>
 
-        {/* Primary instrument badge */}
-        {primary && (
-          <span className="inline-flex items-center self-start rounded-lg bg-primary/10 text-primary px-2.5 py-1 text-xs font-medium">
-            {primary.instrument.name}
+        {/* Primary instrument + experience */}
+        <div className="flex items-center gap-2 flex-wrap">
+          {primary && (
+            <span className="inline-flex items-center gap-1 rounded-xl bg-primary/10 text-primary px-3 py-1.5 text-xs font-medium">
+              <Music className="h-3 w-3" />
+              {primary.instrument.name}
+            </span>
+          )}
+          <span className="inline-flex items-center gap-1 rounded-xl bg-secondary text-muted-foreground px-3 py-1.5 text-xs font-medium">
+            <GraduationCap className="h-3 w-3" />
+            {EXP_LABELS[experienceLevel] ?? experienceLevel}
           </span>
+        </div>
+
+        {/* Other instruments */}
+        {otherInstruments.length > 0 && (
+          <div className="flex flex-wrap gap-1.5">
+            {otherInstruments.map((i, idx) => (
+              <span
+                key={idx}
+                className="text-xs text-muted-foreground bg-secondary/50 rounded-lg px-2 py-0.5"
+              >
+                {i.instrument.name}
+              </span>
+            ))}
+          </div>
         )}
 
-        {/* Experience */}
-        <p className="text-xs text-muted-foreground">
-          {EXP_LABELS[experienceLevel] ?? experienceLevel}
-        </p>
-
         {/* Genre tags */}
-        <div className="flex flex-wrap gap-1.5 mt-auto">
-          {genres.slice(0, 3).map((g, i) => (
+        <div className="flex flex-wrap gap-1.5 mt-auto pt-2 border-t border-border/50">
+          {genres.slice(0, 4).map((g, i) => (
             <span
               key={i}
               className="inline-flex items-center rounded-full bg-secondary text-secondary-foreground px-2.5 py-0.5 text-xs font-medium"
@@ -112,19 +134,21 @@ export function MusicianCard({
               {g.genre.name}
             </span>
           ))}
-          {genres.length > 3 && (
-            <span className="inline-flex items-center rounded-full bg-secondary text-secondary-foreground px-2.5 py-0.5 text-xs font-medium">
-              +{genres.length - 3}
+          {genres.length > 4 && (
+            <span className="inline-flex items-center rounded-full bg-secondary text-muted-foreground px-2.5 py-0.5 text-xs">
+              +{genres.length - 4}
             </span>
           )}
         </div>
 
         {/* Match bar */}
         {matchScore !== undefined && (
-          <div className="pt-2 border-t border-border">
-            <div className="flex items-center justify-between mb-1">
-              <span className="text-xs text-muted-foreground">Podudaranje</span>
-              <span className="text-xs font-semibold text-card-foreground">
+          <div className="pt-3 border-t border-border">
+            <div className="flex items-center justify-between mb-1.5">
+              <span className="text-xs text-muted-foreground flex items-center gap-1">
+                <Star className="h-3 w-3" /> Podudaranje
+              </span>
+              <span className="text-xs font-semibold">
                 {matchScore}%
               </span>
             </div>
