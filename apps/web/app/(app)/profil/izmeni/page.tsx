@@ -1,5 +1,6 @@
 import { getGenres, getInstruments, getMyProfile } from "@/actions/profile";
 import { MusicianForm } from "@/components/profile/musician-form";
+import { BandForm } from "@/components/profile/band-form";
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 
@@ -29,7 +30,11 @@ export default async function EditProfilePage() {
           existing={profile?.musicianProfile}
         />
       ) : (
-        <p className="text-muted-foreground">Band form dolazi uskoro.</p>
+        <BandForm
+          genres={genres}
+          instruments={instruments}
+          existing={profile?.bandProfile}
+        />
       )}
     </div>
   );
