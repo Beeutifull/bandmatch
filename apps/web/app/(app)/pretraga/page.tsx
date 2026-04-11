@@ -24,7 +24,7 @@ export default async function SearchPage({
       ? [(params.instruments as string)]
       : undefined,
     city: (params.city as string) || undefined,
-    experienceLevel: (params.level as string) || undefined,
+    experienceLevel: (params.level as "BEGINNER" | "INTERMEDIATE" | "ADVANCED" | "PROFESSIONAL") || undefined,
     page: parseInt((params.page as string) || "1"),
     perPage: 20,
     sortBy: ((params.sort as string) || "relevance") as
