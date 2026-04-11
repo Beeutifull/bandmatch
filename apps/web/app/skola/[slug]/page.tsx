@@ -24,7 +24,7 @@ export default async function SchoolPage({
   const verifiedStudents = school.verifications.map((v) => v.user);
 
   return (
-    <div className="container max-w-4xl py-8 space-y-8">
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       {/* School info */}
       <div className="space-y-2">
         <h1 className="text-3xl font-black">{school.name}</h1>
