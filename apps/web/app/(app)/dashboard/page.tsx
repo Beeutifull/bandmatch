@@ -55,14 +55,13 @@ export default async function DashboardPage() {
     where: { id: session.user.id },
     include: {
       musicianProfile: true,
-      bandProfile: true,
       media: { select: { id: true }, take: 1 },
     },
   });
 
   if (!user) redirect("/prijava");
 
-  const hasProfile = user.musicianProfile || user.bandProfile;
+  const hasProfile = !!user.musicianProfile;
 
   if (!hasProfile) {
     return (
@@ -88,8 +87,6 @@ export default async function DashboardPage() {
   let matches: { userId: string; score: number }[] = [];
   if (user.musicianProfile) {
     matches = await getMatchesForMusician(user.musicianProfile.id, 6);
-  } else if (user.bandProfile) {
-    matches = await getMatchesForBand(user.bandProfile.id, 6);
   }
 
   // Get match user profiles for display
@@ -103,12 +100,6 @@ export default async function DashboardPage() {
               include: {
                 instruments: { include: { instrument: true } },
                 genres: { include: { genre: true } },
-              },
-            },
-            bandProfile: {
-              include: {
-                genres: { include: { genre: true } },
-                instrumentNeeds: { include: { instrument: true } },
               },
             },
           },
@@ -146,29 +137,17 @@ export default async function DashboardPage() {
   });
 
   // New in your city
-  const myCity = user.musicianProfile?.city ?? user.bandProfile?.city;
+  const myCity = user.musicianProfile?.city;
   const newInCity = myCity
     ? await db.user.findMany({
         where: {
           id: { not: user.id },
-          OR: [
-            {
-              musicianProfile: {
-                city: { equals: myCity, mode: "insensitive" },
-              },
-            },
-            {
-              bandProfile: {
-                city: { equals: myCity, mode: "insensitive" },
-              },
-            },
-          ],
+          musicianProfile: {
+            city: { equals: myCity, mode: "insensitive" },
+          },
         },
         include: {
           musicianProfile: {
-            include: { genres: { include: { genre: true } } },
-          },
-          bandProfile: {
             include: { genres: { include: { genre: true } } },
           },
         },
