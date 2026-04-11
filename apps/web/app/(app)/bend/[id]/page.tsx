@@ -105,7 +105,7 @@ export default async function BandProfilePage({
               {adminMember && !currentMember && (
                 <Button
                   asChild
-                  className="bg-accent text-accent-foreground font-bold rounded-xl"
+                  className="bg-accent text-accent-foreground font-semibold rounded-xl"
                 >
                   <Link href={`/poruke?to=${adminMember.userId}`}>
                     <MessageCircle className="h-4 w-4 mr-1.5 inline" />

@@ -68,8 +68,8 @@ export default async function DashboardPage() {
     return (
       <div className="flex flex-col items-center justify-center text-center py-24 px-4">
         <div className="text-6xl mb-6">🎶</div>
-        <h1 className="text-3xl font-bold text-primary mb-3">
-          Dobrodošao, {user.name}! 👋
+        <h1 className="text-3xl font-bold text-foreground mb-3">
+          Dobrodošao, <span className="text-accent">{user.name}</span>! 👋
         </h1>
         <p className="text-muted-foreground text-lg max-w-md mb-8">
           Napravi profil da bi mogao da pronađeš muzičare i bendove u svom gradu.
@@ -165,8 +165,8 @@ export default async function DashboardPage() {
     <div className="space-y-10 pb-12">
       {/* Welcome header */}
       <div>
-        <h1 className="text-3xl sm:text-4xl font-bold text-primary">
-          Dobrodošao, {user.name}! 👋
+        <h1 className="text-3xl sm:text-4xl font-bold text-foreground">
+          Dobrodošao, <span className="text-accent">{user.name}</span>! 👋
         </h1>
         <p className="text-muted-foreground mt-2 text-lg">
           Imaš{" "}
@@ -360,7 +360,7 @@ export default async function DashboardPage() {
                       {band.name.charAt(0)}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="font-bold truncate">{band.name}</p>
+                      <p className="font-semibold truncate">{band.name}</p>
                       <p className="text-xs text-muted-foreground">{band.city}</p>
                     </div>
                     <div className="flex items-center gap-1 text-xs text-muted-foreground">

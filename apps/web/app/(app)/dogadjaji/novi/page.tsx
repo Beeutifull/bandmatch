@@ -172,7 +172,7 @@ export default function NewEventPage() {
 
             <button
               type="submit"
-              className="w-full bg-accent text-accent-foreground font-bold rounded-xl px-5 py-2.5 text-sm transition-colors hover:bg-accent/90 disabled:opacity-50 disabled:pointer-events-none"
+              className="w-full bg-accent text-accent-foreground font-semibold rounded-xl px-5 py-2.5 text-sm transition-colors hover:bg-accent/90 disabled:opacity-50 disabled:pointer-events-none"
               disabled={isPending}
             >
               {isPending ? "Kreiranje..." : "Kreiraj događaj"}

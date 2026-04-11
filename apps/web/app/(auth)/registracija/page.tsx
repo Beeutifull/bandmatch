@@ -101,7 +101,7 @@ export default function RegisterPage() {
             </p>
           </div>
 
-          <Button type="submit" className="w-full bg-accent text-accent-foreground font-bold hover:bg-accent/90" disabled={loading}>
+          <Button type="submit" className="w-full bg-accent text-accent-foreground font-semibold hover:bg-accent/90" disabled={loading}>
             {loading ? "Registracija..." : <><UserPlus className="h-4 w-4 mr-2" /> Registruj se</>}
           </Button>
         </form>

@@ -745,7 +745,7 @@ export function MusicianForm({
           <Button
             onClick={handleSave}
             disabled={isPending}
-            className="bg-accent text-accent-foreground font-bold w-full sm:w-auto"
+            className="bg-accent text-accent-foreground font-semibold w-full sm:w-auto"
           >
             <Check className="h-4 w-4 mr-1.5" />
             {isPending ? "Čuvanje..." : "Sačuvaj profil"}

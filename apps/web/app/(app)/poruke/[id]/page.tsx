@@ -35,7 +35,7 @@ export default async function ConversationPage({
           {/* Chat header */}
           <div className="border-b border-border p-4 flex items-center gap-3">
             <div className="flex items-center gap-2">
-              <h2 className="font-bold text-sm">{otherUser?.name ?? "Konverzacija"}</h2>
+              <h2 className="font-semibold text-sm">{otherUser?.name ?? "Konverzacija"}</h2>
               <span className="w-2 h-2 rounded-full bg-green-500" />
             </div>
           </div>

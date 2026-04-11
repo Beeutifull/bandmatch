@@ -124,7 +124,7 @@ export default async function EventDetailPage({
 
       {/* RSVP Section */}
       <div className="bg-card border border-border rounded-2xl p-6 space-y-4">
-        <h2 className="text-lg font-bold">Prijavite se</h2>
+        <h2 className="text-lg font-semibold">Prijavite se</h2>
         <RSVPButtons
           eventId={event.id}
           currentStatus={currentRSVP?.status || null}
@@ -133,7 +133,7 @@ export default async function EventDetailPage({
 
       {/* Attendees */}
       <div className="bg-card border border-border rounded-2xl p-6 space-y-4">
-        <h2 className="text-lg font-bold">Učesnici</h2>
+        <h2 className="text-lg font-semibold">Učesnici</h2>
         <div className="space-y-4">
           {[
             { label: RSVP_LABELS.GOING, list: going },

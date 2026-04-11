@@ -67,7 +67,7 @@ export default async function EventsPage({
         <h1 className="text-2xl font-bold">Događaji</h1>
         <Link
           href="/dogadjaji/novi"
-          className="inline-flex items-center justify-center bg-accent text-accent-foreground font-bold rounded-xl px-5 py-2.5 text-sm transition-colors hover:bg-accent/90"
+          className="inline-flex items-center justify-center bg-accent text-accent-foreground font-semibold rounded-xl px-5 py-2.5 text-sm transition-colors hover:bg-accent/90"
         >
           <Plus className="h-4 w-4 mr-1.5 inline" />Kreiraj događaj
         </Link>

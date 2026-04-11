@@ -42,7 +42,7 @@ export default async function HomePage() {
             <div className="flex flex-wrap gap-4">
               <Link
                 href="/registracija"
-                className="inline-flex items-center bg-[#88cb10] text-[#0c0a10] px-7 py-3.5 rounded-xl text-base font-bold transition-all hover:bg-[#7ab80e] hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(136,203,16,0.3)]"
+                className="inline-flex items-center bg-[#88cb10] text-[#0c0a10] px-7 py-3.5 rounded-xl text-base font-semibold transition-all hover:bg-[#7ab80e] hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(136,203,16,0.3)]"
               >
                 Registruj se besplatno <ArrowRight className="h-5 w-5 ml-2" />
               </Link>
@@ -107,17 +107,17 @@ export default async function HomePage() {
         <div className="max-w-4xl mx-auto flex justify-center gap-12 md:gap-20 py-10 px-6">
           <div className="text-center">
             <Users className="h-5 w-5 text-muted-foreground mx-auto mb-1" />
-            <div className="text-3xl md:text-4xl font-black text-primary tracking-tight">{musicianCount}</div>
+            <div className="text-3xl md:text-4xl font-bold text-primary tracking-tight">{musicianCount}</div>
             <div className="text-sm text-muted-foreground mt-1 font-medium">Muzičara</div>
           </div>
           <div className="text-center">
             <Music2 className="h-5 w-5 text-muted-foreground mx-auto mb-1" />
-            <div className="text-3xl md:text-4xl font-black text-primary tracking-tight">{bandCount}</div>
+            <div className="text-3xl md:text-4xl font-bold text-primary tracking-tight">{bandCount}</div>
             <div className="text-sm text-muted-foreground mt-1 font-medium">Bendova</div>
           </div>
           <div className="text-center">
             <GraduationCap className="h-5 w-5 text-muted-foreground mx-auto mb-1" />
-            <div className="text-3xl md:text-4xl font-black text-[#88cb10] tracking-tight">{schoolCount}</div>
+            <div className="text-3xl md:text-4xl font-bold text-[#88cb10] tracking-tight">{schoolCount}</div>
             <div className="text-sm text-muted-foreground mt-1 font-medium">Partner škola</div>
           </div>
         </div>
@@ -126,7 +126,7 @@ export default async function HomePage() {
       {/* ===== HOW IT WORKS ===== */}
       <section className="py-20 px-6">
         <div className="max-w-4xl mx-auto">
-          <h2 className="text-3xl font-extrabold text-center tracking-tight mb-14">
+          <h2 className="text-3xl font-semibold text-center tracking-tight mb-14">
             Kako funkcioniše?
           </h2>
           <div className="grid md:grid-cols-3 gap-10">
@@ -134,7 +134,7 @@ export default async function HomePage() {
               <div className="w-16 h-16 rounded-2xl bg-secondary flex items-center justify-center text-3xl mx-auto mb-5">
                 🎤
               </div>
-              <h3 className="text-lg font-bold mb-2">Napravi profil</h3>
+              <h3 className="text-lg font-semibold mb-2">Napravi profil</h3>
               <p className="text-muted-foreground text-sm leading-relaxed">
                 Dodaj instrumente, žanrove i audio snimke. Pokaži šta znaš.
               </p>
@@ -143,7 +143,7 @@ export default async function HomePage() {
               <div className="w-16 h-16 rounded-2xl bg-[rgba(136,203,16,0.12)] flex items-center justify-center text-3xl mx-auto mb-5">
                 🎯
               </div>
-              <h3 className="text-lg font-bold mb-2">Pronađi match</h3>
+              <h3 className="text-lg font-semibold mb-2">Pronađi match</h3>
               <p className="text-muted-foreground text-sm leading-relaxed">
                 Algoritam ti predlaže muzičare i bendove koji ti odgovaraju.
               </p>
@@ -152,7 +152,7 @@ export default async function HomePage() {
               <div className="w-16 h-16 rounded-2xl bg-[rgba(231,192,33,0.12)] flex items-center justify-center text-3xl mx-auto mb-5">
                 🎸
               </div>
-              <h3 className="text-lg font-bold mb-2">Zasviraj</h3>
+              <h3 className="text-lg font-semibold mb-2">Zasviraj</h3>
               <p className="text-muted-foreground text-sm leading-relaxed">
                 Poveži se, dogovori probu i kreni da sviraš zajedno.
               </p>
@@ -164,7 +164,7 @@ export default async function HomePage() {
       {/* ===== FEATURED PROFILES ===== */}
       <section className="bg-card py-20 px-6">
         <div className="max-w-5xl mx-auto">
-          <h2 className="text-3xl font-extrabold text-center tracking-tight mb-3">
+          <h2 className="text-3xl font-semibold text-center tracking-tight mb-3">
             Istaknuti muzičari
           </h2>
           <p className="text-center text-muted-foreground mb-12">
@@ -221,7 +221,7 @@ export default async function HomePage() {
             🎵
           </div>
           <div>
-            <h3 className="text-white text-xl font-bold mb-2">SuperVoice & Pegart Studio</h3>
+            <h3 className="text-white text-xl font-semibold mb-2">SuperVoice & Pegart Studio</h3>
             <p className="text-white/55 text-sm leading-relaxed">
               Škola pevanja sa 7 programa. Jedini sertifikovani Steinberg centar u Srbiji. Studenti dobijaju verifikovan profil na BandMatch.
             </p>
@@ -234,7 +234,7 @@ export default async function HomePage() {
 
       {/* ===== CTA ===== */}
       <section className="bg-card py-20 px-6 text-center">
-        <h2 className="text-3xl font-black tracking-tight mb-3">
+        <h2 className="text-3xl font-semibold tracking-tight mb-3">
           Spreman da nađeš svoj bend?
         </h2>
         <p className="text-muted-foreground text-base mb-10">
@@ -242,7 +242,7 @@ export default async function HomePage() {
         </p>
         <Link
           href="/registracija"
-          className="inline-flex items-center bg-[#88cb10] text-[#0c0a10] px-9 py-4 rounded-xl text-lg font-bold transition-all hover:bg-[#7ab80e] hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(136,203,16,0.3)]"
+          className="inline-flex items-center bg-[#88cb10] text-[#0c0a10] px-9 py-4 rounded-xl text-lg font-semibold transition-all hover:bg-[#7ab80e] hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(136,203,16,0.3)]"
         >
           Registruj se besplatno <ArrowRight className="h-5 w-5 ml-2" />
         </Link>
