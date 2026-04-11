@@ -39,10 +39,11 @@ export function ChatWindow({ conversationId, initialMessages }: ChatWindowProps)
     socket.emit("join-conversation", conversationId);
 
     const handleNewMessage = (message: Message) => {
-      // Don't duplicate own messages
-      if (message.sender.id !== session?.user?.id) {
-        setMessages((prev) => [...prev, message]);
-      }
+      // Add message only if not already in the list (prevents duplicates)
+      setMessages((prev) => {
+        if (prev.some((m) => m.id === message.id)) return prev;
+        return [...prev, message];
+      });
     };
 
     socket.on("new-message", handleNewMessage);
@@ -63,7 +64,10 @@ export function ChatWindow({ conversationId, initialMessages }: ChatWindowProps)
 
     try {
       const message = await sendMessage({ conversationId, content });
-      setMessages((prev) => [...prev, message]);
+      setMessages((prev) => {
+        if (prev.some((m) => m.id === message.id)) return prev;
+        return [...prev, message];
+      });
     } catch (error) {
       setInput(content); // restore on error
     } finally {
