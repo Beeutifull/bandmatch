@@ -42,7 +42,6 @@ export default async function SearchPage({
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Pretraga</h1>
       <Suspense>
         <FilterBar genres={genres} instruments={instruments} />
       </Suspense>
