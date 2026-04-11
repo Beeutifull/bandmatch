@@ -1,0 +1,152 @@
+"use server";
+
+import { db } from "@/lib/db";
+import { auth } from "@/lib/auth";
+import { eventSchema } from "@/lib/validators";
+import { revalidatePath } from "next/cache";
+import type { z } from "zod";
+
+type EventInput = z.input<typeof eventSchema>;
+
+export async function createEvent(data: EventInput) {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return { error: "Morate biti prijavljeni." };
+  }
+
+  const parsed = eventSchema.safeParse(data);
+  if (!parsed.success) {
+    return { error: parsed.error.errors[0].message };
+  }
+
+  const event = await db.event.create({
+    data: {
+      ...parsed.data,
+      startsAt: new Date(parsed.data.startsAt),
+      endsAt: parsed.data.endsAt ? new Date(parsed.data.endsAt) : null,
+      creatorId: session.user.id,
+      rsvps: {
+        create: {
+          userId: session.user.id,
+          status: "GOING",
+        },
+      },
+    },
+  });
+
+  revalidatePath("/dogadjaji");
+  return { success: true, eventId: event.id };
+}
+
+export async function getEvents(filters?: {
+  city?: string;
+  type?: string;
+  date?: string;
+}) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const where: Record<string, any> = {
+    startsAt: { gte: new Date() },
+  };
+
+  if (filters?.city) {
+    where.city = { contains: filters.city, mode: "insensitive" };
+  }
+
+  if (filters?.type) {
+    where.type = filters.type;
+  }
+
+  if (filters?.date) {
+    const dateStart = new Date(filters.date);
+    const dateEnd = new Date(filters.date);
+    dateEnd.setDate(dateEnd.getDate() + 1);
+    where.startsAt = { gte: dateStart, lt: dateEnd };
+  }
+
+  const events = await db.event.findMany({
+    where,
+    orderBy: { startsAt: "asc" },
+    include: {
+      creator: {
+        select: { id: true, name: true, image: true },
+      },
+      _count: {
+        select: { rsvps: { where: { status: "GOING" } } },
+      },
+    },
+  });
+
+  return events;
+}
+
+export async function getEventById(id: string) {
+  const event = await db.event.findUnique({
+    where: { id },
+    include: {
+      creator: {
+        select: { id: true, name: true, image: true },
+      },
+      rsvps: {
+        include: {
+          user: {
+            select: { id: true, name: true, image: true },
+          },
+        },
+      },
+    },
+  });
+
+  return event;
+}
+
+export async function toggleRSVP(eventId: string, status: "GOING" | "INTERESTED" | "NOT_GOING") {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return { error: "Morate biti prijavljeni." };
+  }
+
+  await db.eventRSVP.upsert({
+    where: {
+      eventId_userId: {
+        eventId,
+        userId: session.user.id,
+      },
+    },
+    update: { status },
+    create: {
+      eventId,
+      userId: session.user.id,
+      status,
+    },
+  });
+
+  revalidatePath(`/dogadjaji/${eventId}`);
+  revalidatePath("/dogadjaji");
+  return { success: true };
+}
+
+export async function deleteEvent(eventId: string) {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return { error: "Morate biti prijavljeni." };
+  }
+
+  const event = await db.event.findUnique({
+    where: { id: eventId },
+    select: { creatorId: true },
+  });
+
+  if (!event) {
+    return { error: "Događaj nije pronađen." };
+  }
+
+  if (event.creatorId !== session.user.id) {
+    return { error: "Samo kreator može obrisati događaj." };
+  }
+
+  await db.eventRSVP.deleteMany({ where: { eventId } });
+  await db.event.delete({ where: { id: eventId } });
+
+  revalidatePath("/dogadjaji");
+  return { success: true };
+}
