@@ -2,7 +2,7 @@
 
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { pusherServer } from "@/lib/pusher";
+import { getIO } from "@/lib/socket";
 import { messageSchema } from "@/lib/validators";
 
 export async function getOrCreateConversation(otherUserId: string) {
@@ -83,12 +83,11 @@ export async function sendMessage(data: { conversationId: string; content: strin
     data: { lastReadAt: new Date() },
   });
 
-  // Trigger Pusher event
-  await pusherServer.trigger(
-    `private-conversation-${parsed.conversationId}`,
-    "new-message",
-    message
-  );
+  // Emit via Socket.io
+  const io = getIO();
+  if (io) {
+    io.to(`conversation:${parsed.conversationId}`).emit("new-message", message);
+  }
 
   return message;
 }

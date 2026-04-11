@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { useSession } from "next-auth/react";
-import { pusherClient } from "@/lib/pusher-client";
+import { getSocket } from "@/lib/socket-client";
 import { sendMessage } from "@/actions/messages";
 import { MessageBubble } from "./message-bubble";
 import { Send } from "lucide-react";
@@ -32,20 +32,24 @@ export function ChatWindow({ conversationId, initialMessages }: ChatWindowProps)
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  // Subscribe to Pusher channel
+  // Connect to Socket.io
   useEffect(() => {
-    const channel = pusherClient.subscribe(`private-conversation-${conversationId}`);
+    const socket = getSocket();
 
-    channel.bind("new-message", (message: Message) => {
+    socket.emit("join-conversation", conversationId);
+
+    const handleNewMessage = (message: Message) => {
       // Don't duplicate own messages
       if (message.sender.id !== session?.user?.id) {
         setMessages((prev) => [...prev, message]);
       }
-    });
+    };
+
+    socket.on("new-message", handleNewMessage);
 
     return () => {
-      channel.unbind_all();
-      pusherClient.unsubscribe(`private-conversation-${conversationId}`);
+      socket.off("new-message", handleNewMessage);
+      socket.emit("leave-conversation", conversationId);
     };
   }, [conversationId, session?.user?.id]);
 
@@ -95,7 +99,7 @@ export function ChatWindow({ conversationId, initialMessages }: ChatWindowProps)
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Napisi poruku..."
+          placeholder="Napiši poruku..."
           disabled={sending}
           className="flex-1 bg-input border border-border rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-shadow placeholder:text-muted-foreground disabled:opacity-50"
         />
