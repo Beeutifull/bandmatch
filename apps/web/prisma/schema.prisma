@@ -58,7 +58,6 @@ model User {
   passwordHash  String?   @map("password_hash")
   name          String
   image         String?
-  type          UserType?
   createdAt     DateTime  @default(now()) @map("created_at")
   updatedAt     DateTime  @updatedAt @map("updated_at")
   lastActiveAt  DateTime  @default(now()) @map("last_active_at")
@@ -66,7 +65,6 @@ model User {
   accounts           Account[]
   sessions           Session[]
   musicianProfile    MusicianProfile?
-  bandProfile        BandProfile?
   media              Media[]
   sentMessages       Message[]                  @relation("sender")
   conversations      ConversationParticipant[]
@@ -80,13 +78,12 @@ model User {
   eventRsvps         EventRSVP[]
   reports            Report[]                   @relation("reporter")
   reportedBy         Report[]                   @relation("reported")
+  bandsCreated       Band[]                     @relation("bandCreator")
+  bandMemberships    BandMember[]
+  invitesReceived    BandInvite[]               @relation("invitesReceived")
+  invitesSent        BandInvite[]               @relation("invitesSent")
 
   @@map("user")
-}
-
-enum UserType {
-  MUSICIAN
-  BAND
 }
 
 // ========== MUSICIAN PROFILE ==========
@@ -131,33 +128,6 @@ enum LookingFor {
   COLLABORATION
 }
 
-// ========== BAND PROFILE ==========
-
-model BandProfile {
-  id              String  @id @default(cuid())
-  userId          String  @unique @map("user_id")
-  name            String
-  bio             String  @db.Text
-  city            String
-  latitude        Float?
-  longitude       Float?
-  foundedYear     Int?    @map("founded_year")
-  membersCount    Int     @default(1) @map("members_count")
-  rehearsalFreq   String? @map("rehearsal_freq")
-  hasGigs         Boolean @default(false) @map("has_gigs")
-  repertoireDesc  String? @map("repertoire_desc") @db.Text
-  phone           String?
-  websiteUrl      String? @map("website_url")
-  instagramHandle String? @map("instagram_handle")
-  youtubeUrl      String? @map("youtube_url")
-
-  user            User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
-  genres          BandGenre[]
-  instrumentNeeds BandInstrumentNeed[]
-
-  @@map("band_profile")
-}
-
 // ========== REFERENCE TABLES ==========
 
 model Instrument {
@@ -166,8 +136,9 @@ model Instrument {
   icon     String?
   category String?
 
-  musicians MusicianInstrument[]
-  bandNeeds BandInstrumentNeed[]
+  musicians   MusicianInstrument[]
+  bandNeeds   BandInstrumentNeed[]
+  bandMembers BandMember[]
 
   @@map("instrument")
 }
@@ -214,8 +185,8 @@ model BandGenre {
   bandId  String @map("band_id")
   genreId String @map("genre_id")
 
-  band  BandProfile @relation(fields: [bandId], references: [id], onDelete: Cascade)
-  genre Genre       @relation(fields: [genreId], references: [id])
+  band  Band  @relation(fields: [bandId], references: [id], onDelete: Cascade)
+  genre Genre @relation(fields: [genreId], references: [id])
 
   @@id([bandId, genreId])
   @@map("band_genre")
@@ -228,8 +199,8 @@ model BandInstrumentNeed {
   description  String?
   urgency      Urgency @default(NORMAL)
 
-  band       BandProfile @relation(fields: [bandId], references: [id], onDelete: Cascade)
-  instrument Instrument  @relation(fields: [instrumentId], references: [id])
+  band       Band       @relation(fields: [bandId], references: [id], onDelete: Cascade)
+  instrument Instrument @relation(fields: [instrumentId], references: [id])
 
   @@unique([bandId, instrumentId])
   @@map("band_instrument_need")
@@ -451,6 +422,78 @@ enum ReportStatus {
   DISMISSED
 }
 
+// ========== BANDS ==========
+
+model Band {
+  id              String   @id @default(cuid())
+  name            String
+  bio             String   @db.Text
+  city            String
+  latitude        Float?
+  longitude       Float?
+  foundedYear     Int?     @map("founded_year")
+  rehearsalFreq   String?  @map("rehearsal_freq")
+  hasGigs         Boolean  @default(false) @map("has_gigs")
+  repertoireDesc  String?  @map("repertoire_desc") @db.Text
+  phone           String?
+  websiteUrl      String?  @map("website_url")
+  instagramHandle String?  @map("instagram_handle")
+  youtubeUrl      String?  @map("youtube_url")
+  createdById     String   @map("created_by_id")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  createdBy       User                @relation("bandCreator", fields: [createdById], references: [id])
+  members         BandMember[]
+  genres          BandGenre[]
+  instrumentNeeds BandInstrumentNeed[]
+  invites         BandInvite[]
+
+  @@map("band")
+}
+
+model BandMember {
+  bandId       String   @map("band_id")
+  userId       String   @map("user_id")
+  role         BandRole @default(MEMBER)
+  instrumentId String?  @map("instrument_id")
+  joinedAt     DateTime @default(now()) @map("joined_at")
+
+  band       Band        @relation(fields: [bandId], references: [id], onDelete: Cascade)
+  user       User        @relation(fields: [userId], references: [id])
+  instrument Instrument? @relation(fields: [instrumentId], references: [id])
+
+  @@id([bandId, userId])
+  @@map("band_member")
+}
+
+enum BandRole {
+  ADMIN
+  MEMBER
+}
+
+model BandInvite {
+  id            String       @id @default(cuid())
+  bandId        String       @map("band_id")
+  invitedUserId String       @map("invited_user_id")
+  invitedById   String       @map("invited_by_id")
+  status        InviteStatus @default(PENDING)
+  createdAt     DateTime     @default(now()) @map("created_at")
+  respondedAt   DateTime?    @map("responded_at")
+
+  band        Band @relation(fields: [bandId], references: [id], onDelete: Cascade)
+  invitedUser User @relation("invitesReceived", fields: [invitedUserId], references: [id])
+  invitedBy   User @relation("invitesSent", fields: [invitedById], references: [id])
+
+  @@map("band_invite")
+}
+
+enum InviteStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+}
+
 // ========== NOTIFICATIONS ==========
 
 model Notification {
@@ -476,4 +519,6 @@ enum NotificationType {
   EVENT_REMINDER
   REVIEW_RECEIVED
   SCHOOL_VERIFIED
+  BAND_INVITE
+  BAND_ACCEPTED
 }
