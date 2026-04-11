@@ -25,10 +25,20 @@ export function SearchTabs({ tab, musicianResults, bandResults }: SearchTabsProp
   }
 
   return (
-    <Tabs value={tab} onValueChange={onTabChange}>
-      <TabsList>
-        <TabsTrigger value="musicians">Muzičari</TabsTrigger>
-        <TabsTrigger value="bands">Bendovi</TabsTrigger>
+    <Tabs value={tab} onValueChange={onTabChange} className="space-y-6">
+      <TabsList className="rounded-xl bg-secondary/80 p-1">
+        <TabsTrigger
+          value="musicians"
+          className="rounded-lg px-5 py-2 text-sm font-medium data-[state=active]:bg-card data-[state=active]:text-card-foreground data-[state=active]:shadow-sm"
+        >
+          Muzicari
+        </TabsTrigger>
+        <TabsTrigger
+          value="bands"
+          className="rounded-lg px-5 py-2 text-sm font-medium data-[state=active]:bg-card data-[state=active]:text-card-foreground data-[state=active]:shadow-sm"
+        >
+          Bendovi
+        </TabsTrigger>
       </TabsList>
       <TabsContent value="musicians">
         {musicianResults && (

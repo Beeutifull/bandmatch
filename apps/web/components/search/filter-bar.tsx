@@ -2,9 +2,9 @@
 
 import { useCallback } from "react";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
+import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
 import {
   Select,
   SelectContent,
@@ -67,33 +67,39 @@ export function FilterBar({ genres, instruments }: FilterBarProps) {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="space-y-2">
-          <Label htmlFor="search-q">Pretraga</Label>
-          <Input
-            id="search-q"
-            placeholder="Ime, instrument, bio..."
-            defaultValue={query}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                updateParams({ q: e.currentTarget.value || null });
-              }
-            }}
-            onBlur={(e) => {
-              if (e.target.value !== query) {
-                updateParams({ q: e.target.value || null });
-              }
-            }}
-          />
-        </div>
+    <div className="rounded-2xl border border-border bg-card p-5 space-y-5">
+      {/* Search input - larger with icon */}
+      <div className="relative">
+        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground pointer-events-none" />
+        <Input
+          id="search-q"
+          placeholder="Ime, instrument, bio..."
+          defaultValue={query}
+          className="h-12 pl-11 text-base rounded-xl border-border bg-secondary/50 focus-visible:ring-primary/30 focus-visible:ring-2"
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              updateParams({ q: e.currentTarget.value || null });
+            }
+          }}
+          onBlur={(e) => {
+            if (e.target.value !== query) {
+              updateParams({ q: e.target.value || null });
+            }
+          }}
+        />
+      </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="search-city">Grad</Label>
+      {/* Filter dropdowns row */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="space-y-1.5">
+          <Label htmlFor="search-city" className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+            Grad
+          </Label>
           <Input
             id="search-city"
             placeholder="npr. Beograd"
             defaultValue={city}
+            className="rounded-xl border-border bg-secondary/50 focus-visible:ring-primary/30 focus-visible:ring-2"
             onKeyDown={(e) => {
               if (e.key === "Enter") {
                 updateParams({ city: e.currentTarget.value || null });
@@ -107,18 +113,20 @@ export function FilterBar({ genres, instruments }: FilterBarProps) {
           />
         </div>
 
-        <div className="space-y-2">
-          <Label>Instrument</Label>
+        <div className="space-y-1.5">
+          <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+            Instrument
+          </Label>
           <Select
             value={selectedInstrument}
             onValueChange={(val) =>
               updateParams({ instruments: val === "all" ? null : val })
             }
           >
-            <SelectTrigger>
+            <SelectTrigger className="rounded-xl border-border bg-secondary/50 focus:ring-primary/30 focus:ring-2">
               <SelectValue placeholder="Svi instrumenti" />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="rounded-xl">
               <SelectItem value="all">Svi instrumenti</SelectItem>
               {instruments.map((inst) => (
                 <SelectItem key={inst.id} value={inst.id}>
@@ -130,63 +138,72 @@ export function FilterBar({ genres, instruments }: FilterBarProps) {
           </Select>
         </div>
 
-        <div className="grid grid-cols-2 gap-2">
-          <div className="space-y-2">
-            <Label>Nivo</Label>
-            <Select
-              value={level}
-              onValueChange={(val) =>
-                updateParams({ level: val === "all" ? null : val })
-              }
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Svi nivoi" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Svi nivoi</SelectItem>
-                {EXP_LEVELS.map((l) => (
-                  <SelectItem key={l.value} value={l.value}>
-                    {l.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+        <div className="space-y-1.5">
+          <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+            Nivo
+          </Label>
+          <Select
+            value={level}
+            onValueChange={(val) =>
+              updateParams({ level: val === "all" ? null : val })
+            }
+          >
+            <SelectTrigger className="rounded-xl border-border bg-secondary/50 focus:ring-primary/30 focus:ring-2">
+              <SelectValue placeholder="Svi nivoi" />
+            </SelectTrigger>
+            <SelectContent className="rounded-xl">
+              <SelectItem value="all">Svi nivoi</SelectItem>
+              {EXP_LEVELS.map((l) => (
+                <SelectItem key={l.value} value={l.value}>
+                  {l.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
 
-          <div className="space-y-2">
-            <Label>Sortiranje</Label>
-            <Select
-              value={sort}
-              onValueChange={(val) => updateParams({ sort: val })}
-            >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="relevance">Relevantnost</SelectItem>
-                <SelectItem value="newest">Najnoviji</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+        <div className="space-y-1.5">
+          <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+            Sortiranje
+          </Label>
+          <Select
+            value={sort}
+            onValueChange={(val) => updateParams({ sort: val })}
+          >
+            <SelectTrigger className="rounded-xl border-border bg-secondary/50 focus:ring-primary/30 focus:ring-2">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent className="rounded-xl">
+              <SelectItem value="relevance">Relevantnost</SelectItem>
+              <SelectItem value="newest">Najnoviji</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
       </div>
 
-      {/* Genre badges */}
+      {/* Genre chips - pill style */}
       <div className="space-y-2">
-        <Label>Žanrovi</Label>
-        <div className="flex flex-wrap gap-1.5">
-          {genres.map((genre) => (
-            <Badge
-              key={genre.id}
-              variant={
-                selectedGenres.includes(genre.id) ? "default" : "outline"
-              }
-              className="cursor-pointer text-xs px-2.5 py-1 transition-colors"
-              onClick={() => toggleGenre(genre.id)}
-            >
-              {genre.name}
-            </Badge>
-          ))}
+        <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+          Zanrovi
+        </Label>
+        <div className="flex flex-wrap gap-2">
+          {genres.map((genre) => {
+            const isActive = selectedGenres.includes(genre.id);
+            return (
+              <button
+                key={genre.id}
+                type="button"
+                onClick={() => toggleGenre(genre.id)}
+                className={`inline-flex items-center rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors cursor-pointer ${
+                  isActive
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-secondary text-secondary-foreground border border-border hover:border-primary/40"
+                }`}
+              >
+                {genre.name}
+              </button>
+            );
+          })}
         </div>
       </div>
     </div>
