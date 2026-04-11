@@ -3,7 +3,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { Bookmark } from "lucide-react";
+import { Bookmark, Search } from "lucide-react";
 
 export default async function SavedPage() {
   const savedProfiles = await getSavedProfiles();
@@ -20,7 +20,7 @@ export default async function SavedPage() {
             Nemaš sačuvanih profila
           </p>
           <Button asChild variant="outline" className="border-primary/30 text-primary">
-            <Link href="/pretraga">Pretraži muzičare</Link>
+            <Link href="/pretraga"><Search className="h-4 w-4 mr-1.5 inline" />Pretraži muzičare</Link>
           </Button>
         </div>
       ) : (

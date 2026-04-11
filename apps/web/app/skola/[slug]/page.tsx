@@ -5,7 +5,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { VerificationForm } from "@/components/profile/verification-form";
 import Link from "next/link";
-import { ShieldCheck } from "lucide-react";
+import { ShieldCheck, GraduationCap, KeyRound, ExternalLink } from "lucide-react";
 
 export default async function SchoolPage({
   params,
@@ -27,7 +27,7 @@ export default async function SchoolPage({
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       {/* School info */}
       <div className="space-y-2">
-        <h1 className="text-3xl font-black">{school.name}</h1>
+        <h1 className="text-3xl font-black flex items-center gap-2"><GraduationCap className="h-7 w-7" />{school.name}</h1>
         <p className="text-muted-foreground">{school.city}</p>
         {school.description && (
           <div className="bg-card border border-border rounded-2xl p-6 mt-4">
