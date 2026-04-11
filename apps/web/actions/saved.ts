@@ -43,12 +43,6 @@ export async function getSavedProfiles() {
               genres: { include: { genre: true } },
             },
           },
-          bandProfile: {
-            include: {
-              genres: { include: { genre: true } },
-              instrumentNeeds: { include: { instrument: true } },
-            },
-          },
         },
       },
     },

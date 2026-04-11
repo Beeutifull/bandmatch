@@ -265,22 +265,16 @@ export default async function DashboardPage() {
             {sortedMatchProfiles.map(({ profile, score }) => {
               if (!profile) return null;
               const mp = profile.musicianProfile;
-              const bp = profile.bandProfile;
-              const displayName = bp?.name ?? profile.name;
-              const city = mp?.city ?? bp?.city;
-              const genres = [
-                ...(mp?.genres?.map((g) => g.genre.name) ?? []),
-                ...(bp?.genres?.map((g) => g.genre.name) ?? []),
-              ].slice(0, 3);
+              const displayName = profile.name;
+              const city = mp?.city;
+              const genres = (mp?.genres?.map((g) => g.genre.name) ?? []).slice(0, 3);
               const initials = displayName
                 .split(" ")
                 .map((w) => w[0])
                 .join("")
                 .slice(0, 2)
                 .toUpperCase();
-              const primaryInstrument =
-                mp?.instruments?.[0]?.instrument?.name ??
-                bp?.instrumentNeeds?.[0]?.instrument?.name;
+              const primaryInstrument = mp?.instruments?.[0]?.instrument?.name;
               const emoji = getInstrumentEmoji(primaryInstrument);
 
               return (
@@ -351,12 +345,8 @@ export default async function DashboardPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {newInCity.map((person) => {
               const mp = person.musicianProfile;
-              const bp = person.bandProfile;
-              const displayName = bp?.name ?? person.name;
-              const genres = [
-                ...(mp?.genres?.map((g) => g.genre.name) ?? []),
-                ...(bp?.genres?.map((g) => g.genre.name) ?? []),
-              ].slice(0, 2);
+              const displayName = person.name;
+              const genres = (mp?.genres?.map((g) => g.genre.name) ?? []).slice(0, 2);
               const initials = displayName
                 .split(" ")
                 .map((w) => w[0])

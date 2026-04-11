@@ -26,8 +26,7 @@ export default async function SavedPage() {
       ) : (
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
           {savedProfiles.map(({ saved: user }) => {
-            const isMusician = !!user.musicianProfile;
-            const profile = user.musicianProfile ?? user.bandProfile;
+            const profile = user.musicianProfile;
             if (!profile) return null;
 
             return (
@@ -44,16 +43,13 @@ export default async function SavedPage() {
                   </Avatar>
                   <div className="flex-1 min-w-0">
                     <p className="font-medium truncate">
-                      {isMusician ? user.name : user.bandProfile?.name}
+                      {user.name}
                     </p>
                     <p className="text-sm text-muted-foreground">{profile.city}</p>
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-1 mt-3">
-                  {(isMusician
-                    ? user.musicianProfile!.genres
-                    : user.bandProfile!.genres
-                  )
+                  {profile.genres
                     .slice(0, 3)
                     .map((g) => (
                       <Badge
