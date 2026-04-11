@@ -11,6 +11,7 @@ import { AudioPlayer } from "@/components/profile/audio-player";
 import { SaveButton } from "@/components/profile/save-button";
 import { ReviewForm } from "@/components/profile/review-form";
 import { ReportButton } from "@/components/profile/report-button";
+import { InviteButton } from "@/components/band/invite-button";
 import Link from "next/link";
 import { ArrowLeft, MessageCircle, User } from "lucide-react";
 
@@ -95,6 +96,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
 
             {/* Action buttons */}
             <div className="flex items-center gap-2 shrink-0">
+              {!isOwnProfile && <InviteButton userId={user.id} />}
               {!isOwnProfile && <ReportButton reportedId={user.id} />}
               <SaveButton userId={user.id} initialSaved={saved} />
               <Button asChild className="bg-accent text-accent-foreground font-bold rounded-xl">

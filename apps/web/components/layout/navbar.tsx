@@ -82,6 +82,9 @@ export function Navbar() {
                     <Link href="/profil/izmeni">Izmeni profil</Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
+                    <Link href="/bend">Moji bendovi</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
                     <Link href="/sacuvano">Sačuvano</Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>

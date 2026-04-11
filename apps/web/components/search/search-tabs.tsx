@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { ResultsGrid } from "@/components/search/results-grid";
+import { BandCard } from "@/components/band/band-card";
 
 interface SearchTabsProps {
   tab: string;
@@ -46,9 +47,13 @@ export function SearchTabs({ tab, musicianResults, bandResults }: SearchTabsProp
         )}
       </TabsContent>
       <TabsContent value="bands">
-        <div className="py-16 text-center text-muted-foreground">
-          <p className="text-lg font-medium">Pretraga bendova uskoro</p>
-        </div>
+        {bandResults ? (
+          <ResultsGrid type="band" data={bandResults} />
+        ) : (
+          <div className="py-16 text-center text-muted-foreground">
+            <p className="text-lg font-medium">Učitavanje...</p>
+          </div>
+        )}
       </TabsContent>
     </Tabs>
   );

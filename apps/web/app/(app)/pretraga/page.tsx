@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { searchMusicians } from "@/actions/search";
+import { searchMusicians, searchBands } from "@/actions/search";
 import { getGenres, getInstruments } from "@/actions/profile";
 import { FilterBar } from "@/components/search/filter-bar";
 import { SearchTabs } from "@/components/search/search-tabs";
@@ -37,7 +37,8 @@ export default async function SearchPage({
 
   const musicianResults =
     tab === "musicians" ? await searchMusicians(searchInput) : null;
-  const bandResults = null;
+  const bandResults =
+    tab === "bands" ? await searchBands(searchInput) : null;
 
   return (
     <div className="space-y-6">

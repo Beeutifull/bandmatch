@@ -3,7 +3,8 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { getMatchesForMusician } from "@/lib/matching";
 import Link from "next/link";
-import { Star, MessageCircle, Eye, MapPin } from "lucide-react";
+import { Star, MessageCircle, Eye, MapPin, Users } from "lucide-react";
+import { getMyBands } from "@/actions/band";
 
 const INSTRUMENT_EMOJI: Record<string, string> = {
   gitara: "🎸",
@@ -155,6 +156,8 @@ export default async function DashboardPage() {
         take: 4,
       })
     : [];
+
+  const myBands = await getMyBands();
 
   const hasMedia = user.media.length > 0;
 
@@ -335,6 +338,63 @@ export default async function DashboardPage() {
           </div>
         </section>
       )}
+
+      {/* Moji bendovi */}
+      <section className="space-y-5">
+        <div className="flex items-center justify-between">
+          <h2 className="text-xl font-semibold text-primary">Moji bendovi</h2>
+          <Link
+            href="/bend"
+            className="text-sm font-medium text-primary hover:text-primary/80 transition-colors"
+          >
+            Vidi sve &rarr;
+          </Link>
+        </div>
+        {myBands.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {myBands.map((band) => (
+              <Link key={band.id} href={`/bend/${band.id}`}>
+                <div className="group rounded-2xl border border-border bg-card p-4 space-y-3 transition-all hover:-translate-y-0.5 hover:shadow-lg hover:border-primary/40 h-full">
+                  <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center text-white font-bold text-lg">
+                      {band.name.charAt(0)}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-bold truncate">{band.name}</p>
+                      <p className="text-xs text-muted-foreground">{band.city}</p>
+                    </div>
+                    <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                      <Users className="h-3.5 w-3.5" /> {band._count.members}
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-1">
+                    {band.genres.slice(0, 3).map((g, i) => (
+                      <span
+                        key={i}
+                        className={`text-[11px] font-medium px-2 py-0.5 rounded-full ${genreColor(i)}`}
+                      >
+                        {g.genre.name}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        ) : (
+          <div className="rounded-2xl border-2 border-dashed border-border bg-card/50 p-8 text-center">
+            <p className="text-muted-foreground mb-4">
+              Nemaš još nijedan bend.
+            </p>
+            <Link
+              href="/bend/novi"
+              className="inline-flex items-center px-6 py-2.5 rounded-xl bg-accent text-accent-foreground font-semibold hover:opacity-90 transition-opacity"
+            >
+              Kreiraj svoj prvi bend
+            </Link>
+          </div>
+        )}
+      </section>
 
       {/* New in your city */}
       {newInCity.length > 0 && (

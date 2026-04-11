@@ -4,9 +4,10 @@ import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { MusicianCard } from "@/components/profile/musician-card";
+import { BandCard } from "@/components/band/band-card";
 
 interface ResultsGridProps {
-  type: "musician";
+  type: "musician" | "band";
   data: {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     results: any[];
@@ -43,16 +44,28 @@ export function ResultsGrid({ type, data }: ResultsGridProps) {
       </p>
 
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {data.results.map((item) => (
-          <MusicianCard
-            key={item.id}
-            user={item.user}
-            city={item.city}
-            experienceLevel={item.experienceLevel}
-            instruments={item.instruments}
-            genres={item.genres}
-          />
-        ))}
+        {data.results.map((item) =>
+          type === "band" ? (
+            <BandCard
+              key={item.id}
+              id={item.id}
+              name={item.name}
+              city={item.city}
+              memberCount={item._count?.members ?? 0}
+              genres={item.genres}
+              instrumentNeeds={item.instrumentNeeds}
+            />
+          ) : (
+            <MusicianCard
+              key={item.id}
+              user={item.user}
+              city={item.city}
+              experienceLevel={item.experienceLevel}
+              instruments={item.instruments}
+              genres={item.genres}
+            />
+          )
+        )}
       </div>
 
       {/* Pagination */}
