@@ -29,8 +29,8 @@ export function Navbar() {
   const pathname = usePathname();
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-background/80 backdrop-blur-xl border-b border-border/50">
-      <div className="max-w-6xl mx-auto flex h-14 items-center px-6">
+    <header className="sticky top-3 z-50 mx-auto max-w-6xl px-4">
+      <div className="flex h-14 items-center px-5 bg-card/80 backdrop-blur-xl border border-border/50 rounded-2xl shadow-lg shadow-background/50">
         <Link href="/" className="mr-6 flex items-center space-x-2">
           <svg viewBox="0 0 28 28" className="h-7 w-7" fill="none">
             <rect width="28" height="28" rx="7" fill="url(#logo-grad)"/>

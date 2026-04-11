@@ -10,7 +10,7 @@ export default async function HomePage() {
   ]);
 
   return (
-    <div className="-mt-14">
+    <div className="-mt-20">
       {/* ===== HERO (always dark) ===== */}
       <section className="relative overflow-hidden bg-gradient-to-br from-[#1a1523] via-[#2d1b4e] to-[#4a1d7a] pt-28 pb-20 px-6 md:px-12 lg:px-20">
         {/* Decorative orbs */}
