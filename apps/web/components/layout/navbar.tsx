@@ -74,7 +74,10 @@ export function Navbar() {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                   <DropdownMenuItem asChild>
-                    <Link href="/profil/izmeni">Moj profil</Link>
+                    <Link href={`/profil/${session.user.id}`}>Moj profil</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/profil/izmeni">Izmeni profil</Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
                     <Link href="/sacuvano">Sačuvano</Link>
