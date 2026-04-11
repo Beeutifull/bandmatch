@@ -54,7 +54,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
               </Avatar>
               {isOwnProfile && (
                 <Link
-                  href="/profil/izmeni?step=5"
+                  href="/profil/izmeni#avatar"
                   className="absolute -bottom-1 -right-1 w-7 h-7 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-xs hover:bg-primary/90"
                   title="Promeni sliku"
                 >
@@ -91,7 +91,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
                   </span>
                 ))}
                 {isOwnProfile && (
-                  <Link href="/profil/izmeni?step=2" className="text-xs text-primary hover:underline">
+                  <Link href="/profil/izmeni#instruments" className="text-xs text-primary hover:underline">
                     Izmeni
                   </Link>
                 )}
@@ -108,7 +108,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
                   </span>
                 ))}
                 {isOwnProfile && (
-                  <Link href="/profil/izmeni?step=3" className="text-xs text-primary hover:underline ml-2">
+                  <Link href="/profil/izmeni#genres" className="text-xs text-primary hover:underline ml-2">
                     Izmeni
                   </Link>
                 )}
@@ -139,7 +139,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
           <User className="h-4 w-4" />
           O meni
           {isOwnProfile && (
-            <Link href="/profil/izmeni?step=1" className="ml-auto text-xs text-primary hover:underline font-normal">
+            <Link href="/profil/izmeni#basic" className="ml-auto text-xs text-primary hover:underline font-normal">
               Izmeni
             </Link>
           )}
@@ -151,7 +151,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
       {user.media.length === 0 && isOwnProfile && (
         <div className="bg-card border border-border rounded-2xl p-6 text-center">
           <p className="text-muted-foreground text-sm mb-3">Nemas snimke. Dodaj audio ili video da pokazes sta znas.</p>
-          <Link href="/profil/izmeni?step=5" className="text-sm text-primary hover:underline font-medium">
+          <Link href="/profil/izmeni#media" className="text-sm text-primary hover:underline font-medium">
             Dodaj snimak &rarr;
           </Link>
         </div>
@@ -162,7 +162,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
           <div className="p-6 pb-0 flex items-center justify-between">
             <h2 className="text-lg font-semibold">Snimci</h2>
             {isOwnProfile && (
-              <Link href="/profil/izmeni?step=5" className="text-xs text-primary hover:underline">
+              <Link href="/profil/izmeni#media" className="text-xs text-primary hover:underline">
                 Dodaj snimak
               </Link>
             )}
