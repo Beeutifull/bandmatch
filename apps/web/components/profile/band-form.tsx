@@ -237,7 +237,7 @@ export function BandForm({ genres, instruments, existing }: BandFormProps) {
   }
 
   return (
-    <Card>
+    <Card className="border-primary/10">
       <CardHeader>
         <CardTitle className="flex items-center justify-between">
           <span>
@@ -253,9 +253,9 @@ export function BandForm({ genres, instruments, existing }: BandFormProps) {
           </span>
         </CardTitle>
         {/* Progress bar */}
-        <div className="h-2 w-full rounded-full bg-muted">
+        <div className="h-1.5 w-full rounded-full bg-muted">
           <div
-            className="h-2 rounded-full bg-primary transition-all"
+            className="h-full rounded-full bg-primary transition-all"
             style={{ width: `${(step / TOTAL_STEPS) * 100}%` }}
           />
         </div>
@@ -355,9 +355,13 @@ export function BandForm({ genres, instruments, existing }: BandFormProps) {
                   variant={
                     selectedGenreIds.includes(genre.id)
                       ? "default"
-                      : "outline"
+                      : "secondary"
                   }
-                  className="cursor-pointer px-3 py-1.5 text-sm transition-colors"
+                  className={`cursor-pointer px-3 py-1.5 text-sm transition-colors ${
+                    selectedGenreIds.includes(genre.id)
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-secondary text-secondary-foreground"
+                  }`}
                   onClick={() => toggleGenre(genre.id)}
                 >
                   {genre.name}
@@ -578,12 +582,13 @@ export function BandForm({ genres, instruments, existing }: BandFormProps) {
             Nazad
           </Button>
           {step < TOTAL_STEPS ? (
-            <Button type="button" onClick={handleNext}>
+            <Button type="button" className="bg-primary" onClick={handleNext}>
               Dalje
             </Button>
           ) : (
             <Button
               type="button"
+              className="bg-accent text-accent-foreground font-bold"
               onClick={handleSave}
               disabled={isPending}
             >

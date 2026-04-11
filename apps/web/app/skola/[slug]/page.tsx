@@ -1,11 +1,11 @@
 import { getSchoolBySlug } from "@/actions/school";
 import { auth } from "@/lib/auth";
 import { notFound } from "next/navigation";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { VerificationForm } from "@/components/profile/verification-form";
 import Link from "next/link";
+import { ShieldCheck } from "lucide-react";
 
 export default async function SchoolPage({
   params,
@@ -27,9 +27,13 @@ export default async function SchoolPage({
     <div className="container max-w-4xl py-8 space-y-8">
       {/* School info */}
       <div className="space-y-2">
-        <h1 className="text-3xl font-bold">{school.name}</h1>
+        <h1 className="text-3xl font-black">{school.name}</h1>
         <p className="text-muted-foreground">{school.city}</p>
-        {school.description && <p className="mt-4">{school.description}</p>}
+        {school.description && (
+          <div className="bg-card border border-border rounded-2xl p-6 mt-4">
+            <p>{school.description}</p>
+          </div>
+        )}
         {school.websiteUrl && (
           <a
             href={school.websiteUrl}
@@ -44,66 +48,61 @@ export default async function SchoolPage({
 
       {/* Verified students */}
       {verifiedStudents.length > 0 && (
-        <Card>
-          <CardHeader>
-            <h2 className="text-lg font-semibold">
-              Nasi studenti na BandMatch
-            </h2>
-          </CardHeader>
-          <CardContent>
-            <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4">
-              {verifiedStudents.map((user) => (
-                <Link key={user.id} href={`/profil/${user.id}`}>
-                  <div className="flex items-center gap-3 p-2 rounded-lg hover:bg-accent/50 transition">
-                    <Avatar>
-                      <AvatarImage src={user.image ?? ""} />
-                      <AvatarFallback>
-                        {user.name?.charAt(0) ?? "?"}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div>
-                      <p className="font-medium text-sm">{user.name}</p>
-                      <div className="flex gap-1 mt-1">
-                        {user.musicianProfile?.genres
-                          .slice(0, 2)
-                          .map((g) => (
-                            <Badge
-                              key={g.genreId}
-                              variant="secondary"
-                              className="text-xs"
-                            >
-                              {g.genre.name}
-                            </Badge>
-                          ))}
-                      </div>
+        <div className="space-y-4">
+          <h2 className="text-lg font-semibold">
+            Nasi studenti na BandMatch
+          </h2>
+          <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4">
+            {verifiedStudents.map((user) => (
+              <Link key={user.id} href={`/profil/${user.id}`}>
+                <div className="bg-card border border-border rounded-2xl p-3 flex items-center gap-3 transition-all hover:-translate-y-1 hover:shadow-lg hover:border-primary/40">
+                  <Avatar className="h-10 w-10 rounded-xl">
+                    <AvatarImage src={user.image ?? ""} className="rounded-xl" />
+                    <AvatarFallback className="rounded-xl bg-gradient-to-br from-primary/60 to-primary text-primary-foreground font-bold text-sm">
+                      {user.name?.charAt(0) ?? "?"}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="min-w-0">
+                    <p className="font-medium text-sm truncate">{user.name}</p>
+                    <div className="flex gap-1 mt-1">
+                      {user.musicianProfile?.genres
+                        .slice(0, 2)
+                        .map((g) => (
+                          <Badge
+                            key={g.genreId}
+                            variant="secondary"
+                            className="text-xs bg-secondary text-secondary-foreground"
+                          >
+                            {g.genre.name}
+                          </Badge>
+                        ))}
                     </div>
                   </div>
-                </Link>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
       )}
 
       {/* Verification CTA */}
       {session?.user && !isVerified && (
-        <Card>
-          <CardContent className="pt-6 text-center space-y-4">
-            <h3 className="font-semibold">Imas verifikacioni kod?</h3>
-            <p className="text-sm text-muted-foreground">
-              Unesi kod koji si dobio od skole da verifikujes svoj profil.
-            </p>
-            <VerificationForm schoolSlug={slug} />
-          </CardContent>
-        </Card>
+        <div className="bg-card border-2 border-dashed border-[#e7c021]/30 rounded-2xl p-6 text-center space-y-4">
+          <h3 className="font-semibold">Imas verifikacioni kod?</h3>
+          <p className="text-sm text-muted-foreground">
+            Unesi kod koji si dobio od skole da verifikujes svoj profil.
+          </p>
+          <VerificationForm schoolSlug={slug} />
+        </div>
       )}
 
       {isVerified && (
-        <Card>
-          <CardContent className="pt-6 text-center">
-            <Badge className="text-sm">Verifikovan student</Badge>
-          </CardContent>
-        </Card>
+        <div className="bg-card border border-border rounded-2xl p-6 text-center">
+          <Badge className="text-sm bg-[#e7c021]/10 text-[#e7c021] border border-[#e7c021]/20 hover:bg-[#e7c021]/20">
+            <ShieldCheck className="h-4 w-4 mr-1.5" />
+            Verifikovan student
+          </Badge>
+        </div>
       )}
     </div>
   );
