@@ -1,13 +1,479 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
-  provider = "prisma-client"
-  output   = "../app/generated/prisma"
+  provider        = "prisma-client-js"
+  previewFeatures = ["fullTextSearchPostgres"]
 }
 
 datasource db {
   provider = "postgresql"
+}
+
+// ========== AUTH (Auth.js v5 required models) ==========
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String  @map("user_id")
+  type              String
+  provider          String
+  providerAccountId String  @map("provider_account_id")
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("account")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique @map("session_token")
+  userId       String   @map("user_id")
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("session")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map("verification_token")
+}
+
+// ========== USERS ==========
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  emailVerified DateTime? @map("email_verified")
+  passwordHash  String?   @map("password_hash")
+  name          String
+  image         String?
+  type          UserType?
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+  lastActiveAt  DateTime  @default(now()) @map("last_active_at")
+
+  accounts           Account[]
+  sessions           Session[]
+  musicianProfile    MusicianProfile?
+  bandProfile        BandProfile?
+  media              Media[]
+  sentMessages       Message[]                  @relation("sender")
+  conversations      ConversationParticipant[]
+  notifications      Notification[]
+  savedProfiles      SavedProfile[]             @relation("saver")
+  savedBy            SavedProfile[]             @relation("saved")
+  reviewsGiven       Review[]                   @relation("reviewer")
+  reviewsReceived    Review[]                   @relation("reviewed")
+  schoolVerification SchoolVerification?
+  eventsCreated      Event[]
+  eventRsvps         EventRSVP[]
+  reports            Report[]                   @relation("reporter")
+  reportedBy         Report[]                   @relation("reported")
+
+  @@map("user")
+}
+
+enum UserType {
+  MUSICIAN
+  BAND
+}
+
+// ========== MUSICIAN PROFILE ==========
+
+model MusicianProfile {
+  id              String       @id @default(cuid())
+  userId          String       @unique @map("user_id")
+  bio             String       @db.Text
+  experienceLevel ExpLevel     @map("experience_level")
+  city            String
+  latitude        Float?
+  longitude       Float?
+  lookingFor      LookingFor[] @map("looking_for")
+  availableDays   Int[]        @map("available_days")
+  influences      String?      @db.Text
+  equipment       String?
+  phone           String?
+  websiteUrl      String?      @map("website_url")
+  instagramHandle String?      @map("instagram_handle")
+  youtubeUrl      String?      @map("youtube_url")
+
+  user        User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  instruments MusicianInstrument[]
+  genres      MusicianGenre[]
+
+  @@map("musician_profile")
+}
+
+enum ExpLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+  PROFESSIONAL
+}
+
+enum LookingFor {
+  BAND
+  JAM_SESSION
+  STUDIO_RECORDING
+  TEACHING
+  GIG
+  COLLABORATION
+}
+
+// ========== BAND PROFILE ==========
+
+model BandProfile {
+  id              String  @id @default(cuid())
+  userId          String  @unique @map("user_id")
+  name            String
+  bio             String  @db.Text
+  city            String
+  latitude        Float?
+  longitude       Float?
+  foundedYear     Int?    @map("founded_year")
+  membersCount    Int     @default(1) @map("members_count")
+  rehearsalFreq   String? @map("rehearsal_freq")
+  hasGigs         Boolean @default(false) @map("has_gigs")
+  repertoireDesc  String? @map("repertoire_desc") @db.Text
+  phone           String?
+  websiteUrl      String? @map("website_url")
+  instagramHandle String? @map("instagram_handle")
+  youtubeUrl      String? @map("youtube_url")
+
+  user            User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  genres          BandGenre[]
+  instrumentNeeds BandInstrumentNeed[]
+
+  @@map("band_profile")
+}
+
+// ========== REFERENCE TABLES ==========
+
+model Instrument {
+  id       String  @id @default(cuid())
+  name     String  @unique
+  icon     String?
+  category String?
+
+  musicians MusicianInstrument[]
+  bandNeeds BandInstrumentNeed[]
+
+  @@map("instrument")
+}
+
+model Genre {
+  id   String @id @default(cuid())
+  name String @unique
+  slug String @unique
+
+  musicians MusicianGenre[]
+  bands     BandGenre[]
+
+  @@map("genre")
+}
+
+// ========== MANY-TO-MANY ==========
+
+model MusicianInstrument {
+  id           String   @id @default(cuid())
+  musicianId   String   @map("musician_id")
+  instrumentId String   @map("instrument_id")
+  skillLevel   ExpLevel @map("skill_level")
+  isPrimary    Boolean  @default(false) @map("is_primary")
+
+  musician   MusicianProfile @relation(fields: [musicianId], references: [id], onDelete: Cascade)
+  instrument Instrument      @relation(fields: [instrumentId], references: [id])
+
+  @@unique([musicianId, instrumentId])
+  @@map("musician_instrument")
+}
+
+model MusicianGenre {
+  musicianId String @map("musician_id")
+  genreId    String @map("genre_id")
+
+  musician MusicianProfile @relation(fields: [musicianId], references: [id], onDelete: Cascade)
+  genre    Genre           @relation(fields: [genreId], references: [id])
+
+  @@id([musicianId, genreId])
+  @@map("musician_genre")
+}
+
+model BandGenre {
+  bandId  String @map("band_id")
+  genreId String @map("genre_id")
+
+  band  BandProfile @relation(fields: [bandId], references: [id], onDelete: Cascade)
+  genre Genre       @relation(fields: [genreId], references: [id])
+
+  @@id([bandId, genreId])
+  @@map("band_genre")
+}
+
+model BandInstrumentNeed {
+  id           String  @id @default(cuid())
+  bandId       String  @map("band_id")
+  instrumentId String  @map("instrument_id")
+  description  String?
+  urgency      Urgency @default(NORMAL)
+
+  band       BandProfile @relation(fields: [bandId], references: [id], onDelete: Cascade)
+  instrument Instrument  @relation(fields: [instrumentId], references: [id])
+
+  @@unique([bandId, instrumentId])
+  @@map("band_instrument_need")
+}
+
+enum Urgency {
+  LOW
+  NORMAL
+  HIGH
+}
+
+// ========== MEDIA ==========
+
+model Media {
+  id          String    @id @default(cuid())
+  userId      String    @map("user_id")
+  type        MediaType
+  url         String
+  title       String?
+  description String?
+  duration    Int?
+  size        Int?
+  sortOrder   Int       @default(0) @map("sort_order")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("media")
+}
+
+enum MediaType {
+  AUDIO
+  VIDEO
+  IMAGE
+}
+
+// ========== MESSAGING ==========
+
+model Conversation {
+  id            String    @id @default(cuid())
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+  lastMessageAt DateTime? @map("last_message_at")
+
+  participants ConversationParticipant[]
+  messages     Message[]
+
+  @@map("conversation")
+}
+
+model ConversationParticipant {
+  conversationId String    @map("conversation_id")
+  userId         String    @map("user_id")
+  joinedAt       DateTime  @default(now()) @map("joined_at")
+  lastReadAt     DateTime? @map("last_read_at")
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id])
+
+  @@id([conversationId, userId])
+  @@map("conversation_participant")
+}
+
+model Message {
+  id             String   @id @default(cuid())
+  conversationId String   @map("conversation_id")
+  senderId       String   @map("sender_id")
+  content        String   @db.Text
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User         @relation("sender", fields: [senderId], references: [id])
+
+  @@index([conversationId, createdAt])
+  @@map("message")
+}
+
+// ========== EVENTS ==========
+
+model Event {
+  id           String    @id @default(cuid())
+  creatorId    String    @map("creator_id")
+  title        String
+  description  String    @db.Text
+  type         EventType
+  city         String
+  venue        String?
+  latitude     Float?
+  longitude    Float?
+  startsAt     DateTime  @map("starts_at")
+  endsAt       DateTime? @map("ends_at")
+  maxAttendees Int?      @map("max_attendees")
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+  creator User        @relation(fields: [creatorId], references: [id])
+  rsvps   EventRSVP[]
+
+  @@map("event")
+}
+
+enum EventType {
+  JAM_SESSION
+  REHEARSAL
+  GIG
+  AUDITION
+  WORKSHOP
+}
+
+model EventRSVP {
+  eventId String     @map("event_id")
+  userId  String     @map("user_id")
+  status  RSVPStatus @default(GOING)
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id])
+
+  @@id([eventId, userId])
+  @@map("event_rsvp")
+}
+
+enum RSVPStatus {
+  GOING
+  INTERESTED
+  NOT_GOING
+}
+
+// ========== SCHOOL PARTNERSHIPS ==========
+
+model SchoolPartner {
+  id          String  @id @default(cuid())
+  name        String
+  slug        String  @unique
+  logoUrl     String? @map("logo_url")
+  websiteUrl  String? @map("website_url")
+  city        String
+  description String? @db.Text
+  isActive    Boolean @default(true) @map("is_active")
+
+  verifications SchoolVerification[]
+
+  @@map("school_partner")
+}
+
+model SchoolVerification {
+  id         String   @id @default(cuid())
+  userId     String   @unique @map("user_id")
+  schoolId   String   @map("school_id")
+  verifiedAt DateTime @default(now()) @map("verified_at")
+  program    String?
+  level      String?
+  code       String
+
+  user   User          @relation(fields: [userId], references: [id])
+  school SchoolPartner @relation(fields: [schoolId], references: [id])
+
+  @@map("school_verification")
+}
+
+// ========== DISCOVERY ==========
+
+model SavedProfile {
+  saverId   String   @map("saver_id")
+  savedId   String   @map("saved_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  saver User @relation("saver", fields: [saverId], references: [id])
+  saved User @relation("saved", fields: [savedId], references: [id])
+
+  @@id([saverId, savedId])
+  @@map("saved_profile")
+}
+
+model Review {
+  id         String   @id @default(cuid())
+  reviewerId String   @map("reviewer_id")
+  reviewedId String   @map("reviewed_id")
+  rating     Int
+  text       String?  @db.Text
+  context    String?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  reviewer User @relation("reviewer", fields: [reviewerId], references: [id])
+  reviewed User @relation("reviewed", fields: [reviewedId], references: [id])
+
+  @@unique([reviewerId, reviewedId])
+  @@map("review")
+}
+
+// ========== REPORTS ==========
+
+model Report {
+  id         String       @id @default(cuid())
+  reporterId String       @map("reporter_id")
+  reportedId String       @map("reported_id")
+  reason     ReportReason
+  details    String?      @db.Text
+  status     ReportStatus @default(PENDING)
+  createdAt  DateTime     @default(now()) @map("created_at")
+  resolvedAt DateTime?    @map("resolved_at")
+
+  reporter User @relation("reporter", fields: [reporterId], references: [id])
+  reported User @relation("reported", fields: [reportedId], references: [id])
+
+  @@map("report")
+}
+
+enum ReportReason {
+  SPAM
+  HARASSMENT
+  FAKE_PROFILE
+  INAPPROPRIATE_CONTENT
+  OTHER
+}
+
+enum ReportStatus {
+  PENDING
+  REVIEWED
+  RESOLVED
+  DISMISSED
+}
+
+// ========== NOTIFICATIONS ==========
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String           @map("user_id")
+  type      NotificationType
+  title     String
+  body      String
+  link      String?
+  read      Boolean          @default(false)
+  createdAt DateTime         @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, read, createdAt])
+  @@map("notification")
+}
+
+enum NotificationType {
+  NEW_MESSAGE
+  NEW_MATCH
+  PROFILE_VIEW
+  EVENT_REMINDER
+  REVIEW_RECEIVED
+  SCHOOL_VERIFIED
 }
