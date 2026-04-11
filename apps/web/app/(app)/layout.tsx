@@ -5,5 +5,5 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const session = await auth();
   if (!session?.user) redirect("/prijava");
 
-  return <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">{children}</div>;
+  return <div className="max-w-6xl mx-auto px-6 py-6">{children}</div>;
 }
