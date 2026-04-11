@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/select";
 import { ChevronLeft, ChevronRight, Check, X } from "lucide-react";
 import { createBand, updateBand } from "@/actions/band";
+import { FileUpload } from "@/components/ui/file-upload";
 
 interface BandFormProps {
   genres: { id: string; name: string; slug: string }[];
@@ -38,7 +39,7 @@ const URGENCY_OPTIONS = [
   { value: "HIGH", label: "Hitno", color: "bg-destructive/20 text-destructive" },
 ] as const;
 
-const TOTAL_STEPS = 5;
+const TOTAL_STEPS = 6;
 
 type InstrumentNeed = {
   instrumentId: string;
@@ -82,7 +83,10 @@ export function BandForm({ genres, instruments, existing, bandId }: BandFormProp
   const [hasGigs, setHasGigs] = useState(existing?.hasGigs ?? false);
   const [repertoireDesc, setRepertoireDesc] = useState(existing?.repertoireDesc ?? "");
 
-  // Step 5: Linkovi
+  // Step 5: Media
+  const [mediaFiles, setMediaFiles] = useState<Array<{url: string; title: string; type: "AUDIO" | "VIDEO" | "IMAGE"}>>([]);
+
+  // Step 6: Linkovi
   const [websiteUrl, setWebsiteUrl] = useState(existing?.websiteUrl ?? "");
   const [instagramHandle, setInstagramHandle] = useState(existing?.instagramHandle ?? "");
   const [youtubeUrl, setYoutubeUrl] = useState(existing?.youtubeUrl ?? "");
@@ -192,6 +196,10 @@ export function BandForm({ genres, instruments, existing, bandId }: BandFormProp
         if (result && "error" in result) {
           toast.error(result.error);
         } else if (result && "success" in result) {
+          if (mediaFiles.length > 0) {
+            const { saveMedia } = await import("@/actions/profile");
+            await saveMedia(mediaFiles);
+          }
           toast.success(bandId ? "Bend je uspesno azuriran!" : "Bend je uspesno kreiran!");
           const redirectId = bandId ?? ("bandId" in result ? result.bandId : bandId);
           router.push(`/bend/${redirectId}`);
@@ -215,7 +223,8 @@ export function BandForm({ genres, instruments, existing, bandId }: BandFormProp
             {step === 2 && "\uD83C\uDFB5 Zanrovi"}
             {step === 3 && "\uD83D\uDD0D Sta trazimo"}
             {step === 4 && "\u2699\uFE0F Detalji"}
-            {step === 5 && "\uD83D\uDD17 Linkovi"}
+            {step === 5 && "\uD83D\uDCF8 Mediji"}
+            {step === 6 && "\uD83D\uDD17 Linkovi"}
           </span>
         </CardTitle>
         {/* Progress bar */}
@@ -463,8 +472,44 @@ export function BandForm({ genres, instruments, existing, bandId }: BandFormProp
           </div>
         )}
 
-        {/* Step 5: Linkovi */}
+        {/* Step 5: Mediji */}
         {step === 5 && (
+          <div className="space-y-6">
+            <div>
+              <h3 className="font-medium mb-2">Audio snimci</h3>
+              <p className="text-xs text-muted-foreground mb-3">Dodaj demo snimke, pesme, ili snimke sa proba (MP3, WAV, do 20MB)</p>
+              <FileUpload
+                type="audio"
+                onUpload={(url, fileName) => {
+                  setMediaFiles(prev => [...prev, { url, title: fileName, type: "AUDIO" as const }]);
+                }}
+              />
+              {mediaFiles.filter(m => m.type === "AUDIO").length > 0 && (
+                <div className="mt-3 space-y-2">
+                  {mediaFiles.filter(m => m.type === "AUDIO").map((m, i) => (
+                    <div key={i} className="flex items-center justify-between bg-secondary/50 rounded-lg p-2 text-sm">
+                      <span className="truncate">{m.title}</span>
+                      <button type="button" onClick={() => setMediaFiles(prev => prev.filter((_, idx) => idx !== i))} className="text-destructive text-xs">Ukloni</button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+            <div>
+              <h3 className="font-medium mb-2">Video snimci</h3>
+              <p className="text-xs text-muted-foreground mb-3">Dodaj video sa nastupa ili proba (MP4, WebM, do 100MB)</p>
+              <FileUpload
+                type="video"
+                onUpload={(url, fileName) => {
+                  setMediaFiles(prev => [...prev, { url, title: fileName, type: "VIDEO" as const }]);
+                }}
+              />
+            </div>
+          </div>
+        )}
+
+        {/* Step 6: Linkovi */}
+        {step === 6 && (
           <div className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="phone">Telefon</Label>

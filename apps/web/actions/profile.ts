@@ -60,6 +60,36 @@ export async function upsertMusicianProfile(data: unknown) {
   }
 }
 
+export async function updateAvatar(imageUrl: string) {
+  const session = await auth();
+  if (!session?.user) throw new Error("Unauthorized");
+  await db.user.update({
+    where: { id: session.user.id },
+    data: { image: imageUrl },
+  });
+  revalidatePath("/profil");
+}
+
+export async function saveMedia(files: Array<{url: string; title: string; type: "AUDIO" | "VIDEO" | "IMAGE"}>) {
+  const session = await auth();
+  if (!session?.user) throw new Error("Unauthorized");
+
+  // Delete existing media and recreate
+  await db.media.deleteMany({ where: { userId: session.user.id } });
+  if (files.length > 0) {
+    await db.media.createMany({
+      data: files.map((f, i) => ({
+        userId: session.user.id,
+        type: f.type,
+        url: f.url,
+        title: f.title,
+        sortOrder: i,
+      })),
+    });
+  }
+  revalidatePath("/profil");
+}
+
 export async function getGenres() {
   return db.genre.findMany({ orderBy: { name: "asc" } });
 }

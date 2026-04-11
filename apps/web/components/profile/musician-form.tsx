@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/select";
 import { ChevronLeft, ChevronRight, Check } from "lucide-react";
 import { upsertMusicianProfile } from "@/actions/profile";
+import { FileUpload } from "@/components/ui/file-upload";
 
 interface MusicianFormProps {
   genres: { id: string; name: string; slug: string }[];
@@ -127,6 +128,10 @@ export function MusicianForm({
   );
   const [influences, setInfluences] = useState(existing?.influences ?? "");
   const [equipment, setEquipment] = useState(existing?.equipment ?? "");
+
+  // Step 5: Media
+  const [avatarUrl, setAvatarUrl] = useState<string>("");
+  const [mediaFiles, setMediaFiles] = useState<Array<{url: string; title: string; type: "AUDIO" | "VIDEO" | "IMAGE"}>>([]);
 
   // Step 6
   const [websiteUrl, setWebsiteUrl] = useState(existing?.websiteUrl ?? "");
@@ -281,6 +286,14 @@ export function MusicianForm({
         if (result && "error" in result) {
           toast.error(result.error);
         } else if (result && "success" in result) {
+          if (avatarUrl) {
+            const { updateAvatar } = await import("@/actions/profile");
+            await updateAvatar(avatarUrl);
+          }
+          if (mediaFiles.length > 0) {
+            const { saveMedia } = await import("@/actions/profile");
+            await saveMedia(mediaFiles);
+          }
           toast.success("Profil je uspešno sačuvan!");
           router.push(`/profil/${result.profileId}`);
         }
@@ -570,10 +583,45 @@ export function MusicianForm({
 
         {/* Step 5: Media */}
         {step === 5 && (
-          <div className="space-y-4">
-            <p className="text-muted-foreground">
-              Upload audio/video snimaka biće dostupan uskoro.
-            </p>
+          <div className="space-y-6">
+            <div>
+              <h3 className="font-medium mb-2">Profilna slika</h3>
+              <FileUpload
+                type="avatar"
+                preview={avatarUrl}
+                onUpload={(url) => setAvatarUrl(url)}
+              />
+            </div>
+            <div>
+              <h3 className="font-medium mb-2">Audio snimci</h3>
+              <p className="text-xs text-muted-foreground mb-3">Dodaj demo snimke, pesme, ili snimke sa proba (MP3, WAV, do 20MB)</p>
+              <FileUpload
+                type="audio"
+                onUpload={(url, fileName) => {
+                  setMediaFiles(prev => [...prev, { url, title: fileName, type: "AUDIO" as const }]);
+                }}
+              />
+              {mediaFiles.filter(m => m.type === "AUDIO").length > 0 && (
+                <div className="mt-3 space-y-2">
+                  {mediaFiles.filter(m => m.type === "AUDIO").map((m, i) => (
+                    <div key={i} className="flex items-center justify-between bg-secondary/50 rounded-lg p-2 text-sm">
+                      <span className="truncate">{m.title}</span>
+                      <button type="button" onClick={() => setMediaFiles(prev => prev.filter((_, idx) => idx !== i))} className="text-destructive text-xs">Ukloni</button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+            <div>
+              <h3 className="font-medium mb-2">Video snimci</h3>
+              <p className="text-xs text-muted-foreground mb-3">Dodaj video sa nastupa ili proba (MP4, WebM, do 100MB)</p>
+              <FileUpload
+                type="video"
+                onUpload={(url, fileName) => {
+                  setMediaFiles(prev => [...prev, { url, title: fileName, type: "VIDEO" as const }]);
+                }}
+              />
+            </div>
           </div>
         )}
 
