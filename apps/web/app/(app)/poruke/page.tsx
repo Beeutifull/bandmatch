@@ -22,16 +22,15 @@ export default async function MessagesPage({
   const conversations = await getConversations();
 
   return (
-    <div className="max-w-4xl mx-auto">
-      <h1 className="text-2xl font-bold mb-6">Poruke</h1>
-      <div className="grid md:grid-cols-[300px_1fr] gap-6">
-        <div className="border rounded-lg p-2">
+    <div className="mx-auto h-[calc(100vh-5rem)] max-w-5xl px-4">
+      <div className="grid h-full md:grid-cols-[300px_1fr] gap-4">
+        <div className="bg-card border border-border rounded-2xl p-2 overflow-y-auto">
           <ConversationList
             conversations={conversations}
             currentUserId={session.user.id}
           />
         </div>
-        <div className="hidden md:flex items-center justify-center border rounded-lg text-muted-foreground">
+        <div className="hidden md:flex items-center justify-center bg-card border border-border rounded-2xl text-muted-foreground text-sm">
           Izaberi konverzaciju
         </div>
       </div>
