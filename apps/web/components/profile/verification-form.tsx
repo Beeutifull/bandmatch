@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import { verifyStudentCode } from "@/actions/school";
 import { toast } from "sonner";
+import { KeyRound } from "lucide-react";
 
 interface VerificationFormProps {
   schoolSlug: string;
@@ -46,7 +47,7 @@ export function VerificationForm({ schoolSlug }: VerificationFormProps) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button>Unesi kod</Button>
+        <Button><KeyRound className="h-4 w-4 mr-1.5" />Unesi kod</Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>

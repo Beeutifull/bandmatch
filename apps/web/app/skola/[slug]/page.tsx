@@ -41,7 +41,7 @@ export default async function SchoolPage({
             rel="noopener noreferrer"
             className="text-primary underline text-sm"
           >
-            {school.websiteUrl}
+            {school.websiteUrl} <ExternalLink className="h-3.5 w-3.5 inline ml-1" />
           </a>
         )}
       </div>
