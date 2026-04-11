@@ -1,21 +1,29 @@
 import { notFound } from "next/navigation";
 import { getPublicProfile } from "@/actions/profile";
 import { isProfileSaved } from "@/actions/saved";
+import { hasReviewed } from "@/actions/reviews";
+import { auth } from "@/lib/auth";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { AudioPlayer } from "@/components/profile/audio-player";
 import { SaveButton } from "@/components/profile/save-button";
+import { ReviewForm } from "@/components/profile/review-form";
+import { ReportButton } from "@/components/profile/report-button";
 import Link from "next/link";
 
 export default async function ProfilePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [user, saved] = await Promise.all([
+  const [user, saved, alreadyReviewed, session] = await Promise.all([
     getPublicProfile(id),
     isProfileSaved(id),
+    hasReviewed(id),
+    auth(),
   ]);
   if (!user) notFound();
+
+  const isOwnProfile = session?.user?.id === id;
 
   const profile = user.musicianProfile ?? user.bandProfile;
   if (!profile) notFound();
@@ -62,6 +70,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
             </div>
           </div>
           <div className="flex items-center gap-2">
+            {!isOwnProfile && <ReportButton reportedId={user.id} />}
             <SaveButton userId={user.id} initialSaved={saved} />
             <Button asChild>
               <Link href={`/poruke?to=${user.id}`}>Pošalji poruku</Link>
@@ -125,6 +134,11 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
             ))}
           </CardContent>
         </Card>
+      )}
+
+      {/* Review Form */}
+      {!isOwnProfile && !alreadyReviewed && (
+        <ReviewForm reviewedId={user.id} />
       )}
     </div>
   );
