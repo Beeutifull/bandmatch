@@ -5,6 +5,7 @@ import { getMatchesForMusician } from "@/lib/matching";
 import Link from "next/link";
 import { Star, MessageCircle, Eye, MapPin, Users } from "lucide-react";
 import { getMyBands } from "@/actions/band";
+import { MusicianCard } from "@/components/profile/musician-card";
 
 const INSTRUMENT_EMOJI: Record<string, string> = {
   gitara: "🎸",
@@ -266,73 +267,18 @@ export default async function DashboardPage() {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {sortedMatchProfiles.map(({ profile, score }) => {
-              if (!profile) return null;
+              if (!profile || !profile.musicianProfile) return null;
               const mp = profile.musicianProfile;
-              const displayName = profile.name;
-              const city = mp?.city;
-              const genres = (mp?.genres?.map((g) => g.genre.name) ?? []).slice(0, 3);
-              const initials = displayName
-                .split(" ")
-                .map((w) => w[0])
-                .join("")
-                .slice(0, 2)
-                .toUpperCase();
-              const primaryInstrument = mp?.instruments?.[0]?.instrument?.name;
-              const emoji = getInstrumentEmoji(primaryInstrument);
-
               return (
-                <Link key={profile.id} href={`/profil/${profile.id}`}>
-                  <div className="group rounded-2xl border border-border bg-card overflow-hidden transition-all hover:-translate-y-0.5 hover:shadow-lg hover:border-primary/40 h-full">
-                    {/* Gradient cover with instrument emoji */}
-                    <div className="relative h-24 bg-gradient-to-br from-purple-600/40 via-primary/30 to-pink-600/30 flex items-center justify-center">
-                      <span className="text-4xl opacity-60 group-hover:opacity-90 transition-opacity">
-                        {emoji}
-                      </span>
-                      {/* Match % badge */}
-                      <div className="absolute top-3 right-3 bg-primary/90 text-primary-foreground text-xs font-bold px-2.5 py-1 rounded-full backdrop-blur-sm">
-                        {Math.round(score)}%
-                      </div>
-                    </div>
-
-                    <div className="p-4 pt-0">
-                      {/* Avatar overlapping the gradient */}
-                      <div className="relative -mt-7 mb-3">
-                        {profile.image ? (
-                          <img
-                            src={profile.image}
-                            alt={displayName}
-                            className="w-14 h-14 rounded-full border-4 border-card object-cover"
-                          />
-                        ) : (
-                          <div className="w-14 h-14 rounded-full border-4 border-card bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold text-sm">
-                            {initials}
-                          </div>
-                        )}
-                      </div>
-
-                      <p className="font-semibold text-primary truncate">
-                        {displayName}
-                      </p>
-                      {city && (
-                        <p className="text-sm text-muted-foreground mt-0.5">
-                          📍 {city}
-                        </p>
-                      )}
-
-                      {/* Genre tags */}
-                      <div className="flex flex-wrap gap-1.5 mt-3">
-                        {genres.map((g, i) => (
-                          <span
-                            key={g}
-                            className={`text-xs font-medium px-2.5 py-1 rounded-full ${genreColor(i)}`}
-                          >
-                            {g}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </Link>
+                <MusicianCard
+                  key={profile.id}
+                  user={{ id: profile.id, name: profile.name, image: profile.image, createdAt: profile.createdAt }}
+                  city={mp.city}
+                  experienceLevel={mp.experienceLevel}
+                  instruments={mp.instruments.map((i: any) => ({ instrument: i.instrument, isPrimary: i.isPrimary }))}
+                  genres={mp.genres.map((g: any) => ({ genre: g.genre }))}
+                  matchScore={Math.round(score)}
+                />
               );
             })}
           </div>
