@@ -72,3 +72,28 @@ export async function invalidateTokens(
   const identifier = buildIdentifier(type, email);
   await db.verificationToken.deleteMany({ where: { identifier } });
 }
+
+/**
+ * Validira token bez brisanja. Koristi se za server-component provere
+ * pre nego što se korisniku pokaže forma (npr. reset password landing).
+ * Stvarni consume mora ići kroz `consumeToken` nakon submit-a forme.
+ *
+ * Vraća email ako je token validan (postoji, pravi tip, nije istekao), inače null.
+ */
+export async function peekToken(
+  type: TokenType,
+  token: string,
+): Promise<string | null> {
+  const record = await db.verificationToken.findUnique({
+    where: { token },
+  });
+
+  if (!record) return null;
+
+  const parsed = parseIdentifier(record.identifier);
+  if (!parsed || parsed.type !== type) return null;
+
+  if (record.expires < new Date()) return null;
+
+  return parsed.email;
+}

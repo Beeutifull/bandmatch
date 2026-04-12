@@ -109,6 +109,15 @@ export default function LoginPage() {
             </div>
           </div>
 
+          <div className="text-right">
+            <Link
+              href="/zaboravljena-lozinka"
+              className="text-sm text-muted-foreground hover:text-primary hover:underline underline-offset-4"
+            >
+              Zaboravljena lozinka?
+            </Link>
+          </div>
+
           <Button type="submit" className="w-full bg-primary hover:bg-primary/90" disabled={loading}>
             {loading ? "Prijava..." : "Prijavi se"}
           </Button>

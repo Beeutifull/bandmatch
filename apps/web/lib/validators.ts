@@ -1,13 +1,20 @@
 import { z } from "zod";
 
+export const passwordSchema = z
+  .string()
+  .min(8, "Lozinka mora imati bar 8 karaktera")
+  .regex(/[A-Z]/, "Lozinka mora sadržati veliko slovo")
+  .regex(/[0-9]/, "Lozinka mora sadržati broj");
+
 export const registerSchema = z.object({
   name: z.string().min(2, "Ime mora imati bar 2 karaktera"),
   email: z.string().email("Unesite validan email"),
-  password: z
-    .string()
-    .min(8, "Lozinka mora imati bar 8 karaktera")
-    .regex(/[A-Z]/, "Lozinka mora sadržati veliko slovo")
-    .regex(/[0-9]/, "Lozinka mora sadržati broj"),
+  password: passwordSchema,
+});
+
+export const resetPasswordSchema = z.object({
+  token: z.string().min(1, "Token je obavezan"),
+  password: passwordSchema,
 });
 
 export const loginSchema = z.object({
