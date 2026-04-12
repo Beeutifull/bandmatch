@@ -55,7 +55,7 @@ export default async function SchoolPage({
           <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4">
             {verifiedStudents.map((user) => (
               <Link key={user.id} href={`/profil/${user.id}`}>
-                <div className="bg-card border border-border rounded-2xl p-3 flex items-center gap-3 transition-all hover:-translate-y-1 hover:shadow-lg hover:border-primary/40">
+                <div className="bg-card border border-border rounded-2xl p-3 flex items-center gap-3 transition-colors hover:border-primary/40">
                   <Avatar className="h-10 w-10 rounded-xl">
                     <AvatarImage src={user.image ?? ""} className="rounded-xl" />
                     <AvatarFallback className="rounded-xl bg-gradient-to-br from-primary/60 to-primary text-primary-foreground font-bold text-sm">

@@ -53,7 +53,7 @@ export function MusicianCard({
 
   return (
     <Link href={`/profil/${user.id}`} className="group block h-full">
-      <div className="relative bg-card border border-border rounded-2xl p-5 h-full flex flex-col gap-4 transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:border-primary/40">
+      <div className="relative bg-card border border-border rounded-2xl p-5 h-full flex flex-col gap-4 transition-colors duration-200 hover:border-primary/40">
         {/* Save button */}
         <button
           type="button"
@@ -147,7 +147,7 @@ export function MusicianCard({
             <div className="flex items-center justify-between mb-1.5">
               <span className="text-xs text-muted-foreground flex items-center gap-1 cursor-help">
                 <Star className="h-3 w-3" /> Podudaranje
-                <Info className="h-3 w-3 opacity-50" />
+                <Info className="h-3 w-3" />
               </span>
               <span className="text-xs font-semibold">
                 {matchScore}%

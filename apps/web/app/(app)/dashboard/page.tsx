@@ -184,7 +184,7 @@ export default async function DashboardPage() {
       {/* Stats cards - 4 column grid */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Recommendations */}
-        <div className="rounded-2xl border border-border bg-card p-5 transition-all hover:-translate-y-0.5 hover:shadow-lg hover:border-primary/40">
+        <div className="rounded-2xl border border-border bg-card p-5 transition-colors hover:border-primary/40">
           <Star className="h-4 w-4 text-muted-foreground mb-1" />
           <p className="text-sm text-muted-foreground mb-1">Preporuke</p>
           <p className="text-3xl font-bold text-purple-400">
@@ -198,7 +198,7 @@ export default async function DashboardPage() {
         </div>
 
         {/* Messages */}
-        <div className="rounded-2xl border border-border bg-card p-5 transition-all hover:-translate-y-0.5 hover:shadow-lg hover:border-primary/40">
+        <div className="rounded-2xl border border-border bg-card p-5 transition-colors hover:border-primary/40">
           <MessageCircle className="h-4 w-4 text-muted-foreground mb-1" />
           <p className="text-sm text-muted-foreground mb-1">Poruke</p>
           <p className="text-3xl font-bold text-green-400">{unreadCount}</p>
@@ -210,7 +210,7 @@ export default async function DashboardPage() {
         </div>
 
         {/* Profile views (placeholder) */}
-        <div className="rounded-2xl border border-border bg-card p-5 transition-all hover:-translate-y-0.5 hover:shadow-lg hover:border-primary/40">
+        <div className="rounded-2xl border border-border bg-card p-5 transition-colors hover:border-primary/40">
           <Eye className="h-4 w-4 text-muted-foreground mb-1" />
           <p className="text-sm text-muted-foreground mb-1">Pregledi profila</p>
           <p className="text-3xl font-bold text-amber-400">--</p>
@@ -218,7 +218,7 @@ export default async function DashboardPage() {
         </div>
 
         {/* City */}
-        <div className="rounded-2xl border border-border bg-card p-5 transition-all hover:-translate-y-0.5 hover:shadow-lg hover:border-primary/40">
+        <div className="rounded-2xl border border-border bg-card p-5 transition-colors hover:border-primary/40">
           <MapPin className="h-4 w-4 text-muted-foreground mb-1" />
           <p className="text-sm text-muted-foreground mb-1">U tvom gradu</p>
           <p className="text-3xl font-bold text-primary">{newInCity.length}</p>
@@ -300,7 +300,7 @@ export default async function DashboardPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {myBands.map((band) => (
               <Link key={band.id} href={`/bend/${band.id}`}>
-                <div className="group rounded-2xl border border-border bg-card p-4 space-y-3 transition-all hover:-translate-y-0.5 hover:shadow-lg hover:border-primary/40 h-full">
+                <div className="group rounded-2xl border border-border bg-card p-4 space-y-3 transition-colors hover:border-primary/40 h-full">
                   <div className="flex items-center gap-3">
                     <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center text-white font-bold text-lg">
                       {band.name.charAt(0)}
@@ -362,7 +362,7 @@ export default async function DashboardPage() {
 
               return (
                 <Link key={person.id} href={`/profil/${person.id}`}>
-                  <div className="group rounded-2xl border border-border bg-card p-4 transition-all hover:-translate-y-0.5 hover:shadow-lg hover:border-primary/40 h-full">
+                  <div className="group rounded-2xl border border-border bg-card p-4 transition-colors hover:border-primary/40 h-full">
                     <div className="flex items-center gap-3">
                       {person.image ? (
                         <img

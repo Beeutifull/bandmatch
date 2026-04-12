@@ -32,7 +32,7 @@ export default async function SavedPage() {
             return (
               <div
                 key={user.id}
-                className="bg-card border border-border rounded-2xl p-4 transition-all hover:-translate-y-1 hover:shadow-lg hover:border-primary/40"
+                className="bg-card border border-border rounded-2xl p-4 transition-colors hover:border-primary/40"
               >
                 <div className="flex items-center gap-3">
                   <Avatar className="h-12 w-12 rounded-xl">

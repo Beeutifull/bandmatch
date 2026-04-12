@@ -177,7 +177,7 @@ export default async function HomePage() {
               { name: "Stefan Ilić", city: "Niš", role: "Bubnjevi", genres: ["Funk", "Jazz"], grad: "from-[#dc2626] to-[#f97316]", match: 45, verified: false },
               { name: "Jelena Marić", city: "Beograd", role: "Klavir", genres: ["Klasična", "Jazz"], grad: "from-[#059669] to-[#88cb10]", match: 82, verified: true },
             ].map((p) => (
-              <div key={p.name} className="bg-background border border-border rounded-2xl overflow-hidden transition-all hover:-translate-y-1 hover:shadow-lg hover:shadow-primary/10 hover:border-primary/40">
+              <div key={p.name} className="bg-background border border-border rounded-2xl overflow-hidden transition-colors hover:border-primary/40">
                 <div className={`h-20 bg-gradient-to-br ${p.grad} relative`}>
                   <div className="absolute -bottom-7 left-4 w-14 h-14 rounded-full bg-card border-[3px] border-card flex items-center justify-center text-xl font-bold text-primary">
                     {p.name.charAt(0)}
