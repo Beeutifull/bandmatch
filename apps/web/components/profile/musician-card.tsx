@@ -125,7 +125,7 @@ export function MusicianCard({
         )}
 
         {/* Genre tags */}
-        <div className="flex flex-wrap gap-1.5 mt-auto pt-2 border-t border-border/50">
+        <div className="flex flex-wrap gap-1.5 mt-auto">
           {genres.slice(0, 4).map((g, i) => (
             <span
               key={i}
