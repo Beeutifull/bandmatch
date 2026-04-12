@@ -17,6 +17,19 @@ export const resetPasswordSchema = z.object({
   password: passwordSchema,
 });
 
+export const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1, "Unesite trenutnu lozinku"),
+  newPassword: passwordSchema,
+});
+
+export const emailChangeSchema = z.object({
+  newEmail: z.string().email("Unesite validan email"),
+});
+
+export const deleteAccountSchema = z.object({
+  password: z.string().min(1, "Unesite lozinku za potvrdu"),
+});
+
 export const loginSchema = z.object({
   email: z.string().email("Unesite validan email"),
   password: z.string().min(1, "Unesite lozinku"),

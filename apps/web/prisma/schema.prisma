@@ -61,6 +61,10 @@ model User {
   createdAt     DateTime  @default(now()) @map("created_at")
   updatedAt     DateTime  @updatedAt @map("updated_at")
   lastActiveAt  DateTime  @default(now()) @map("last_active_at")
+  pendingEmail       String?   @map("pending_email")
+  pendingEmailToken  String?   @unique @map("pending_email_token")
+  pendingEmailExpiry DateTime? @map("pending_email_expiry")
+  emailNotifications Boolean   @default(true) @map("email_notifications")
 
   accounts           Account[]
   sessions           Session[]

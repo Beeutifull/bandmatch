@@ -1,0 +1,280 @@
+"use server";
+
+import { randomBytes } from "node:crypto";
+import bcrypt from "bcryptjs";
+import { db } from "@/lib/db";
+import { auth, signOut } from "@/lib/auth";
+import { sendEmail } from "@/lib/email";
+import { rateLimit } from "@/lib/rate-limit";
+import {
+  changePasswordSchema,
+  emailChangeSchema,
+  deleteAccountSchema,
+} from "@/lib/validators";
+import { PasswordChanged } from "@/emails/password-changed";
+import { EmailChanged } from "@/emails/email-changed";
+import { ConfirmNewEmail } from "@/emails/confirm-new-email";
+
+const EMAIL_CHANGE_EXPIRY_MINUTES = 24 * 60;
+
+// ==================== PASSWORD CHANGE ====================
+
+export async function changePassword(
+  currentPassword: string,
+  newPassword: string,
+): Promise<{ success: true } | { error: string }> {
+  const session = await auth();
+  if (!session?.user?.id) return { error: "Niste prijavljeni" };
+
+  const { success: rlOk } = rateLimit(`password-check:${session.user.id}`, 5, 15 * 60 * 1000);
+  if (!rlOk) return { error: "Previše pokušaja. Sačekaj 15 minuta." };
+
+  const parsed = changePasswordSchema.safeParse({ currentPassword, newPassword });
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0].message };
+  }
+
+  const user = await db.user.findUnique({ where: { id: session.user.id } });
+  if (!user || !user.passwordHash) {
+    return { error: "Korisnik ne postoji ili koristi OAuth prijavu" };
+  }
+
+  const valid = await bcrypt.compare(parsed.data.currentPassword, user.passwordHash);
+  if (!valid) return { error: "Trenutna lozinka nije tačna" };
+
+  const newHash = await bcrypt.hash(parsed.data.newPassword, 12);
+  await db.user.update({
+    where: { id: user.id },
+    data: { passwordHash: newHash },
+  });
+
+  // Notifikacioni email (best-effort; ne ruši akciju ako padne)
+  try {
+    await sendEmail({
+      to: user.email,
+      subject: "Lozinka je promenjena — BandMatch",
+      react: PasswordChanged({ name: user.name }),
+    });
+  } catch (err) {
+    console.error("[change-password] notify email failed", err);
+  }
+
+  return { success: true };
+}
+
+// ==================== EMAIL CHANGE REQUEST ====================
+
+export async function requestEmailChange(
+  newEmail: string,
+): Promise<{ success: true } | { error: string }> {
+  const session = await auth();
+  if (!session?.user?.id) return { error: "Niste prijavljeni" };
+
+  const parsed = emailChangeSchema.safeParse({ newEmail });
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0].message };
+  }
+
+  const normalized = parsed.data.newEmail.trim().toLowerCase();
+
+  // Rate limit: 3 pokušaja po korisniku / 10 min
+  const { success } = rateLimit(`email-change:${session.user.id}`, 3, 10 * 60 * 1000);
+  if (!success) {
+    return { error: "Previše pokušaja. Sačekaj 10 minuta." };
+  }
+
+  const user = await db.user.findUnique({ where: { id: session.user.id } });
+  if (!user) return { error: "Korisnik ne postoji" };
+
+  if (user.email.toLowerCase() === normalized) {
+    return { error: "Ovo je već tvoja trenutna email adresa" };
+  }
+
+  // Check if new email is taken by another user
+  const taken = await db.user.findUnique({ where: { email: normalized } });
+  if (taken) return { error: "Ovaj email je već zauzet" };
+
+  const token = randomBytes(32).toString("hex");
+  const expiry = new Date(Date.now() + EMAIL_CHANGE_EXPIRY_MINUTES * 60 * 1000);
+
+  await db.user.update({
+    where: { id: user.id },
+    data: {
+      pendingEmail: normalized,
+      pendingEmailToken: token,
+      pendingEmailExpiry: expiry,
+    },
+  });
+
+  const confirmUrl = `${process.env.NEXT_PUBLIC_APP_URL}/potvrdi-novi-email/${token}`;
+
+  try {
+    await sendEmail({
+      to: normalized,
+      subject: "Potvrdi novu email adresu — BandMatch",
+      react: ConfirmNewEmail({ name: user.name, confirmUrl }),
+    });
+  } catch (err) {
+    console.error("[email-change-request] email send failed", err);
+    await db.user.update({
+      where: { id: user.id },
+      data: {
+        pendingEmail: null,
+        pendingEmailToken: null,
+        pendingEmailExpiry: null,
+      },
+    });
+    return { error: "Greška pri slanju emaila. Pokušaj kasnije." };
+  }
+
+  return { success: true };
+}
+
+// ==================== EMAIL CHANGE VERIFY ====================
+
+export type EmailChangeResult =
+  | { status: "success"; newEmail: string }
+  | { status: "invalid" };
+
+export async function verifyEmailChange(token: string): Promise<EmailChangeResult> {
+  const user = await db.user.findUnique({
+    where: { pendingEmailToken: token },
+  });
+
+  if (!user || !user.pendingEmail || !user.pendingEmailExpiry) {
+    return { status: "invalid" };
+  }
+
+  if (user.pendingEmailExpiry < new Date()) {
+    // Clear expired request
+    await db.user.update({
+      where: { id: user.id },
+      data: {
+        pendingEmail: null,
+        pendingEmailToken: null,
+        pendingEmailExpiry: null,
+      },
+    });
+    return { status: "invalid" };
+  }
+
+  // Re-check new email not taken between request and confirm (unique race)
+  const conflict = await db.user.findUnique({ where: { email: user.pendingEmail } });
+  if (conflict && conflict.id !== user.id) {
+    await db.user.update({
+      where: { id: user.id },
+      data: {
+        pendingEmail: null,
+        pendingEmailToken: null,
+        pendingEmailExpiry: null,
+      },
+    });
+    return { status: "invalid" };
+  }
+
+  const oldEmail = user.email;
+  const newEmail = user.pendingEmail;
+
+  await db.user.update({
+    where: { id: user.id },
+    data: {
+      email: newEmail,
+      emailVerified: new Date(),
+      pendingEmail: null,
+      pendingEmailToken: null,
+      pendingEmailExpiry: null,
+    },
+  });
+
+  // Notify OLD email (security awareness; best-effort)
+  try {
+    await sendEmail({
+      to: oldEmail,
+      subject: "Email adresa je promenjena — BandMatch",
+      react: EmailChanged({ name: user.name, newEmail }),
+    });
+  } catch (err) {
+    console.error("[email-change-verify] notify email failed", err);
+  }
+
+  return { status: "success", newEmail };
+}
+
+// ==================== NOTIFICATION PREFERENCES ====================
+
+export async function updateNotificationPreferences(
+  emailNotifications: boolean,
+): Promise<{ success: true } | { error: string }> {
+  const session = await auth();
+  if (!session?.user?.id) return { error: "Niste prijavljeni" };
+
+  if (typeof emailNotifications !== "boolean") {
+    return { error: "Nevažeća vrednost" };
+  }
+
+  await db.user.update({
+    where: { id: session.user.id },
+    data: { emailNotifications },
+  });
+
+  return { success: true };
+}
+
+// ==================== ACCOUNT DELETE ====================
+
+export async function deleteAccount(
+  password: string,
+): Promise<{ success: true } | { error: string }> {
+  const session = await auth();
+  if (!session?.user?.id) return { error: "Niste prijavljeni" };
+
+  const { success: rlOk } = rateLimit(`password-check:${session.user.id}`, 5, 15 * 60 * 1000);
+  if (!rlOk) return { error: "Previše pokušaja. Sačekaj 15 minuta." };
+
+  const parsed = deleteAccountSchema.safeParse({ password });
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0].message };
+  }
+
+  const user = await db.user.findUnique({ where: { id: session.user.id } });
+  if (!user || !user.passwordHash) {
+    return { error: "Korisnik ne postoji ili koristi OAuth prijavu" };
+  }
+
+  const valid = await bcrypt.compare(parsed.data.password, user.passwordHash);
+  if (!valid) return { error: "Lozinka nije tačna" };
+
+  const userId = user.id;
+
+  // Delete all user-related data in a single transaction.
+  // Order: delete references FROM user outward, then bands they created (cascades),
+  // then events they created (cascades), then the user (cascades: Account, Session,
+  // MusicianProfile, Media, Notification).
+  await db.$transaction([
+    db.bandInvite.deleteMany({
+      where: { OR: [{ invitedUserId: userId }, { invitedById: userId }] },
+    }),
+    db.bandMember.deleteMany({ where: { userId } }),
+    db.band.deleteMany({ where: { createdById: userId } }),
+    db.review.deleteMany({
+      where: { OR: [{ reviewerId: userId }, { reviewedId: userId }] },
+    }),
+    db.report.deleteMany({
+      where: { OR: [{ reporterId: userId }, { reportedId: userId }] },
+    }),
+    db.savedProfile.deleteMany({
+      where: { OR: [{ saverId: userId }, { savedId: userId }] },
+    }),
+    db.schoolVerification.deleteMany({ where: { userId } }),
+    db.eventRSVP.deleteMany({ where: { userId } }),
+    db.event.deleteMany({ where: { creatorId: userId } }),
+    db.message.deleteMany({ where: { senderId: userId } }),
+    db.conversationParticipant.deleteMany({ where: { userId } }),
+    db.user.delete({ where: { id: userId } }),
+  ]);
+
+  // Sign out after delete — server-side signOut invalidates JWT on next request
+  await signOut({ redirect: false });
+
+  return { success: true };
+}

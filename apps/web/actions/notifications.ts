@@ -33,9 +33,9 @@ export async function createNotification(
   if (type === "NEW_MESSAGE" || type === "NEW_MATCH") {
     const user = await db.user.findUnique({
       where: { id: userId },
-      select: { email: true, name: true },
+      select: { email: true, name: true, emailNotifications: true },
     });
-    if (user?.email) {
+    if (user?.email && user.emailNotifications) {
       await sendNotificationEmail(
         user.email,
         escapeHtml(title),
