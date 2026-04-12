@@ -155,8 +155,8 @@ export function MusicianCard({
             </div>
             {/* Tooltip */}
             <div className="absolute bottom-full left-0 right-0 mb-2 p-3 bg-popover border border-border rounded-xl shadow-lg text-xs text-muted-foreground hidden group-hover/match:block z-20">
-              <p className="font-medium text-foreground mb-1">Kako se računa?</p>
-              <p>Žanrovi (30%) · Instrument (25%) · Blizina (20%) · Iskustvo (15%) · Dostupnost (10%)</p>
+              <p className="font-medium text-foreground mb-1">Šta znači podudaranje?</p>
+              <p>Pokazuje koliko vam se poklapaju žanrovi, instrumenti, lokacija i iskustvo. Što je veći procenat, veća je šansa za uspešnu saradnju.</p>
             </div>
             <div className="h-1.5 w-full rounded-full bg-secondary overflow-hidden">
               <div
