@@ -3,6 +3,7 @@
 import bcrypt from "bcryptjs";
 import { db } from "@/lib/db";
 import { registerSchema } from "@/lib/validators";
+import { rateLimit } from "@/lib/rate-limit";
 
 export async function register(formData: FormData) {
   const raw = {
@@ -10,6 +11,9 @@ export async function register(formData: FormData) {
     email: formData.get("email") as string,
     password: formData.get("password") as string,
   };
+
+  const { success } = rateLimit(`register:${raw.email}`, 5, 15 * 60 * 1000);
+  if (!success) return { error: "Previše pokušaja. Sačekajte 15 minuta." };
 
   const result = registerSchema.safeParse(raw);
   if (!result.success) {

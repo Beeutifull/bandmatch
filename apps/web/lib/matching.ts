@@ -89,6 +89,7 @@ export async function getMatchesForMusician(
       instrumentNeeds: true,
       members: true,
     },
+    take: 200,
   });
 
   const scores: MatchScore[] = bands.map((band) => {
@@ -162,6 +163,7 @@ export async function getMatchesForBand(
       instruments: true,
       genres: true,
     },
+    take: 200,
   });
 
   const scores: MatchScore[] = musicians.map((musician) => {

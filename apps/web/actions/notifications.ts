@@ -5,6 +5,15 @@ import { db } from "@/lib/db";
 import { sendNotificationEmail } from "@/lib/email";
 import { getIO } from "@/lib/socket";
 
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
 export async function createNotification(
   userId: string,
   type: "NEW_MESSAGE" | "NEW_MATCH" | "PROFILE_VIEW" | "EVENT_REMINDER" | "REVIEW_RECEIVED" | "SCHOOL_VERIFIED" | "BAND_INVITE" | "BAND_ACCEPTED",
@@ -30,7 +39,7 @@ export async function createNotification(
       await sendNotificationEmail(
         user.email,
         title,
-        `<p>Zdravo ${user.name},</p><p>${body}</p>${link ? `<p><a href="${process.env.NEXT_PUBLIC_APP_URL}${link}">Pogledaj</a></p>` : ""}`
+        `<p>Zdravo ${escapeHtml(user.name)},</p><p>${escapeHtml(body)}</p>${link ? `<p><a href="${process.env.NEXT_PUBLIC_APP_URL}${encodeURI(link)}">Pogledaj</a></p>` : ""}`
       );
     }
   }

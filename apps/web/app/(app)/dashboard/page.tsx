@@ -116,27 +116,25 @@ export default async function DashboardPage() {
     .map((m) => ({ ...m, profile: profileMap.get(m.userId) }))
     .filter((m) => m.profile);
 
-  // Unread messages count
-  const unreadCount = await db.message.count({
-    where: {
-      conversation: {
-        participants: {
-          some: { userId: user.id },
-        },
-      },
-      senderId: { not: user.id },
-      createdAt: {
-        gt:
-          (
-            await db.conversationParticipant.findFirst({
-              where: { userId: user.id },
-              orderBy: { lastReadAt: "desc" },
-              select: { lastReadAt: true },
-            })
-          )?.lastReadAt ?? new Date(0),
-      },
-    },
+  // Get per-conversation unread counts
+  const userConversations = await db.conversationParticipant.findMany({
+    where: { userId: session.user.id },
+    select: { conversationId: true, lastReadAt: true },
   });
+
+  const unreadCount = userConversations.length > 0
+    ? (await Promise.all(
+        userConversations.map((conv) =>
+          db.message.count({
+            where: {
+              conversationId: conv.conversationId,
+              senderId: { not: session.user.id },
+              createdAt: { gt: conv.lastReadAt ?? new Date(0) },
+            },
+          })
+        )
+      )).reduce((sum, count) => sum + count, 0)
+    : 0;
 
   // New in your city
   const myCity = user.musicianProfile?.city;

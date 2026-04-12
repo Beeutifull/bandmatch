@@ -18,7 +18,11 @@ app.prepare().then(async () => {
   const httpServer = createServer(handler);
   const io = new SocketIOServer(httpServer, {
     path: "/api/socketio",
-    cors: { origin: "*", methods: ["GET", "POST"] },
+    cors: {
+      origin: process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
+      methods: ["GET", "POST"],
+      credentials: true,
+    },
   });
 
   // Store globally so server actions can access it
@@ -29,16 +33,16 @@ app.prepare().then(async () => {
     try {
       const { decode } = await import("next-auth/jwt");
       const cookies = socket.handshake.headers.cookie || "";
-      const sessionToken =
-        parseCookie(cookies, "authjs.session-token") ||
-        parseCookie(cookies, "__Secure-authjs.session-token");
+      const secureCookie = parseCookie(cookies, "__Secure-authjs.session-token");
+      const normalCookie = parseCookie(cookies, "authjs.session-token");
+      const sessionToken = secureCookie || normalCookie;
 
       if (!sessionToken) return next(new Error("No session"));
 
       const decoded = await decode({
         token: sessionToken,
         secret: process.env.AUTH_SECRET!,
-        salt: "authjs.session-token",
+        salt: secureCookie ? "__Secure-authjs.session-token" : "authjs.session-token",
       });
 
       if (!decoded?.sub) return next(new Error("Invalid session"));

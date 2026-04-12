@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth";
 import { writeFile, mkdir } from "fs/promises";
 import path from "path";
 import { randomUUID } from "crypto";
+import { rateLimit } from "@/lib/rate-limit";
 
 const UPLOAD_DIR = path.join(process.cwd(), "uploads");
 
@@ -33,6 +34,11 @@ export async function POST(req: NextRequest) {
   const session = await auth();
   if (!session?.user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const { success } = rateLimit(`upload:${session.user.id}`, 20, 60 * 1000);
+  if (!success) {
+    return NextResponse.json({ error: "Previše upload-a. Sačekajte minut." }, { status: 429 });
   }
 
   const formData = await req.formData();

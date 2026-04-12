@@ -51,15 +51,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (user) {
         token.id = user.id!;
       }
-      if (token.email) {
-        const dbUser = await db.user.findUnique({
-          where: { email: token.email },
-          select: { id: true },
-        });
-        if (dbUser) {
-          token.id = dbUser.id;
-        }
-      }
       return token;
     },
     async session({ session, token }) {

@@ -176,6 +176,32 @@ export async function searchBands(input: unknown) {
     ];
   }
 
+  if (latitude && longitude && maxDistance) {
+    // Fetch all, filter by distance, then paginate
+    const allResults = await db.band.findMany({
+      where,
+      include: {
+        genres: { include: { genre: true } },
+        instrumentNeeds: { include: { instrument: true } },
+        members: {
+          include: { user: { select: { id: true, name: true, image: true } } },
+        },
+        _count: { select: { members: true } },
+      },
+      orderBy: { createdAt: "desc" },
+    });
+
+    const filtered = allResults.filter((r) => {
+      if (!r.latitude || !r.longitude) return false;
+      return haversine(latitude, longitude, r.latitude, r.longitude) <= maxDistance;
+    });
+
+    const total = filtered.length;
+    const paged = filtered.slice((page - 1) * perPage, page * perPage);
+    return { results: paged, total, page, totalPages: Math.ceil(total / perPage) };
+  }
+
+  // Normal path without geo — use DB pagination
   const [results, total] = await Promise.all([
     db.band.findMany({
       where,
@@ -194,14 +220,6 @@ export async function searchBands(input: unknown) {
     db.band.count({ where }),
   ]);
 
-  let filtered = results;
-  if (latitude && longitude && maxDistance) {
-    filtered = results.filter((r) => {
-      if (!r.latitude || !r.longitude) return false;
-      return haversine(latitude, longitude, r.latitude, r.longitude) <= maxDistance;
-    });
-  }
-
-  return { results: filtered, total, page, totalPages: Math.ceil(total / perPage) };
+  return { results, total, page, totalPages: Math.ceil(total / perPage) };
 }
 

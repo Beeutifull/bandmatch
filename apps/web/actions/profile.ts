@@ -63,6 +63,9 @@ export async function upsertMusicianProfile(data: unknown) {
 export async function updateAvatar(imageUrl: string) {
   const session = await auth();
   if (!session?.user) throw new Error("Unauthorized");
+  if (!imageUrl.startsWith("/api/uploads/")) {
+    throw new Error("Nevažeća URL adresa slike");
+  }
   await db.user.update({
     where: { id: session.user.id },
     data: { image: imageUrl },
@@ -74,19 +77,21 @@ export async function saveMedia(files: Array<{url: string; title: string; type: 
   const session = await auth();
   if (!session?.user) throw new Error("Unauthorized");
 
-  // Delete existing media and recreate
-  await db.media.deleteMany({ where: { userId: session.user.id } });
-  if (files.length > 0) {
-    await db.media.createMany({
-      data: files.map((f, i) => ({
-        userId: session.user.id,
-        type: f.type,
-        url: f.url,
-        title: f.title,
-        sortOrder: i,
-      })),
-    });
-  }
+  await db.$transaction(async (tx) => {
+    await tx.media.deleteMany({ where: { userId: session.user!.id } });
+    if (files.length > 0) {
+      await tx.media.createMany({
+        data: files.map((f, i) => ({
+          userId: session.user!.id,
+          type: f.type,
+          url: f.url,
+          title: f.title,
+          sortOrder: i,
+        })),
+      });
+    }
+  });
+
   revalidatePath("/profil");
 }
 
@@ -136,11 +141,6 @@ export async function getPublicProfile(userId: string) {
   });
 
   if (!user) return null;
-
-  await db.user.update({
-    where: { id: userId },
-    data: { lastActiveAt: new Date() },
-  });
 
   return user;
 }

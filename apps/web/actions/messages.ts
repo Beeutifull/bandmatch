@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { getIO } from "@/lib/socket";
 import { messageSchema } from "@/lib/validators";
 import { createNotification } from "./notifications";
+import { rateLimit } from "@/lib/rate-limit";
 
 export async function getOrCreateConversation(otherUserId: string) {
   const session = await auth();
@@ -42,6 +43,9 @@ export async function getOrCreateConversation(otherUserId: string) {
 export async function sendMessage(data: { conversationId: string; content: string }) {
   const session = await auth();
   if (!session?.user) throw new Error("Unauthorized");
+
+  const { success: rateLimitOk } = rateLimit(`msg:${session.user.id}`, 30, 60 * 1000);
+  if (!rateLimitOk) throw new Error("Previše poruka. Sačekajte minut.");
 
   const parsed = messageSchema.parse(data);
 
@@ -114,6 +118,13 @@ export async function sendMessage(data: { conversationId: string; content: strin
 export async function getMessages(conversationId: string, cursor?: string) {
   const session = await auth();
   if (!session?.user) throw new Error("Unauthorized");
+
+  const participant = await db.conversationParticipant.findUnique({
+    where: {
+      conversationId_userId: { conversationId, userId: session.user.id },
+    },
+  });
+  if (!participant) throw new Error("Not a participant");
 
   const messages = await db.message.findMany({
     where: { conversationId },
