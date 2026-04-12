@@ -23,9 +23,7 @@ export default function RegisterPage() {
     setError(null);
 
     const formData = new FormData(e.currentTarget);
-    const password = formData.get("password") as string;
 
-    // Step 1: Create user via server action
     const result = await register(formData);
     if (result?.error) {
       setError(result.error);
@@ -33,20 +31,13 @@ export default function RegisterPage() {
       return;
     }
 
-    // Step 2: Sign in via client-side (updates SessionProvider immediately)
-    const signInResult = await signIn("credentials", {
-      email: result.email,
-      password,
-      redirect: false,
-    });
-
-    if (signInResult?.error) {
-      setError("Greška pri prijavljivanju");
-      setLoading(false);
-    } else {
-      router.push("/dashboard");
-      router.refresh();
+    if (result?.success && result.email) {
+      router.push(`/proveri-email?email=${encodeURIComponent(result.email)}`);
+      return;
     }
+
+    setError("Greška pri registraciji");
+    setLoading(false);
   }
 
   return (

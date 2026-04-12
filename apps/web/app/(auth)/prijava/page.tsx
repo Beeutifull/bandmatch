@@ -13,6 +13,7 @@ import { Eye, EyeOff } from "lucide-react";
 export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const router = useRouter();
 
@@ -20,6 +21,7 @@ export default function LoginPage() {
     e.preventDefault();
     setLoading(true);
     setError(null);
+    setUnverifiedEmail(null);
 
     const formData = new FormData(e.currentTarget);
     const email = formData.get("email") as string;
@@ -32,7 +34,13 @@ export default function LoginPage() {
     });
 
     if (result?.error) {
-      setError("Pogrešan email ili lozinka");
+      // Auth.js v5: signIn rezultat uključuje `code` kad authorize baca CredentialsSignin subklas
+      const code = (result as { code?: string }).code;
+      if (code === "EmailNotVerified") {
+        setUnverifiedEmail(email);
+      } else {
+        setError("Pogrešan email ili lozinka");
+      }
       setLoading(false);
     } else {
       router.push("/dashboard");
@@ -66,6 +74,23 @@ export default function LoginPage() {
           {error && (
             <div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">
               {error}
+            </div>
+          )}
+
+          {unverifiedEmail && (
+            <div className="rounded-md bg-amber-500/10 border border-amber-500/20 p-3 text-sm">
+              <p className="font-medium text-amber-900 dark:text-amber-200 mb-2">
+                Email nije potvrđen
+              </p>
+              <p className="text-amber-800 dark:text-amber-300 mb-3">
+                Moraš prvo potvrditi email pre prijave.
+              </p>
+              <Link
+                href={`/proveri-email?email=${encodeURIComponent(unverifiedEmail)}`}
+                className="inline-block rounded-md bg-amber-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-600"
+              >
+                Idi na potvrdu emaila
+              </Link>
             </div>
           )}
 
