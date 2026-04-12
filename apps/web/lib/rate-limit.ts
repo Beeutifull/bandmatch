@@ -23,10 +23,11 @@ export function rateLimit(
 
 // Cleanup old entries periodically
 if (typeof setInterval !== "undefined") {
-  setInterval(() => {
+  const cleanup = setInterval(() => {
     const now = Date.now();
     for (const [key, entry] of requests) {
       if (now > entry.resetAt) requests.delete(key);
     }
   }, 5 * 60 * 1000);
+  if (cleanup.unref) cleanup.unref();
 }

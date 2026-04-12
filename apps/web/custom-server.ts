@@ -1,6 +1,8 @@
 import { createServer } from "http";
 import next from "next";
 import { Server as SocketIOServer } from "socket.io";
+import { PrismaNeon } from "@prisma/adapter-neon";
+import { PrismaClient } from "@prisma/client";
 
 const dev = process.env.NODE_ENV !== "production";
 const hostname = "localhost";
@@ -8,6 +10,10 @@ const port = parseInt(process.env.PORT || "3000", 10);
 
 const app = next({ dev, hostname, port });
 const handler = app.getRequestHandler();
+
+// Shared Prisma client for Socket.io auth checks
+const adapter = new PrismaNeon({ connectionString: process.env.DIRECT_URL || process.env.DATABASE_URL! });
+const socketDb = new PrismaClient({ adapter });
 
 function parseCookie(cookieStr: string, name: string): string | null {
   const match = cookieStr.match(new RegExp(`(?:^|;\\s*)${name}=([^;]*)`));
@@ -60,8 +66,16 @@ app.prepare().then(async () => {
     // Join user-specific room for notifications
     socket.join(`user:${socket.data.userId}`);
 
-    socket.on("join-conversation", (conversationId: string) => {
-      socket.join(`conversation:${conversationId}`);
+    socket.on("join-conversation", async (conversationId: string) => {
+      // Verify user is participant before allowing room join
+      const participant = await socketDb.conversationParticipant.findUnique({
+        where: {
+          conversationId_userId: { conversationId, userId: socket.data.userId },
+        },
+      });
+      if (participant) {
+        socket.join(`conversation:${conversationId}`);
+      }
     });
 
     socket.on("leave-conversation", (conversationId: string) => {

@@ -38,7 +38,7 @@ export async function createNotification(
     if (user?.email) {
       await sendNotificationEmail(
         user.email,
-        title,
+        escapeHtml(title),
         `<p>Zdravo ${escapeHtml(user.name)},</p><p>${escapeHtml(body)}</p>${link ? `<p><a href="${process.env.NEXT_PUBLIC_APP_URL}${encodeURI(link)}">Pogledaj</a></p>` : ""}`
       );
     }

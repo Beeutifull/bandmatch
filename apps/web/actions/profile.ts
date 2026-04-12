@@ -77,6 +77,13 @@ export async function saveMedia(files: Array<{url: string; title: string; type: 
   const session = await auth();
   if (!session?.user) throw new Error("Unauthorized");
 
+  // Validate all URLs are from our upload endpoint
+  for (const f of files) {
+    if (!f.url.startsWith("/api/uploads/")) {
+      throw new Error("Nevažeća URL adresa fajla");
+    }
+  }
+
   await db.$transaction(async (tx) => {
     await tx.media.deleteMany({ where: { userId: session.user!.id } });
     if (files.length > 0) {
