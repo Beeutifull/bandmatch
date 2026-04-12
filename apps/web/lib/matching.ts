@@ -76,21 +76,22 @@ export async function getMatchesForMusician(
   musicianProfileId: string,
   limit = 20,
 ): Promise<MatchScore[]> {
-  const musician = await db.musicianProfile.findUnique({
-    where: { id: musicianProfileId },
-    include: { instruments: true, genres: true },
-  });
+  const [musician, bands] = await Promise.all([
+    db.musicianProfile.findUnique({
+      where: { id: musicianProfileId },
+      include: { instruments: true, genres: true },
+    }),
+    db.band.findMany({
+      include: {
+        genres: true,
+        instrumentNeeds: true,
+        members: true,
+      },
+      take: 200,
+    }),
+  ]);
 
   if (!musician) return [];
-
-  const bands = await db.band.findMany({
-    include: {
-      genres: true,
-      instrumentNeeds: true,
-      members: true,
-    },
-    take: 200,
-  });
 
   const scores: MatchScore[] = bands.map((band) => {
     // Genre overlap (Jaccard)

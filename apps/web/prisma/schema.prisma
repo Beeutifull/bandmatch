@@ -113,6 +113,7 @@ model MusicianProfile {
   instruments MusicianInstrument[]
   genres      MusicianGenre[]
 
+  @@index([city])
   @@map("musician_profile")
 }
 
@@ -453,6 +454,7 @@ model Band {
   instrumentNeeds BandInstrumentNeed[]
   invites         BandInvite[]
 
+  @@index([city])
   @@map("band")
 }
 

@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, unstable_cache } from "next/cache";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { musicianProfileSchema } from "@/lib/validators";
@@ -102,12 +102,27 @@ export async function saveMedia(files: Array<{url: string; title: string; type: 
   revalidatePath("/profil");
 }
 
+const GENRES_CACHE_TTL_SECONDS = 5 * 60;
+const INSTRUMENTS_CACHE_TTL_SECONDS = 5 * 60;
+
+const cachedGenres = unstable_cache(
+  async () => db.genre.findMany({ orderBy: { name: "asc" } }),
+  ["genres:all"],
+  { revalidate: GENRES_CACHE_TTL_SECONDS, tags: ["genres"] },
+);
+
+const cachedInstruments = unstable_cache(
+  async () => db.instrument.findMany({ orderBy: { category: "asc" } }),
+  ["instruments:all"],
+  { revalidate: INSTRUMENTS_CACHE_TTL_SECONDS, tags: ["instruments"] },
+);
+
 export async function getGenres() {
-  return db.genre.findMany({ orderBy: { name: "asc" } });
+  return cachedGenres();
 }
 
 export async function getInstruments() {
-  return db.instrument.findMany({ orderBy: { category: "asc" } });
+  return cachedInstruments();
 }
 
 export async function getMyProfile() {

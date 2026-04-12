@@ -9,6 +9,7 @@ export function getSocket(): Socket {
     socket = io({
       path: "/api/socketio",
       autoConnect: true,
+      transports: ["websocket"],
     });
   }
   if (!socket.connected) {

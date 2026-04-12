@@ -85,78 +85,88 @@ export default async function DashboardPage() {
     );
   }
 
-  // Get matches
-  let matches: { userId: string; score: number }[] = [];
-  if (user.musicianProfile) {
-    matches = await getMatchesForMusician(user.musicianProfile.id, 6);
-  }
+  // Parallel: 4 nezavisna chain-a nakon user fetch-a
+  const myCity = user.musicianProfile?.city;
+  const userId = session.user.id;
+  const profileId = user.musicianProfile?.id;
 
-  // Get match user profiles for display
-  const matchUserIds = matches.map((m) => m.userId);
-  const matchProfiles =
-    matchUserIds.length > 0
-      ? await db.user.findMany({
-          where: { id: { in: matchUserIds } },
-          include: {
-            musicianProfile: {
+  const [
+    { matches, matchProfiles },
+    { unreadCount },
+    newInCity,
+    myBands,
+  ] = await Promise.all([
+    // Chain A: matches → match profiles
+    (async () => {
+      const matches = profileId ? await getMatchesForMusician(profileId, 6) : [];
+      const matchUserIds = matches.map((m) => m.userId);
+      const matchProfiles =
+        matchUserIds.length > 0
+          ? await db.user.findMany({
+              where: { id: { in: matchUserIds } },
               include: {
-                instruments: { include: { instrument: true } },
-                genres: { include: { genre: true } },
+                musicianProfile: {
+                  include: {
+                    instruments: { include: { instrument: true } },
+                    genres: { include: { genre: true } },
+                  },
+                },
               },
-            },
-          },
-        })
-      : [];
+            })
+          : [];
+      return { matches, matchProfiles };
+    })(),
 
-  // Build a lookup for easy access
-  const profileMap = new Map(matchProfiles.map((p) => [p.id, p]));
-
-  // Sort match profiles in score order
-  const sortedMatchProfiles = matches
-    .map((m) => ({ ...m, profile: profileMap.get(m.userId) }))
-    .filter((m) => m.profile);
-
-  // Get per-conversation unread counts
-  const userConversations = await db.conversationParticipant.findMany({
-    where: { userId: session.user.id },
-    select: { conversationId: true, lastReadAt: true },
-  });
-
-  const unreadCount = userConversations.length > 0
-    ? (await Promise.all(
+    // Chain B: conversations → per-conversation unread counts → sum
+    (async () => {
+      const userConversations = await db.conversationParticipant.findMany({
+        where: { userId },
+        select: { conversationId: true, lastReadAt: true },
+      });
+      if (userConversations.length === 0) return { unreadCount: 0 };
+      const counts = await Promise.all(
         userConversations.map((conv) =>
           db.message.count({
             where: {
               conversationId: conv.conversationId,
-              senderId: { not: session.user.id },
+              senderId: { not: userId },
               createdAt: { gt: conv.lastReadAt ?? new Date(0) },
             },
+          }),
+        ),
+      );
+      return { unreadCount: counts.reduce((sum, c) => sum + c, 0) };
+    })(),
+
+    // Chain C: new in city
+    (async () =>
+      myCity
+        ? db.user.findMany({
+            where: {
+              id: { not: userId },
+              musicianProfile: {
+                city: { equals: myCity, mode: "insensitive" },
+              },
+            },
+            include: {
+              musicianProfile: {
+                include: { genres: { include: { genre: true } } },
+              },
+            },
+            orderBy: { createdAt: "desc" },
+            take: 4,
           })
-        )
-      )).reduce((sum, count) => sum + count, 0)
-    : 0;
+        : [])(),
 
-  // New in your city
-  const myCity = user.musicianProfile?.city;
-  const newInCity = myCity
-    ? await db.user.findMany({
-        where: {
-          id: { not: user.id },
-          musicianProfile: {
-            city: { equals: myCity, mode: "insensitive" },
-          },
-        },
-        include: {
-          musicianProfile: {
-            include: { genres: { include: { genre: true } } },
-          },
-        },
-        orderBy: { createdAt: "desc" },
-        take: 4,
-      })
-    : [];
+    // Chain D: my bands
+    getMyBands(),
+  ]);
 
-  const myBands = await getMyBands();
+  // Build lookup + sort (unchanged logic, moved outside Promise.all)
+  const profileMap = new Map(matchProfiles.map((p) => [p.id, p]));
+  const sortedMatchProfiles = matches
+    .map((m) => ({ ...m, profile: profileMap.get(m.userId) }))
+    .filter((m) => m.profile);
 
   const hasMedia = user.media.length > 0;
 
