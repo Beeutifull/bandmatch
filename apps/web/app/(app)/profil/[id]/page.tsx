@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { AudioPlayer } from "@/components/profile/audio-player";
+import { MediaShowcase } from "@/components/profile/media-showcase";
 import { SaveButton } from "@/components/profile/save-button";
 import { ReviewForm } from "@/components/profile/review-form";
 import { ReportButton } from "@/components/profile/report-button";
@@ -147,7 +148,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
         <p className="whitespace-pre-wrap text-sm leading-relaxed">{profile.bio}</p>
       </div>
 
-      {/* Audio/Video */}
+      {/* Media showcase (video + image) */}
       {user.media.length === 0 && isOwnProfile && (
         <div className="bg-card border border-border rounded-2xl p-6 text-center">
           <p className="text-muted-foreground text-sm mb-3">Nemas snimke. Dodaj audio ili video da pokazes sta znas.</p>
@@ -157,7 +158,10 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
         </div>
       )}
 
-      {user.media.length > 0 && (
+      <MediaShowcase media={user.media} />
+
+      {/* Audio snimci */}
+      {user.media.some((m) => m.type === "AUDIO") && (
         <div className="bg-card border border-border rounded-2xl overflow-hidden">
           <div className="p-6 pb-0 flex items-center justify-between">
             <h2 className="text-lg font-semibold">Snimci</h2>

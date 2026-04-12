@@ -3,6 +3,7 @@ import next from "next";
 import { Server as SocketIOServer } from "socket.io";
 import { PrismaNeon } from "@prisma/adapter-neon";
 import { PrismaClient } from "@prisma/client";
+import { startMediaWorker } from "./lib/media/worker";
 
 const dev = process.env.NODE_ENV !== "production";
 const hostname = "localhost";
@@ -96,5 +97,6 @@ app.prepare().then(async () => {
 
   httpServer.listen(port, () => {
     console.log(`> Ready on http://${hostname}:${port}`);
+    startMediaWorker();
   });
 });

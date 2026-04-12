@@ -1,0 +1,43 @@
+import sharp from "sharp";
+import { mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { randomUUID } from "node:crypto";
+import { MEDIA_PATHS, publicUrl } from "./paths";
+
+export interface ImageProcessResult {
+  finalUrl: string;
+  width: number;
+  height: number;
+  finalSize: number;
+}
+
+const MAX_DIMENSION = 1600;
+const WEBP_QUALITY = 85;
+
+/**
+ * Resize + convert to WebP. Always outputs .webp regardless of source format.
+ */
+export async function processImage(sourceBuffer: Buffer): Promise<ImageProcessResult> {
+  await mkdir(MEDIA_PATHS.IMAGE_FINAL, { recursive: true });
+
+  const fileName = `${randomUUID()}.webp`;
+  const finalPath = path.join(MEDIA_PATHS.IMAGE_FINAL, fileName);
+
+  const processed = await sharp(sourceBuffer)
+    .rotate() // auto-rotate based on EXIF orientation
+    .resize(MAX_DIMENSION, MAX_DIMENSION, {
+      fit: "inside",
+      withoutEnlargement: true,
+    })
+    .webp({ quality: WEBP_QUALITY })
+    .toBuffer({ resolveWithObject: true });
+
+  await writeFile(finalPath, processed.data);
+
+  return {
+    finalUrl: publicUrl("images", fileName),
+    width: processed.info.width,
+    height: processed.info.height,
+    finalSize: processed.info.size,
+  };
+}
