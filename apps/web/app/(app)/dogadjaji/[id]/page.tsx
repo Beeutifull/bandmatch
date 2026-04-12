@@ -4,6 +4,7 @@ import { auth } from "@/lib/auth";
 import Link from "next/link";
 import { RSVPButtons } from "./rsvp-buttons";
 import { DeleteEventButton } from "./delete-button";
+import { UserAvatar } from "@/components/shared/user-avatar";
 
 const EVENT_TYPE_LABELS: Record<string, string> = {
   JAM_SESSION: "Jam Session",
@@ -153,9 +154,12 @@ export default async function EventDetailPage({
                         href={`/profil/${rsvp.userId}`}
                         className="inline-flex items-center gap-2 rounded-full bg-muted px-3 py-1 text-sm hover:bg-muted/80 transition-colors"
                       >
-                        <span className="h-6 w-6 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center text-[10px] font-bold text-white">
-                          {rsvp.user.name?.charAt(0)?.toUpperCase() || "?"}
-                        </span>
+                        <UserAvatar
+                          name={rsvp.user.name}
+                          image={rsvp.user.image}
+                          className="h-6 w-6"
+                          fallbackClassName="text-[10px]"
+                        />
                         <span className="text-primary font-medium">
                           {rsvp.user.name}
                         </span>

@@ -2,7 +2,7 @@ import { getBand } from "@/actions/band";
 import { auth } from "@/lib/auth";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { UserAvatar } from "@/components/shared/user-avatar";
 import { Button } from "@/components/ui/button";
 import {
   ArrowLeft,
@@ -169,12 +169,11 @@ export default async function BandProfilePage({
               href={`/profil/${member.userId}`}
               className="flex items-center gap-3 rounded-xl border border-border p-3 hover:bg-muted/50 transition-colors"
             >
-              <Avatar className="h-10 w-10">
-                <AvatarImage src={member.user.image ?? ""} />
-                <AvatarFallback>
-                  {member.user.name?.charAt(0).toUpperCase() ?? "?"}
-                </AvatarFallback>
-              </Avatar>
+              <UserAvatar
+                name={member.user.name}
+                image={member.user.image}
+                className="h-10 w-10"
+              />
               <div className="flex-1 min-w-0">
                 <p className="font-medium text-sm truncate">
                   {member.user.name}

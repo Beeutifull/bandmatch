@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { UserAvatar } from "@/components/shared/user-avatar";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -76,12 +76,11 @@ export function MemberList({
                 href={`/profil/${member.userId}`}
                 className="flex items-center gap-3 flex-1 min-w-0 hover:opacity-80 transition-opacity"
               >
-                <Avatar className="h-10 w-10">
-                  <AvatarImage src={member.user.image ?? ""} />
-                  <AvatarFallback>
-                    {member.user.name?.charAt(0).toUpperCase() ?? "?"}
-                  </AvatarFallback>
-                </Avatar>
+                <UserAvatar
+                  name={member.user.name}
+                  image={member.user.image}
+                  className="h-10 w-10"
+                />
                 <div className="flex-1 min-w-0">
                   <p className="font-medium text-sm truncate">
                     {member.user.name}

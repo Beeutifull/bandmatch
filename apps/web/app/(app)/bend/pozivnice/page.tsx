@@ -1,6 +1,6 @@
 import { getPendingInvites } from "@/actions/band-invite";
 import { getInstruments } from "@/actions/profile";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { UserAvatar } from "@/components/shared/user-avatar";
 import { InviteResponse } from "@/components/band/invite-response";
 import { Mail, MapPin, Users } from "lucide-react";
 
@@ -57,12 +57,12 @@ export default async function PendingInvitesPage() {
 
               {/* Invited by */}
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Avatar className="h-6 w-6">
-                  <AvatarImage src={invite.invitedBy.image ?? ""} />
-                  <AvatarFallback className="text-xs">
-                    {invite.invitedBy.name?.charAt(0).toUpperCase() ?? "?"}
-                  </AvatarFallback>
-                </Avatar>
+                <UserAvatar
+                  name={invite.invitedBy.name}
+                  image={invite.invitedBy.image}
+                  className="h-6 w-6"
+                  fallbackClassName="text-xs"
+                />
                 <span>
                   Pozvao/la{" "}
                   <span className="font-medium text-foreground">

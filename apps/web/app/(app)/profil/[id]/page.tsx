@@ -3,7 +3,7 @@ import { getPublicProfile } from "@/actions/profile";
 import { isProfileSaved } from "@/actions/saved";
 import { hasReviewed } from "@/actions/reviews";
 import { auth } from "@/lib/auth";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { UserAvatar } from "@/components/shared/user-avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -46,12 +46,12 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
           {/* Avatar overlapping bottom of banner */}
           <div className="-mt-10 mb-4">
             <div className="relative">
-              <Avatar className="h-20 w-20 bg-card border-4 border-card rounded-full">
-                <AvatarImage src={user.image ?? ""} />
-                <AvatarFallback className="text-2xl bg-card">
-                  {user.name?.charAt(0).toUpperCase() ?? "?"}
-                </AvatarFallback>
-              </Avatar>
+              <UserAvatar
+                name={user.name}
+                image={user.image}
+                className="h-20 w-20 border-4 border-card rounded-full"
+                fallbackClassName="text-2xl rounded-full"
+              />
               {isOwnProfile && (
                 <Link
                   href="/profil/izmeni#avatar"

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { UserAvatar } from "@/components/shared/user-avatar";
 
 interface Conversation {
   id: string;
@@ -28,7 +29,6 @@ export function ConversationList({ conversations, currentUserId }: ConversationL
           if (!otherUser) return null;
           const lastMsg = conv.messages[0];
           const isActive = pathname === `/poruke/${conv.id}`;
-          const initial = otherUser.name.charAt(0).toUpperCase();
           const time = lastMsg
             ? new Date(lastMsg.createdAt).toLocaleTimeString("sr", { hour: "2-digit", minute: "2-digit" })
             : null;
@@ -43,8 +43,12 @@ export function ConversationList({ conversations, currentUserId }: ConversationL
                   : "hover:bg-muted/50"
               }`}
             >
-              <div className="relative flex-shrink-0 h-10 w-10 rounded-full bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center">
-                <span className="text-sm font-semibold text-primary-foreground">{initial}</span>
+              <div className="relative flex-shrink-0">
+                <UserAvatar
+                  name={otherUser.name}
+                  image={otherUser.image}
+                  className="h-10 w-10"
+                />
                 {/* Unread indicator */}
                 <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-accent hidden" />
               </div>

@@ -1,5 +1,5 @@
 import { getSavedProfiles } from "@/actions/saved";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { UserAvatar } from "@/components/shared/user-avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
@@ -35,12 +35,12 @@ export default async function SavedPage() {
                 className="bg-card border border-border rounded-2xl p-4 transition-colors hover:border-primary/40"
               >
                 <div className="flex items-center gap-3">
-                  <Avatar className="h-12 w-12 rounded-xl">
-                    <AvatarImage src={user.image ?? ""} className="rounded-xl" />
-                    <AvatarFallback className="rounded-xl bg-gradient-to-br from-primary/60 to-primary text-primary-foreground font-bold">
-                      {user.name.charAt(0).toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
+                  <UserAvatar
+                    name={user.name}
+                    image={user.image}
+                    className="h-12 w-12 rounded-xl"
+                    fallbackClassName="rounded-xl"
+                  />
                   <div className="flex-1 min-w-0">
                     <p className="font-medium truncate">
                       {user.name}

@@ -1,7 +1,7 @@
 import { getSchoolBySlug } from "@/actions/school";
 import { auth } from "@/lib/auth";
 import { notFound } from "next/navigation";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { UserAvatar } from "@/components/shared/user-avatar";
 import { Badge } from "@/components/ui/badge";
 import { VerificationForm } from "@/components/profile/verification-form";
 import Link from "next/link";
@@ -56,12 +56,12 @@ export default async function SchoolPage({
             {verifiedStudents.map((user) => (
               <Link key={user.id} href={`/profil/${user.id}`}>
                 <div className="bg-card border border-border rounded-2xl p-3 flex items-center gap-3 transition-colors hover:border-primary/40">
-                  <Avatar className="h-10 w-10 rounded-xl">
-                    <AvatarImage src={user.image ?? ""} className="rounded-xl" />
-                    <AvatarFallback className="rounded-xl bg-gradient-to-br from-primary/60 to-primary text-primary-foreground font-bold text-sm">
-                      {user.name?.charAt(0) ?? "?"}
-                    </AvatarFallback>
-                  </Avatar>
+                  <UserAvatar
+                    name={user.name}
+                    image={user.image}
+                    className="h-10 w-10 rounded-xl"
+                    fallbackClassName="rounded-xl text-sm"
+                  />
                   <div className="min-w-0">
                     <p className="font-medium text-sm truncate">{user.name}</p>
                     <div className="flex gap-1 mt-1">

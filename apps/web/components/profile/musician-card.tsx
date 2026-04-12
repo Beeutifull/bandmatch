@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Heart, MapPin, Music, Star, GraduationCap, Info } from "lucide-react";
+import { UserAvatar } from "@/components/shared/user-avatar";
 
 interface MusicianCardProps {
   user: { id: string; name: string; image: string | null; createdAt: Date };
@@ -19,19 +20,6 @@ const EXP_LABELS: Record<string, string> = {
   ADVANCED: "Napredni",
   PROFESSIONAL: "Profesionalac",
 };
-
-const AVATAR_GRADIENTS = [
-  "from-purple-500 to-indigo-600",
-  "from-pink-500 to-rose-600",
-  "from-cyan-500 to-blue-600",
-  "from-emerald-500 to-teal-600",
-  "from-amber-500 to-orange-600",
-];
-
-function getGradient(name: string) {
-  const index = name.charCodeAt(0) % AVATAR_GRADIENTS.length;
-  return AVATAR_GRADIENTS[index];
-}
 
 function getMatchBarColor(score: number) {
   if (score >= 75) return "from-green-500 to-emerald-400";
@@ -76,17 +64,12 @@ export function MusicianCard({
 
         {/* Avatar + Name */}
         <div className="flex items-center gap-3.5">
-          <div
-            className={`h-14 w-14 rounded-2xl bg-gradient-to-br ${getGradient(user.name)} flex items-center justify-center shrink-0 shadow-md`}
-          >
-            {user.image ? (
-              <img src={user.image} alt={user.name} className="h-14 w-14 rounded-2xl object-cover" />
-            ) : (
-              <span className="text-xl font-bold text-white">
-                {user.name.charAt(0).toUpperCase()}
-              </span>
-            )}
-          </div>
+          <UserAvatar
+            name={user.name}
+            image={user.image}
+            className="h-14 w-14 rounded-2xl shrink-0 shadow-md"
+            fallbackClassName="rounded-2xl text-xl"
+          />
           <div className="flex-1 min-w-0">
             <p className="font-semibold text-base truncate">{user.name}</p>
             <div className="flex items-center gap-1 text-sm text-muted-foreground mt-0.5">
