@@ -19,7 +19,7 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { AlertCircle, Clock, GripVertical, Loader2, Star, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { deleteMedia, reorderMedia, setFeaturedMedia } from "@/actions/media";
 import { useMediaRealtime } from "@/hooks/use-media-realtime";
@@ -79,6 +79,11 @@ function Section({
   maxItems: number;
 }) {
   const [order, setOrder] = useState(items.map((i) => i.id));
+
+  useEffect(() => {
+    setOrder(items.map((i) => i.id));
+  }, [items]);
+
   const [, startTransition] = useTransition();
 
   const sensors = useSensors(
