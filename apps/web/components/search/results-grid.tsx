@@ -5,20 +5,14 @@ import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { MusicianCard } from "@/components/profile/musician-card";
 import { BandCard } from "@/components/band/band-card";
+import type { MusicianSearchResult, BandSearchResult } from "@/actions/search";
 
-interface ResultsGridProps {
-  type: "musician" | "band";
-  data: {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    results: any[];
-    total: number;
-    page: number;
-    totalPages: number;
-  };
-  matchScores?: Record<string, number>;
-}
+type ResultsGridProps =
+  | { type: "musician"; data: MusicianSearchResult; matchScores?: Record<string, number> }
+  | { type: "band"; data: BandSearchResult; matchScores?: Record<string, number> };
 
-export function ResultsGrid({ type, data, matchScores }: ResultsGridProps) {
+export function ResultsGrid(props: ResultsGridProps) {
+  const { type, data, matchScores } = props;
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -45,29 +39,29 @@ export function ResultsGrid({ type, data, matchScores }: ResultsGridProps) {
       </p>
 
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {data.results.map((item) =>
-          type === "band" ? (
-            <BandCard
-              key={item.id}
-              id={item.id}
-              name={item.name}
-              city={item.city}
-              memberCount={item._count?.members ?? 0}
-              genres={item.genres}
-              instrumentNeeds={item.instrumentNeeds}
-            />
-          ) : (
-            <MusicianCard
-              key={item.id}
-              user={item.user}
-              city={item.city}
-              experienceLevel={item.experienceLevel}
-              instruments={item.instruments}
-              genres={item.genres}
-              matchScore={matchScores?.[item.user?.id]}
-            />
-          )
-        )}
+        {type === "band"
+          ? (data as BandSearchResult).results.map((item) => (
+              <BandCard
+                key={item.id}
+                id={item.id}
+                name={item.name}
+                city={item.city}
+                memberCount={item._count?.members ?? 0}
+                genres={item.genres}
+                instrumentNeeds={item.instrumentNeeds}
+              />
+            ))
+          : (data as MusicianSearchResult).results.map((item) => (
+              <MusicianCard
+                key={item.id}
+                user={item.user}
+                city={item.city}
+                experienceLevel={item.experienceLevel}
+                instruments={item.instruments}
+                genres={item.genres}
+                matchScore={matchScores?.[item.user?.id]}
+              />
+            ))}
       </div>
 
       {/* Pagination */}

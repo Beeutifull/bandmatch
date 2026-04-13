@@ -3,14 +3,12 @@
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { ResultsGrid } from "@/components/search/results-grid";
-import { BandCard } from "@/components/band/band-card";
+import type { MusicianSearchResult, BandSearchResult } from "@/actions/search";
 
 interface SearchTabsProps {
   tab: string;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  musicianResults: any | null;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  bandResults: any | null;
+  musicianResults: MusicianSearchResult | null;
+  bandResults: BandSearchResult | null;
   matchScores?: Record<string, number>;
 }
 

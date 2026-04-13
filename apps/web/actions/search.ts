@@ -2,6 +2,7 @@
 
 import { db } from "@/lib/db";
 import { searchSchema } from "@/lib/validators";
+import type { Prisma } from "@prisma/client";
 import type { z } from "zod";
 
 type SearchInput = z.input<typeof searchSchema>;
@@ -42,8 +43,7 @@ export async function searchMusicians(input: SearchInput) {
   } = searchSchema.parse(input);
 
   // Build the where clause dynamically
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const where: Record<string, any> = {};
+  const where: Prisma.MusicianProfileWhereInput = {};
 
   if (genreIds?.length) {
     where.genres = { some: { genreId: { in: genreIds } } };
@@ -78,8 +78,7 @@ export async function searchMusicians(input: SearchInput) {
   }
 
   // Determine ordering
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  let orderBy: any;
+  let orderBy: Prisma.MusicianProfileOrderByWithRelationInput;
   switch (sortBy) {
     case "newest":
       orderBy = { user: { createdAt: "desc" } };
@@ -154,8 +153,7 @@ export async function searchBands(input: unknown) {
   const params = searchSchema.parse(input);
   const { query, genreIds, instrumentIds, city, maxDistance, latitude, longitude, page, perPage } = params;
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const where: Record<string, any> = {};
+  const where: Prisma.BandWhereInput = {};
 
   if (genreIds?.length) {
     where.genres = { some: { genreId: { in: genreIds } } };
@@ -222,4 +220,7 @@ export async function searchBands(input: unknown) {
 
   return { results, total, page, totalPages: Math.ceil(total / perPage) };
 }
+
+export type MusicianSearchResult = Awaited<ReturnType<typeof searchMusicians>>;
+export type BandSearchResult = Awaited<ReturnType<typeof searchBands>>;
 
