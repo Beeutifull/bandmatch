@@ -64,8 +64,6 @@ export async function searchMusicians(input: SearchInput) {
     case "newest":
       orderBy = { user: { createdAt: "desc" } };
       break;
-    case "relevance":
-    case "distance":
     default:
       orderBy = { user: { lastActiveAt: "desc" } };
       break;

@@ -14,8 +14,6 @@ let polling = false;
  * Safe to call once at app startup.
  */
 export function startMediaWorker() {
-  console.log("[media-worker] started");
-
   // On startup: reset any "stuck" PROCESSING jobs (server crashed mid-transcode)
   db.media
     .updateMany({
@@ -30,7 +28,7 @@ export function startMediaWorker() {
         errorMessage: "Processing timed out",
       },
     })
-    .catch((err) => console.error("[media-worker] startup cleanup failed", err));
+    .catch((_err) => {});
 
   setInterval(processNextJob, POLL_INTERVAL_MS);
 }
@@ -97,7 +95,6 @@ async function processNextJob() {
         thumbnailUrl: result.thumbnailUrl,
       });
     } catch (err) {
-      console.error(`[media-worker] transcode failed for ${claimed.id}`, err);
       // Clean up orphan source file to prevent storage leak
       try {
         const sourcePath = decodeSourcePath(claimed.url);

@@ -223,7 +223,7 @@ export function BandForm({ genres, instruments, existing, bandId, defaultStep }:
           const redirectId = bandId ?? ("bandId" in result ? result.bandId : bandId);
           router.push(`/bend/${redirectId}`);
         }
-      } catch (error: unknown) {
+      } catch (_error: unknown) {
         toast.error("Greška pri čuvanju benda. Pokušaj ponovo.");
       }
     });

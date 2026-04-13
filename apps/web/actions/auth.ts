@@ -54,8 +54,7 @@ export async function register(formData: FormData) {
       subject: "Potvrdi email za BandMatch",
       react: VerifyEmail({ name: user.name ?? "muzičaru", verifyUrl }),
     });
-  } catch (err) {
-    console.error("[register] verify email send failed", err);
+  } catch (_err) {
     // User je kreiran, ali email nije stigao. Flow nastavlja — user može resend sa /proveri-email.
   }
 

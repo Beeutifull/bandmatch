@@ -1,5 +1,5 @@
+import path from "node:path";
 import dotenv from "dotenv";
-import path from "path";
 
 // Load .env from the web app root (where this script runs from)
 dotenv.config({ path: path.resolve(__dirname, "../.env") });
@@ -78,7 +78,6 @@ const schoolPartners = [
 ];
 
 async function main() {
-  console.log("Seeding genres...");
   for (const genre of genres) {
     await prisma.genre.upsert({
       where: { slug: genre.slug },
@@ -86,8 +85,6 @@ async function main() {
       create: genre,
     });
   }
-
-  console.log("Seeding instruments...");
   for (const instrument of instruments) {
     await prisma.instrument.upsert({
       where: { name: instrument.name },
@@ -95,8 +92,6 @@ async function main() {
       create: instrument,
     });
   }
-
-  console.log("Seeding school partners...");
   for (const school of schoolPartners) {
     await prisma.schoolPartner.upsert({
       where: { slug: school.slug },
@@ -104,10 +99,6 @@ async function main() {
       create: school,
     });
   }
-
-  // ========== DEMO PROFILES ==========
-
-  console.log("Seeding demo profiles...");
 
   const allGenres = await prisma.genre.findMany();
   const allInstruments = await prisma.instrument.findMany();
@@ -351,7 +342,6 @@ async function main() {
     // Check if user already exists
     const existingUser = await prisma.user.findUnique({ where: { email: m.email } });
     if (existingUser) {
-      console.log(`  Skipping musician ${m.name} (already exists)`);
       continue;
     }
 
@@ -407,13 +397,7 @@ async function main() {
         },
       });
     }
-
-    console.log(`  Created musician: ${m.name}`);
   }
-
-  // ========== DEMO BANDS ==========
-
-  console.log("Seeding demo bands...");
 
   const demoMusicians = await prisma.user.findMany({
     where: { email: { endsWith: "@bandmatch.test" } },
@@ -502,11 +486,10 @@ async function main() {
 
     const existing = await prisma.band.findFirst({ where: { name: b.name } });
     if (existing) {
-      console.log(`  Skipping band ${b.name} (exists)`);
       continue;
     }
 
-    const band = await prisma.band.create({
+    const _band = await prisma.band.create({
       data: {
         name: b.name,
         bio: b.bio,
@@ -543,16 +526,12 @@ async function main() {
         },
       },
     });
-    console.log(`  Created band: ${band.name}`);
   }
-
-  console.log("Seed complete.");
 }
 
 main()
   .then(() => prisma.$disconnect())
-  .catch((e) => {
-    console.error(e);
+  .catch((_e) => {
     prisma.$disconnect();
     process.exit(1);
   });

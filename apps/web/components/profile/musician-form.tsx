@@ -297,7 +297,7 @@ export function MusicianForm({
           toast.success("Profil je uspešno sačuvan!");
           router.push(`/profil/${result.profileId}`);
         }
-      } catch (error: unknown) {
+      } catch (_error: unknown) {
         toast.error("Greška pri čuvanju profila. Pokušaj ponovo.");
       }
     });

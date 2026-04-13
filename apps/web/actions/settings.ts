@@ -31,7 +31,7 @@ export async function changePassword(
   }
 
   const user = await db.user.findUnique({ where: { id: session.user.id } });
-  if (!user || !user.passwordHash) {
+  if (!user?.passwordHash) {
     return { error: "Korisnik ne postoji ili koristi OAuth prijavu" };
   }
 
@@ -51,9 +51,7 @@ export async function changePassword(
       subject: "Lozinka je promenjena — BandMatch",
       react: PasswordChanged({ name: user.name }),
     });
-  } catch (err) {
-    console.error("[change-password] notify email failed", err);
-  }
+  } catch (_err) {}
 
   return { success: true };
 }
@@ -110,8 +108,7 @@ export async function requestEmailChange(
       subject: "Potvrdi novu email adresu — BandMatch",
       react: ConfirmNewEmail({ name: user.name, confirmUrl }),
     });
-  } catch (err) {
-    console.error("[email-change-request] email send failed", err);
+  } catch (_err) {
     await db.user.update({
       where: { id: user.id },
       data: {
@@ -135,7 +132,7 @@ export async function verifyEmailChange(token: string): Promise<EmailChangeResul
     where: { pendingEmailToken: token },
   });
 
-  if (!user || !user.pendingEmail || !user.pendingEmailExpiry) {
+  if (!user?.pendingEmail || !user.pendingEmailExpiry) {
     return { status: "invalid" };
   }
 
@@ -187,9 +184,7 @@ export async function verifyEmailChange(token: string): Promise<EmailChangeResul
       subject: "Email adresa je promenjena — BandMatch",
       react: EmailChanged({ name: user.name, newEmail }),
     });
-  } catch (err) {
-    console.error("[email-change-verify] notify email failed", err);
-  }
+  } catch (_err) {}
 
   return { status: "success", newEmail };
 }
@@ -231,7 +226,7 @@ export async function deleteAccount(
   }
 
   const user = await db.user.findUnique({ where: { id: session.user.id } });
-  if (!user || !user.passwordHash) {
+  if (!user?.passwordHash) {
     return { error: "Korisnik ne postoji ili koristi OAuth prijavu" };
   }
 

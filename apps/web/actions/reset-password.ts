@@ -24,7 +24,7 @@ export async function requestPasswordReset(email: string): Promise<{ success: tr
   // Šaljemo samo ako postoji credentials user (passwordHash) sa imenom.
   // OAuth-only korisnici (bez passwordHash) nisu relevantni — oni resetuju kroz provider-a.
   // Bez imena: template bi pukao (tretiramo kao no-op, anti-enumeration svakako vraća success).
-  if (user && user.passwordHash && user.name) {
+  if (user?.passwordHash && user.name) {
     await invalidateTokens(TOKEN_TYPES.RESET_PASSWORD, normalized);
     const token = await createToken(TOKEN_TYPES.RESET_PASSWORD, normalized, RESET_EXPIRY_MINUTES);
     const resetUrl = `${process.env.NEXT_PUBLIC_APP_URL}/nova-lozinka/${token}`;
@@ -35,8 +35,7 @@ export async function requestPasswordReset(email: string): Promise<{ success: tr
         subject: "Resetovanje lozinke za BandMatch",
         react: PasswordReset({ name: user.name, resetUrl }),
       });
-    } catch (err) {
-      console.error("[reset-request] email send failed", err);
+    } catch (_err) {
       // I dalje vraćamo success — anti-enumeration
     }
   }

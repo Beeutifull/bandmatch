@@ -18,7 +18,7 @@ export default async function SearchPage({
     city: (params.city as string) || undefined,
     experienceLevel:
       (params.level as "BEGINNER" | "INTERMEDIATE" | "ADVANCED" | "PROFESSIONAL") || undefined,
-    page: parseInt((params.page as string) || "1"),
+    page: parseInt((params.page as string) || "1", 10),
     perPage: 20,
     sortBy: ((params.sort as string) || "relevance") as "relevance" | "distance" | "newest",
   };

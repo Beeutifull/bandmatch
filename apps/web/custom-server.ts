@@ -1,7 +1,7 @@
 import "./types/socket";
+import { createServer } from "node:http";
 import { PrismaNeon } from "@prisma/adapter-neon";
 import { PrismaClient } from "@prisma/client";
-import { createServer } from "http";
 import next from "next";
 import { Server as SocketIOServer } from "socket.io";
 import { startMediaWorker } from "./lib/media/worker";
@@ -65,8 +65,6 @@ app.prepare().then(async () => {
   });
 
   io.on("connection", (socket) => {
-    console.log(`Socket connected: ${socket.data.userId}`);
-
     // Join user-specific room for notifications
     socket.join(`user:${socket.data.userId}`);
 
@@ -93,13 +91,10 @@ app.prepare().then(async () => {
       });
     });
 
-    socket.on("disconnect", () => {
-      console.log(`Socket disconnected: ${socket.data.userId}`);
-    });
+    socket.on("disconnect", () => {});
   });
 
   httpServer.listen(port, () => {
-    console.log(`> Ready on http://${hostname}:${port}`);
     startMediaWorker();
   });
 });

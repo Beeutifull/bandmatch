@@ -225,7 +225,7 @@ export default async function DashboardPage() {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {sortedMatchProfiles.map(({ profile, score }) => {
-              if (!profile || !profile.musicianProfile) return null;
+              if (!profile?.musicianProfile) return null;
               const mp = profile.musicianProfile;
               return (
                 <MusicianCard

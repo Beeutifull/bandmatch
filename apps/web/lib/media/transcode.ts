@@ -110,9 +110,7 @@ export async function transcodeVideo(sourcePath: string): Promise<TranscodeResul
   const finalProbed = await probe(finalPath);
 
   // Clean up source — no longer needed
-  await unlink(sourcePath).catch((err) =>
-    console.warn(`[transcode] failed to unlink source ${sourcePath}:`, err),
-  );
+  await unlink(sourcePath).catch((_err) => {});
 
   return {
     finalUrl: publicUrl("video", `${baseName}.mp4`),
