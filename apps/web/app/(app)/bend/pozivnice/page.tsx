@@ -1,14 +1,11 @@
+import { Mail, Users } from "lucide-react";
 import { getPendingInvites } from "@/actions/band-invite";
 import { getInstruments } from "@/actions/profile";
-import { UserAvatar } from "@/components/shared/user-avatar";
 import { InviteResponse } from "@/components/band/invite-response";
-import { Mail, Users } from "lucide-react";
+import { UserAvatar } from "@/components/shared/user-avatar";
 
 export default async function PendingInvitesPage() {
-  const [invites, instruments] = await Promise.all([
-    getPendingInvites(),
-    getInstruments(),
-  ]);
+  const [invites, instruments] = await Promise.all([getPendingInvites(), getInstruments()]);
 
   return (
     <div className="max-w-2xl mx-auto space-y-6 pb-12">
@@ -25,10 +22,7 @@ export default async function PendingInvitesPage() {
       ) : (
         <div className="space-y-4">
           {invites.map((invite) => (
-            <div
-              key={invite.id}
-              className="bg-card border border-border rounded-2xl p-6 space-y-4"
-            >
+            <div key={invite.id} className="bg-card border border-border rounded-2xl p-6 space-y-4">
               {/* Band info */}
               <div className="space-y-2">
                 <h2 className="text-lg font-semibold">{invite.band.name}</h2>
@@ -65,9 +59,7 @@ export default async function PendingInvitesPage() {
                 />
                 <span>
                   Pozvao/la{" "}
-                  <span className="font-medium text-foreground">
-                    {invite.invitedBy.name}
-                  </span>
+                  <span className="font-medium text-foreground">{invite.invitedBy.name}</span>
                 </span>
               </div>
 

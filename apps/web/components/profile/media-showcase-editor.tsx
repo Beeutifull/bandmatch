@@ -1,33 +1,26 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
-import { toast } from "sonner";
 import {
-  DndContext,
   closestCenter,
+  DndContext,
+  type DragEndEvent,
   KeyboardSensor,
   PointerSensor,
   useSensor,
   useSensors,
-  type DragEndEvent,
 } from "@dnd-kit/core";
 import {
   arrayMove,
+  rectSortingStrategy,
   SortableContext,
   sortableKeyboardCoordinates,
-  rectSortingStrategy,
   useSortable,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import {
-  Star,
-  Trash2,
-  Clock,
-  Loader2,
-  AlertCircle,
-  GripVertical,
-} from "lucide-react";
+import { AlertCircle, Clock, GripVertical, Loader2, Star, Trash2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { toast } from "sonner";
 import { deleteMedia, reorderMedia, setFeaturedMedia } from "@/actions/media";
 import { useMediaRealtime } from "@/hooks/use-media-realtime";
 import { MEDIA_LIMITS } from "@/lib/validators";
@@ -136,11 +129,7 @@ function Section({
           Nema još {type === "video" ? "videa" : "slika"}.
         </div>
       ) : (
-        <DndContext
-          sensors={sensors}
-          collisionDetection={closestCenter}
-          onDragEnd={handleDragEnd}
-        >
+        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
           <SortableContext items={order} strategy={rectSortingStrategy}>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
               {ordered.map((item) => (
@@ -157,8 +146,9 @@ function Section({
 function SortableCard({ item }: { item: MediaItem }) {
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
-    useSortable({ id: item.id });
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: item.id,
+  });
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -190,8 +180,7 @@ function SortableCard({ item }: { item: MediaItem }) {
     });
   }
 
-  const isProcessing =
-    item.status === "PROCESSING" || item.status === "UPLOADING";
+  const isProcessing = item.status === "PROCESSING" || item.status === "UPLOADING";
   const isFailed = item.status === "FAILED";
 
   return (
@@ -218,11 +207,7 @@ function SortableCard({ item }: { item: MediaItem }) {
       ) : item.type === "VIDEO" ? (
         item.thumbnailUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={item.thumbnailUrl}
-            alt=""
-            className="w-full h-full object-cover"
-          />
+          <img src={item.thumbnailUrl} alt="" className="w-full h-full object-cover" />
         ) : (
           <div className="w-full h-full bg-muted" />
         )
@@ -267,11 +252,7 @@ function SortableCard({ item }: { item: MediaItem }) {
             className="p-1.5 rounded bg-black/70 text-white hover:bg-black/90"
             aria-label={item.featured ? "Ukloni featured" : "Postavi kao featured"}
           >
-            <Star
-              className={`h-3.5 w-3.5 ${
-                item.featured ? "fill-current text-amber-400" : ""
-              }`}
-            />
+            <Star className={`h-3.5 w-3.5 ${item.featured ? "fill-current text-amber-400" : ""}`} />
           </button>
         )}
         <button

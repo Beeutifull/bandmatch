@@ -1,12 +1,11 @@
-import { auth } from "@/lib/auth";
-import { redirect } from "next/navigation";
-import { db } from "@/lib/db";
-import { getMatchesForMusician } from "@/lib/matching";
+import { Eye, MapPin, MessageCircle, Star, Users } from "lucide-react";
 import Link from "next/link";
-import { Star, MessageCircle, Eye, MapPin, Users } from "lucide-react";
+import { redirect } from "next/navigation";
 import { getMyBands } from "@/actions/band";
 import { MusicianCard } from "@/components/profile/musician-card";
-
+import { auth } from "@/lib/auth";
+import { db } from "@/lib/db";
+import { getMatchesForMusician } from "@/lib/matching";
 
 const GENRE_COLORS: string[] = [
   "bg-purple-500/20 text-purple-300",
@@ -62,12 +61,7 @@ export default async function DashboardPage() {
   const userId = session.user.id;
   const profileId = user.musicianProfile?.id;
 
-  const [
-    { matches, matchProfiles },
-    { unreadCount },
-    newInCity,
-    myBands,
-  ] = await Promise.all([
+  const [{ matches, matchProfiles }, { unreadCount }, newInCity, myBands] = await Promise.all([
     // Chain A: matches → match profiles
     (async () => {
       const matches = profileId ? await getMatchesForMusician(profileId, 6) : [];
@@ -150,14 +144,8 @@ export default async function DashboardPage() {
           Dobrodošao, <span className="text-accent">{user.name}</span>! 👋
         </h1>
         <p className="text-muted-foreground mt-1 text-sm">
-          Imaš{" "}
-          <span className="font-medium text-primary">
-            {matches.length} novih match-ova
-          </span>{" "}
-          i{" "}
-          <span className="font-medium text-primary">
-            {unreadCount} nepročitanih poruka
-          </span>
+          Imaš <span className="font-medium text-primary">{matches.length} novih match-ova</span> i{" "}
+          <span className="font-medium text-primary">{unreadCount} nepročitanih poruka</span>
         </p>
       </div>
 
@@ -167,13 +155,9 @@ export default async function DashboardPage() {
         <div className="rounded-2xl border border-border bg-card p-5 transition-colors hover:border-primary/40">
           <Star className="h-4 w-4 text-muted-foreground mb-1" />
           <p className="text-sm text-muted-foreground mb-1">Preporuke</p>
-          <p className="text-3xl font-bold text-purple-400">
-            {matches.length}
-          </p>
+          <p className="text-3xl font-bold text-purple-400">{matches.length}</p>
           {matches.length > 0 && (
-            <p className="text-xs text-purple-400/70 mt-1">
-              +{matches.length} novih
-            </p>
+            <p className="text-xs text-purple-400/70 mt-1">+{matches.length} novih</p>
           )}
         </div>
 
@@ -183,9 +167,7 @@ export default async function DashboardPage() {
           <p className="text-sm text-muted-foreground mb-1">Poruke</p>
           <p className="text-3xl font-bold text-green-400">{unreadCount}</p>
           {unreadCount > 0 && (
-            <p className="text-xs text-green-400/70 mt-1">
-              +{unreadCount} novih
-            </p>
+            <p className="text-xs text-green-400/70 mt-1">+{unreadCount} novih</p>
           )}
         </div>
 
@@ -203,9 +185,7 @@ export default async function DashboardPage() {
           <p className="text-sm text-muted-foreground mb-1">U tvom gradu</p>
           <p className="text-3xl font-bold text-primary">{newInCity.length}</p>
           {newInCity.length > 0 && (
-            <p className="text-xs text-primary/70 mt-1">
-              +{newInCity.length} novih
-            </p>
+            <p className="text-xs text-primary/70 mt-1">+{newInCity.length} novih</p>
           )}
         </div>
       </div>
@@ -217,8 +197,8 @@ export default async function DashboardPage() {
             <span className="text-2xl">📸</span>
             <div>
               <p className="text-sm text-muted-foreground">
-                Tvoj profil nema medijski sadržaj. Dodaj slike, audio ili video
-                da bi privukao više pažnje.
+                Tvoj profil nema medijski sadržaj. Dodaj slike, audio ili video da bi privukao više
+                pažnje.
               </p>
               <Link
                 href="/profil/izmeni"
@@ -235,9 +215,7 @@ export default async function DashboardPage() {
       {sortedMatchProfiles.length > 0 && (
         <section className="space-y-5">
           <div className="flex items-center justify-between">
-            <h2 className="text-xl font-semibold text-primary">
-              Preporučeno za tebe
-            </h2>
+            <h2 className="text-xl font-semibold text-primary">Preporučeno za tebe</h2>
             <Link
               href="/pretraga"
               className="text-sm font-medium text-primary hover:text-primary/80 transition-colors"
@@ -252,10 +230,18 @@ export default async function DashboardPage() {
               return (
                 <MusicianCard
                   key={profile.id}
-                  user={{ id: profile.id, name: profile.name, image: profile.image, createdAt: profile.createdAt }}
+                  user={{
+                    id: profile.id,
+                    name: profile.name,
+                    image: profile.image,
+                    createdAt: profile.createdAt,
+                  }}
                   city={mp.city}
                   experienceLevel={mp.experienceLevel}
-                  instruments={mp.instruments.map((i) => ({ instrument: i.instrument, isPrimary: i.isPrimary }))}
+                  instruments={mp.instruments.map((i) => ({
+                    instrument: i.instrument,
+                    isPrimary: i.isPrimary,
+                  }))}
                   genres={mp.genres.map((g) => ({ genre: g.genre }))}
                   matchScore={Math.round(score)}
                 />
@@ -309,9 +295,7 @@ export default async function DashboardPage() {
           </div>
         ) : (
           <div className="rounded-2xl border-2 border-dashed border-border bg-card/50 p-8 text-center">
-            <p className="text-muted-foreground mb-4">
-              Nemaš još nijedan bend.
-            </p>
+            <p className="text-muted-foreground mb-4">Nemaš još nijedan bend.</p>
             <Link
               href="/bend/novi"
               className="inline-flex items-center px-6 py-2.5 rounded-xl bg-accent text-accent-foreground font-semibold hover:opacity-90 transition-opacity"
@@ -356,9 +340,7 @@ export default async function DashboardPage() {
                         </div>
                       )}
                       <div className="min-w-0 flex-1">
-                        <p className="font-medium text-primary truncate text-sm">
-                          {displayName}
-                        </p>
+                        <p className="font-medium text-primary truncate text-sm">{displayName}</p>
                         <div className="flex flex-wrap gap-1 mt-1.5">
                           {genres.map((g, i) => (
                             <span

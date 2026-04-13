@@ -15,8 +15,8 @@ export function PasswordChanged({ name }: PasswordChangedProps) {
       </Text>
       <Section style={warningBox}>
         <Text style={warningText}>
-          <strong>Ako nisi ti napravio ovu izmenu,</strong> odmah zatraži
-          resetovanje lozinke sa strane za prijavu i kontaktiraj nas.
+          <strong>Ako nisi ti napravio ovu izmenu,</strong> odmah zatraži resetovanje lozinke sa
+          strane za prijavu i kontaktiraj nas.
         </Text>
       </Section>
     </EmailLayout>

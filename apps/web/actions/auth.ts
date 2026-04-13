@@ -1,12 +1,12 @@
 "use server";
 
 import bcrypt from "bcryptjs";
-import { db } from "@/lib/db";
-import { registerSchema } from "@/lib/validators";
-import { rateLimit } from "@/lib/rate-limit";
-import { sendEmail } from "@/lib/email";
-import { createToken, invalidateTokens, TOKEN_TYPES } from "@/lib/tokens";
 import { VerifyEmail } from "@/emails/verify-email";
+import { db } from "@/lib/db";
+import { sendEmail } from "@/lib/email";
+import { rateLimit } from "@/lib/rate-limit";
+import { createToken, invalidateTokens, TOKEN_TYPES } from "@/lib/tokens";
+import { registerSchema } from "@/lib/validators";
 
 const VERIFY_EXPIRY_MINUTES = 24 * 60;
 

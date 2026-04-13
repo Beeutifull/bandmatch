@@ -16,10 +16,18 @@ function escapeHtml(text: string): string {
 
 export async function createNotification(
   userId: string,
-  type: "NEW_MESSAGE" | "NEW_MATCH" | "PROFILE_VIEW" | "EVENT_REMINDER" | "REVIEW_RECEIVED" | "SCHOOL_VERIFIED" | "BAND_INVITE" | "BAND_ACCEPTED",
+  type:
+    | "NEW_MESSAGE"
+    | "NEW_MATCH"
+    | "PROFILE_VIEW"
+    | "EVENT_REMINDER"
+    | "REVIEW_RECEIVED"
+    | "SCHOOL_VERIFIED"
+    | "BAND_INVITE"
+    | "BAND_ACCEPTED",
   title: string,
   body: string,
-  link?: string
+  link?: string,
 ) {
   const notification = await db.notification.create({
     data: { userId, type, title, body, link },
@@ -39,7 +47,7 @@ export async function createNotification(
       await sendNotificationEmail(
         user.email,
         escapeHtml(title),
-        `<p>Zdravo ${escapeHtml(user.name)},</p><p>${escapeHtml(body)}</p>${link ? `<p><a href="${process.env.NEXT_PUBLIC_APP_URL}${encodeURI(link)}">Pogledaj</a></p>` : ""}`
+        `<p>Zdravo ${escapeHtml(user.name)},</p><p>${escapeHtml(body)}</p>${link ? `<p><a href="${process.env.NEXT_PUBLIC_APP_URL}${encodeURI(link)}">Pogledaj</a></p>` : ""}`,
       );
     }
   }

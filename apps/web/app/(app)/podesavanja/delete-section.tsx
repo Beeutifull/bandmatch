@@ -1,12 +1,10 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { deleteAccount } from "@/actions/settings";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -18,8 +16,10 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { deleteAccount } from "@/actions/settings";
-import { Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export function DeleteSection() {
   const [password, setPassword] = useState("");
@@ -76,9 +76,8 @@ export function DeleteSection() {
             <AlertDialogHeader>
               <AlertDialogTitle>Trajno brisanje naloga</AlertDialogTitle>
               <AlertDialogDescription>
-                Ovo će obrisati tvoj profil, sve poruke, bendove koje si kreirao/la,
-                događaje, recenzije, i sve povezane podatke. Akcija je nepovratna.
-                Za potvrdu unesi lozinku.
+                Ovo će obrisati tvoj profil, sve poruke, bendove koje si kreirao/la, događaje,
+                recenzije, i sve povezane podatke. Akcija je nepovratna. Za potvrdu unesi lozinku.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <div className="space-y-2">
@@ -102,7 +101,7 @@ export function DeleteSection() {
               <AlertDialogAction
                 className="bg-destructive text-white hover:bg-destructive/90"
                 onClick={(e) => {
-                  e.preventDefault();  // don't close dialog until async completes
+                  e.preventDefault(); // don't close dialog until async completes
                   handleConfirm();
                 }}
                 disabled={isPending}

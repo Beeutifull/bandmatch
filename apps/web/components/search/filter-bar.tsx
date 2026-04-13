@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback } from "react";
-import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { Search } from "lucide-react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useCallback } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -92,7 +92,10 @@ export function FilterBar({ genres, instruments }: FilterBarProps) {
       {/* Filter dropdowns row */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-1.5">
-          <Label htmlFor="search-city" className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+          <Label
+            htmlFor="search-city"
+            className="text-xs font-medium text-muted-foreground uppercase tracking-wide"
+          >
             Grad
           </Label>
           <Input
@@ -119,9 +122,7 @@ export function FilterBar({ genres, instruments }: FilterBarProps) {
           </Label>
           <Select
             value={selectedInstrument}
-            onValueChange={(val) =>
-              updateParams({ instruments: val === "all" ? null : val })
-            }
+            onValueChange={(val) => updateParams({ instruments: val === "all" ? null : val })}
           >
             <SelectTrigger className="rounded-xl border-border bg-secondary/50 focus:ring-primary/30 focus:ring-2">
               <SelectValue placeholder="Svi instrumenti" />
@@ -144,9 +145,7 @@ export function FilterBar({ genres, instruments }: FilterBarProps) {
           </Label>
           <Select
             value={level}
-            onValueChange={(val) =>
-              updateParams({ level: val === "all" ? null : val })
-            }
+            onValueChange={(val) => updateParams({ level: val === "all" ? null : val })}
           >
             <SelectTrigger className="rounded-xl border-border bg-secondary/50 focus:ring-primary/30 focus:ring-2">
               <SelectValue placeholder="Svi nivoi" />
@@ -166,10 +165,7 @@ export function FilterBar({ genres, instruments }: FilterBarProps) {
           <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
             Sortiranje
           </Label>
-          <Select
-            value={sort}
-            onValueChange={(val) => updateParams({ sort: val })}
-          >
+          <Select value={sort} onValueChange={(val) => updateParams({ sort: val })}>
             <SelectTrigger className="rounded-xl border-border bg-secondary/50 focus:ring-primary/30 focus:ring-2">
               <SelectValue />
             </SelectTrigger>

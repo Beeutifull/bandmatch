@@ -1,15 +1,17 @@
 "use client";
 
+import { Check, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import { createBand, updateBand } from "@/actions/band";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
+import { FileUpload } from "@/components/ui/file-upload";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -17,9 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ChevronLeft, ChevronRight, Check, X } from "lucide-react";
-import { createBand, updateBand } from "@/actions/band";
-import { FileUpload } from "@/components/ui/file-upload";
+import { Textarea } from "@/components/ui/textarea";
 
 type ExistingBand = {
   name?: string;
@@ -78,13 +78,11 @@ export function BandForm({ genres, instruments, existing, bandId, defaultStep }:
   const [name, setName] = useState(existing?.name ?? "");
   const [bio, setBio] = useState(existing?.bio ?? "");
   const [city, setCity] = useState(existing?.city ?? "");
-  const [foundedYear, setFoundedYear] = useState<string>(
-    existing?.foundedYear?.toString() ?? ""
-  );
+  const [foundedYear, setFoundedYear] = useState<string>(existing?.foundedYear?.toString() ?? "");
 
   // Step 2: Zanrovi
   const [selectedGenreIds, setSelectedGenreIds] = useState<string[]>(
-    existing?.genres?.map((g) => g.genreId) ?? []
+    existing?.genres?.map((g) => g.genreId) ?? [],
   );
 
   // Step 3: Sta trazimo
@@ -93,7 +91,7 @@ export function BandForm({ genres, instruments, existing, bandId, defaultStep }:
       instrumentId: n.instrumentId,
       description: n.description ?? "",
       urgency: n.urgency ?? "NORMAL",
-    })) ?? []
+    })) ?? [],
   );
   const [newNeedInstrumentId, setNewNeedInstrumentId] = useState("");
   const [newNeedDescription, setNewNeedDescription] = useState("");
@@ -105,7 +103,9 @@ export function BandForm({ genres, instruments, existing, bandId, defaultStep }:
   const [repertoireDesc, setRepertoireDesc] = useState(existing?.repertoireDesc ?? "");
 
   // Step 5: Media
-  const [mediaFiles, setMediaFiles] = useState<Array<{url: string; title: string; type: "AUDIO" | "VIDEO" | "IMAGE"}>>([]);
+  const [mediaFiles, setMediaFiles] = useState<
+    Array<{ url: string; title: string; type: "AUDIO" | "VIDEO" | "IMAGE" }>
+  >([]);
 
   // Step 6: Linkovi
   const [websiteUrl, setWebsiteUrl] = useState(existing?.websiteUrl ?? "");
@@ -120,7 +120,10 @@ export function BandForm({ genres, instruments, existing, bandId, defaultStep }:
       if (name.length < 2) newErrors.name = "Ime benda mora imati bar 2 karaktera";
       if (bio.length < 10) newErrors.bio = "Bio mora imati bar 10 karaktera";
       if (city.length < 2) newErrors.city = "Unesite grad";
-      if (foundedYear && (Number(foundedYear) < 1950 || Number(foundedYear) > new Date().getFullYear())) {
+      if (
+        foundedYear &&
+        (Number(foundedYear) < 1950 || Number(foundedYear) > new Date().getFullYear())
+      ) {
         newErrors.foundedYear = "Unesite validnu godinu";
       }
     }
@@ -146,9 +149,7 @@ export function BandForm({ genres, instruments, existing, bandId, defaultStep }:
 
   function toggleGenre(genreId: string) {
     setSelectedGenreIds((prev) =>
-      prev.includes(genreId)
-        ? prev.filter((id) => id !== genreId)
-        : [...prev, genreId]
+      prev.includes(genreId) ? prev.filter((id) => id !== genreId) : [...prev, genreId],
     );
     setErrors((prev) => {
       return Object.fromEntries(Object.entries(prev).filter(([k]) => k !== "genres"));
@@ -209,9 +210,7 @@ export function BandForm({ genres, instruments, existing, bandId, defaultStep }:
 
     startTransition(async () => {
       try {
-        const result = bandId
-          ? await updateBand(bandId, data)
-          : await createBand(data);
+        const result = bandId ? await updateBand(bandId, data) : await createBand(data);
 
         if (result && "error" in result) {
           toast.error(result.error);
@@ -266,9 +265,7 @@ export function BandForm({ genres, instruments, existing, bandId, defaultStep }:
                 value={name}
                 onChange={(e) => setName(e.target.value)}
               />
-              {errors.name && (
-                <p className="text-sm text-destructive">{errors.name}</p>
-              )}
+              {errors.name && <p className="text-sm text-destructive">{errors.name}</p>}
             </div>
 
             <div className="space-y-2">
@@ -280,9 +277,7 @@ export function BandForm({ genres, instruments, existing, bandId, defaultStep }:
                 onChange={(e) => setBio(e.target.value)}
                 rows={4}
               />
-              {errors.bio && (
-                <p className="text-sm text-destructive">{errors.bio}</p>
-              )}
+              {errors.bio && <p className="text-sm text-destructive">{errors.bio}</p>}
             </div>
 
             <div className="space-y-2">
@@ -293,9 +288,7 @@ export function BandForm({ genres, instruments, existing, bandId, defaultStep }:
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
               />
-              {errors.city && (
-                <p className="text-sm text-destructive">{errors.city}</p>
-              )}
+              {errors.city && <p className="text-sm text-destructive">{errors.city}</p>}
             </div>
 
             <div className="space-y-2">
@@ -318,16 +311,12 @@ export function BandForm({ genres, instruments, existing, bandId, defaultStep }:
         {step === 2 && (
           <div className="space-y-4">
             <Label>Izaberite zanrove</Label>
-            {errors.genres && (
-              <p className="text-sm text-destructive">{errors.genres}</p>
-            )}
+            {errors.genres && <p className="text-sm text-destructive">{errors.genres}</p>}
             <div className="flex flex-wrap gap-2">
               {genres.map((genre) => (
                 <Badge
                   key={genre.id}
-                  variant={
-                    selectedGenreIds.includes(genre.id) ? "default" : "secondary"
-                  }
+                  variant={selectedGenreIds.includes(genre.id) ? "default" : "secondary"}
                   className={`cursor-pointer px-3 py-1.5 text-sm transition-colors ${
                     selectedGenreIds.includes(genre.id)
                       ? "bg-primary text-primary-foreground"
@@ -340,9 +329,7 @@ export function BandForm({ genres, instruments, existing, bandId, defaultStep }:
               ))}
             </div>
             {selectedGenreIds.length > 0 && (
-              <p className="text-sm text-muted-foreground">
-                Izabrano: {selectedGenreIds.length}
-              </p>
+              <p className="text-sm text-muted-foreground">Izabrano: {selectedGenreIds.length}</p>
             )}
           </div>
         )}
@@ -358,19 +345,13 @@ export function BandForm({ genres, instruments, existing, bandId, defaultStep }:
               <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
                 <div className="flex-1 space-y-2">
                   <Label>Instrument</Label>
-                  <Select
-                    value={newNeedInstrumentId}
-                    onValueChange={setNewNeedInstrumentId}
-                  >
+                  <Select value={newNeedInstrumentId} onValueChange={setNewNeedInstrumentId}>
                     <SelectTrigger>
                       <SelectValue placeholder="Izaberite instrument" />
                     </SelectTrigger>
                     <SelectContent>
                       {instruments
-                        .filter(
-                          (inst) =>
-                            !instrumentNeeds.some((n) => n.instrumentId === inst.id)
-                        )
+                        .filter((inst) => !instrumentNeeds.some((n) => n.instrumentId === inst.id))
                         .map((inst) => (
                           <SelectItem key={inst.id} value={inst.id}>
                             {inst.icon ? `${inst.icon} ` : ""}
@@ -382,7 +363,10 @@ export function BandForm({ genres, instruments, existing, bandId, defaultStep }:
                 </div>
                 <div className="flex-1 space-y-2">
                   <Label>Hitnost</Label>
-                  <Select value={newNeedUrgency} onValueChange={(v) => setNewNeedUrgency(v as "LOW" | "NORMAL" | "HIGH")}>
+                  <Select
+                    value={newNeedUrgency}
+                    onValueChange={(v) => setNewNeedUrgency(v as "LOW" | "NORMAL" | "HIGH")}
+                  >
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
@@ -496,31 +480,54 @@ export function BandForm({ genres, instruments, existing, bandId, defaultStep }:
           <div className="space-y-6">
             <div>
               <h3 className="font-medium mb-2">Audio snimci</h3>
-              <p className="text-xs text-muted-foreground mb-3">Dodaj demo snimke, pesme, ili snimke sa proba (MP3, WAV, do 20MB)</p>
+              <p className="text-xs text-muted-foreground mb-3">
+                Dodaj demo snimke, pesme, ili snimke sa proba (MP3, WAV, do 20MB)
+              </p>
               <FileUpload
                 type="audio"
                 onUpload={(url, fileName) => {
-                  setMediaFiles(prev => [...prev, { url, title: fileName, type: "AUDIO" as const }]);
+                  setMediaFiles((prev) => [
+                    ...prev,
+                    { url, title: fileName, type: "AUDIO" as const },
+                  ]);
                 }}
               />
-              {mediaFiles.filter(m => m.type === "AUDIO").length > 0 && (
+              {mediaFiles.filter((m) => m.type === "AUDIO").length > 0 && (
                 <div className="mt-3 space-y-2">
-                  {mediaFiles.filter(m => m.type === "AUDIO").map((m, i) => (
-                    <div key={i} className="flex items-center justify-between bg-secondary/50 rounded-lg p-2 text-sm">
-                      <span className="truncate">{m.title}</span>
-                      <button type="button" onClick={() => setMediaFiles(prev => prev.filter((_, idx) => idx !== i))} className="text-destructive text-xs">Ukloni</button>
-                    </div>
-                  ))}
+                  {mediaFiles
+                    .filter((m) => m.type === "AUDIO")
+                    .map((m, i) => (
+                      <div
+                        key={i}
+                        className="flex items-center justify-between bg-secondary/50 rounded-lg p-2 text-sm"
+                      >
+                        <span className="truncate">{m.title}</span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setMediaFiles((prev) => prev.filter((_, idx) => idx !== i))
+                          }
+                          className="text-destructive text-xs"
+                        >
+                          Ukloni
+                        </button>
+                      </div>
+                    ))}
                 </div>
               )}
             </div>
             <div>
               <h3 className="font-medium mb-2">Video snimci</h3>
-              <p className="text-xs text-muted-foreground mb-3">Dodaj video sa nastupa ili proba (MP4, WebM, do 100MB)</p>
+              <p className="text-xs text-muted-foreground mb-3">
+                Dodaj video sa nastupa ili proba (MP4, WebM, do 100MB)
+              </p>
               <FileUpload
                 type="video"
                 onUpload={(url, fileName) => {
-                  setMediaFiles(prev => [...prev, { url, title: fileName, type: "VIDEO" as const }]);
+                  setMediaFiles((prev) => [
+                    ...prev,
+                    { url, title: fileName, type: "VIDEO" as const },
+                  ]);
                 }}
               />
             </div>
@@ -577,12 +584,7 @@ export function BandForm({ genres, instruments, existing, bandId, defaultStep }:
 
         {/* Navigation */}
         <div className="flex justify-between pt-4">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handleBack}
-            disabled={step === 1}
-          >
+          <Button type="button" variant="outline" onClick={handleBack} disabled={step === 1}>
             <ChevronLeft className="h-4 w-4 mr-1" /> Nazad
           </Button>
           {step < TOTAL_STEPS ? (
@@ -596,8 +598,7 @@ export function BandForm({ genres, instruments, existing, bandId, defaultStep }:
               onClick={handleSave}
               disabled={isPending}
             >
-              <Check className="h-4 w-4 mr-1" />{" "}
-              {isPending ? "Cuvanje..." : "Sacuvaj"}
+              <Check className="h-4 w-4 mr-1" /> {isPending ? "Cuvanje..." : "Sacuvaj"}
             </Button>
           )}
         </div>

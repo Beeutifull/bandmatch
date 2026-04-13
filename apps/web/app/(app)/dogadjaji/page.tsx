@@ -1,6 +1,6 @@
+import { Filter, Plus } from "lucide-react";
 import Link from "next/link";
 import { getEvents } from "@/actions/events";
-import { Plus, Filter } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -69,7 +69,8 @@ export default async function EventsPage({
           href="/dogadjaji/novi"
           className="inline-flex items-center justify-center bg-accent text-accent-foreground font-semibold rounded-xl px-5 py-2.5 text-sm transition-colors hover:bg-accent/90"
         >
-          <Plus className="h-4 w-4 mr-1.5 inline" />Kreiraj događaj
+          <Plus className="h-4 w-4 mr-1.5 inline" />
+          Kreiraj događaj
         </Link>
       </div>
 
@@ -98,7 +99,8 @@ export default async function EventsPage({
           type="submit"
           className="inline-flex items-center justify-center rounded-xl border border-border bg-muted px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted/80"
         >
-          <Filter className="h-4 w-4 mr-1.5 inline" />Filtriraj
+          <Filter className="h-4 w-4 mr-1.5 inline" />
+          Filtriraj
         </button>
       </form>
 
@@ -129,9 +131,7 @@ export default async function EventsPage({
                 className={`bg-card border border-border rounded-2xl border-l-4 ${EVENT_TYPE_BORDER_COLORS[event.type] || ""} hover:shadow-md transition-shadow h-full p-5 space-y-3`}
               >
                 <div className="flex items-start justify-between gap-2">
-                  <h2 className="font-semibold text-lg leading-tight">
-                    {event.title}
-                  </h2>
+                  <h2 className="font-semibold text-lg leading-tight">{event.title}</h2>
                   <span
                     className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${EVENT_TYPE_BADGE_COLORS[event.type] || ""}`}
                   >

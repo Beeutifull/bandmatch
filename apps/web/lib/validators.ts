@@ -41,19 +41,31 @@ export const musicianProfileSchema = z.object({
   city: z.string().min(2, "Unesite grad"),
   latitude: z.number().optional(),
   longitude: z.number().optional(),
-  lookingFor: z.array(z.enum(["BAND", "JAM_SESSION", "STUDIO_RECORDING", "TEACHING", "GIG", "COLLABORATION"])).min(1, "Izaberite bar jednu opciju"),
+  lookingFor: z
+    .array(z.enum(["BAND", "JAM_SESSION", "STUDIO_RECORDING", "TEACHING", "GIG", "COLLABORATION"]))
+    .min(1, "Izaberite bar jednu opciju"),
   availableDays: z.array(z.number().min(0).max(6)),
   influences: z.string().max(1000).optional(),
   equipment: z.string().max(500).optional(),
   phone: z.string().optional(),
-  websiteUrl: z.preprocess((v) => (typeof v === "string" && v.startsWith("http") ? v : undefined), z.string().url().optional()),
+  websiteUrl: z.preprocess(
+    (v) => (typeof v === "string" && v.startsWith("http") ? v : undefined),
+    z.string().url().optional(),
+  ),
   instagramHandle: z.preprocess((v) => (v === "" ? undefined : v), z.string().optional()),
-  youtubeUrl: z.preprocess((v) => (typeof v === "string" && v.startsWith("http") ? v : undefined), z.string().url().optional()),
-  instrumentIds: z.array(z.object({
-    instrumentId: z.string(),
-    skillLevel: z.enum(["BEGINNER", "INTERMEDIATE", "ADVANCED", "PROFESSIONAL"]),
-    isPrimary: z.boolean(),
-  })).min(1, "Izaberite bar jedan instrument"),
+  youtubeUrl: z.preprocess(
+    (v) => (typeof v === "string" && v.startsWith("http") ? v : undefined),
+    z.string().url().optional(),
+  ),
+  instrumentIds: z
+    .array(
+      z.object({
+        instrumentId: z.string(),
+        skillLevel: z.enum(["BEGINNER", "INTERMEDIATE", "ADVANCED", "PROFESSIONAL"]),
+        isPrimary: z.boolean(),
+      }),
+    )
+    .min(1, "Izaberite bar jedan instrument"),
   genreIds: z.array(z.string()).min(1, "Izaberite bar jedan žanr"),
 });
 
@@ -68,15 +80,23 @@ export const bandSchema = z.object({
   hasGigs: z.boolean(),
   repertoireDesc: z.string().max(2000).optional(),
   phone: z.string().optional(),
-  websiteUrl: z.preprocess((v) => (typeof v === "string" && v.startsWith("http") ? v : undefined), z.string().url().optional()),
+  websiteUrl: z.preprocess(
+    (v) => (typeof v === "string" && v.startsWith("http") ? v : undefined),
+    z.string().url().optional(),
+  ),
   instagramHandle: z.preprocess((v) => (v === "" ? undefined : v), z.string().optional()),
-  youtubeUrl: z.preprocess((v) => (typeof v === "string" && v.startsWith("http") ? v : undefined), z.string().url().optional()),
+  youtubeUrl: z.preprocess(
+    (v) => (typeof v === "string" && v.startsWith("http") ? v : undefined),
+    z.string().url().optional(),
+  ),
   genreIds: z.array(z.string()).min(1, "Izaberite bar jedan žanr"),
-  instrumentNeeds: z.array(z.object({
-    instrumentId: z.string(),
-    description: z.string().optional(),
-    urgency: z.enum(["LOW", "NORMAL", "HIGH"]),
-  })),
+  instrumentNeeds: z.array(
+    z.object({
+      instrumentId: z.string(),
+      description: z.string().optional(),
+      urgency: z.enum(["LOW", "NORMAL", "HIGH"]),
+    }),
+  ),
 });
 
 export const messageSchema = z.object({

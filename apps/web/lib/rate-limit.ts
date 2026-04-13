@@ -3,7 +3,7 @@ const requests = new Map<string, { count: number; resetAt: number }>();
 export function rateLimit(
   key: string,
   limit: number,
-  windowMs: number
+  windowMs: number,
 ): { success: boolean; remaining: number } {
   const now = Date.now();
   const entry = requests.get(key);
@@ -23,11 +23,14 @@ export function rateLimit(
 
 // Cleanup old entries periodically
 if (typeof setInterval !== "undefined") {
-  const cleanup = setInterval(() => {
-    const now = Date.now();
-    for (const [key, entry] of requests) {
-      if (now > entry.resetAt) requests.delete(key);
-    }
-  }, 5 * 60 * 1000);
+  const cleanup = setInterval(
+    () => {
+      const now = Date.now();
+      for (const [key, entry] of requests) {
+        if (now > entry.resetAt) requests.delete(key);
+      }
+    },
+    5 * 60 * 1000,
+  );
   if (cleanup.unref) cleanup.unref();
 }

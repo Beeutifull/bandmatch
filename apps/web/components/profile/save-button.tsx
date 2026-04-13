@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useTransition } from "react";
 import { Heart } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useState, useTransition } from "react";
 import { toggleSave } from "@/actions/saved";
+import { Button } from "@/components/ui/button";
 
 interface SaveButtonProps {
   userId: string;
@@ -22,12 +22,7 @@ export function SaveButton({ userId, initialSaved }: SaveButtonProps) {
   }
 
   return (
-    <Button
-      variant="ghost"
-      size="icon"
-      onClick={handleToggle}
-      disabled={isPending}
-    >
+    <Button variant="ghost" size="icon" onClick={handleToggle} disabled={isPending}>
       <Heart className={`h-5 w-5 ${saved ? "fill-red-500 text-red-500" : ""}`} />
     </Button>
   );

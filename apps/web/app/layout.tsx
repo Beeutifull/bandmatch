@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
-import { Providers } from "@/components/providers";
 import { Navbar } from "@/components/layout/navbar";
+import { Providers } from "@/components/providers";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin", "latin-ext"] });
@@ -13,11 +13,7 @@ export const metadata: Metadata = {
   keywords: ["muzičari", "bend", "Srbija", "vokalist", "gitarista", "bubnjar"],
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="sr" suppressHydrationWarning>
       <body className={inter.className}>

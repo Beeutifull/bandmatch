@@ -1,10 +1,10 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getEventById } from "@/actions/events";
-import { auth } from "@/lib/auth";
-import Link from "next/link";
-import { RSVPButtons } from "./rsvp-buttons";
-import { DeleteEventButton } from "./delete-button";
 import { UserAvatar } from "@/components/shared/user-avatar";
+import { auth } from "@/lib/auth";
+import { DeleteEventButton } from "./delete-button";
+import { RSVPButtons } from "./rsvp-buttons";
 
 const EVENT_TYPE_LABELS: Record<string, string> = {
   JAM_SESSION: "Jam Session",
@@ -44,11 +44,7 @@ function formatTime(date: Date) {
   });
 }
 
-export default async function EventDetailPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default async function EventDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const [event, session] = await Promise.all([getEventById(id), auth()]);
 
@@ -79,9 +75,7 @@ export default async function EventDetailPage({
             {isCreator && <DeleteEventButton eventId={event.id} />}
           </div>
 
-          <p className="whitespace-pre-wrap text-muted-foreground">
-            {event.description}
-          </p>
+          <p className="whitespace-pre-wrap text-muted-foreground">{event.description}</p>
 
           <hr className="border-border" />
 
@@ -94,24 +88,18 @@ export default async function EventDetailPage({
               </span>
             </div>
             <div>
-              <span className="font-medium text-muted-foreground">
-                Lokacija:{" "}
-              </span>
+              <span className="font-medium text-muted-foreground">Lokacija: </span>
               {event.venue ? `${event.venue}, ` : ""}
               {event.city}
             </div>
             {event.maxAttendees && (
               <div>
-                <span className="font-medium text-muted-foreground">
-                  Maks. učesnika:{" "}
-                </span>
+                <span className="font-medium text-muted-foreground">Maks. učesnika: </span>
                 {event.maxAttendees}
               </div>
             )}
             <div>
-              <span className="font-medium text-muted-foreground">
-                Organizator:{" "}
-              </span>
+              <span className="font-medium text-muted-foreground">Organizator: </span>
               <Link
                 href={`/profil/${event.creator.id}`}
                 className="text-primary font-medium hover:underline"
@@ -126,10 +114,7 @@ export default async function EventDetailPage({
       {/* RSVP Section */}
       <div className="bg-card border border-border rounded-2xl p-6 space-y-4">
         <h2 className="text-lg font-semibold">Prijavite se</h2>
-        <RSVPButtons
-          eventId={event.id}
-          currentStatus={currentRSVP?.status || null}
-        />
+        <RSVPButtons eventId={event.id} currentStatus={currentRSVP?.status || null} />
       </div>
 
       {/* Attendees */}
@@ -160,22 +145,16 @@ export default async function EventDetailPage({
                           className="h-6 w-6"
                           fallbackClassName="text-[10px]"
                         />
-                        <span className="text-primary font-medium">
-                          {rsvp.user.name}
-                        </span>
+                        <span className="text-primary font-medium">{rsvp.user.name}</span>
                       </Link>
                     ))}
                   </div>
                 </div>
-              )
+              ),
           )}
-          {going.length === 0 &&
-            interested.length === 0 &&
-            notGoing.length === 0 && (
-              <p className="text-muted-foreground text-sm">
-                Još nema prijava.
-              </p>
-            )}
+          {going.length === 0 && interested.length === 0 && notGoing.length === 0 && (
+            <p className="text-muted-foreground text-sm">Još nema prijava.</p>
+          )}
         </div>
       </div>
     </div>

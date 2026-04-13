@@ -13,20 +13,17 @@ export function PasswordReset({ name, resetUrl }: PasswordResetProps) {
       <Heading style={heading}>Resetovanje lozinke</Heading>
       <Text style={paragraph}>Zdravo {name},</Text>
       <Text style={paragraph}>
-        Primili smo zahtev za resetovanje lozinke za tvoj BandMatch nalog.
-        Klikni na dugme ispod da postaviš novu lozinku.
+        Primili smo zahtev za resetovanje lozinke za tvoj BandMatch nalog. Klikni na dugme ispod da
+        postaviš novu lozinku.
       </Text>
       <Section style={buttonWrap}>
         <EmailButton href={resetUrl}>Resetuj lozinku</EmailButton>
       </Section>
-      <Text style={paragraph}>
-        Ako dugme ne radi, kopiraj i nalepi ovaj link u pregledač:
-      </Text>
+      <Text style={paragraph}>Ako dugme ne radi, kopiraj i nalepi ovaj link u pregledač:</Text>
       <Text style={link}>{resetUrl}</Text>
       <Text style={warning}>
-        <strong>Važno:</strong> link važi samo 1 sat. Ako nisi ti zatražio
-        resetovanje, ignoriši ovu poruku — tvoja trenutna lozinka ostaje
-        netaknuta.
+        <strong>Važno:</strong> link važi samo 1 sat. Ako nisi ti zatražio resetovanje, ignoriši ovu
+        poruku — tvoja trenutna lozinka ostaje netaknuta.
       </Text>
     </EmailLayout>
   );

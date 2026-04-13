@@ -1,8 +1,8 @@
+import { randomUUID } from "node:crypto";
+import { mkdir, stat, unlink } from "node:fs/promises";
+import path from "node:path";
 import ffmpegPath from "@ffmpeg-installer/ffmpeg";
 import ffmpeg from "fluent-ffmpeg";
-import { mkdir, unlink, stat } from "node:fs/promises";
-import path from "node:path";
-import { randomUUID } from "node:crypto";
 import { MEDIA_PATHS, publicUrl } from "./paths";
 
 ffmpeg.setFfmpegPath(ffmpegPath.path);
@@ -111,7 +111,7 @@ export async function transcodeVideo(sourcePath: string): Promise<TranscodeResul
 
   // Clean up source — no longer needed
   await unlink(sourcePath).catch((err) =>
-    console.warn(`[transcode] failed to unlink source ${sourcePath}:`, err)
+    console.warn(`[transcode] failed to unlink source ${sourcePath}:`, err),
   );
 
   return {

@@ -1,17 +1,13 @@
-import { getSchoolBySlug } from "@/actions/school";
-import { auth } from "@/lib/auth";
+import { ExternalLink, GraduationCap, ShieldCheck } from "lucide-react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getSchoolBySlug } from "@/actions/school";
+import { VerificationForm } from "@/components/profile/verification-form";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { Badge } from "@/components/ui/badge";
-import { VerificationForm } from "@/components/profile/verification-form";
-import Link from "next/link";
-import { ShieldCheck, GraduationCap, ExternalLink } from "lucide-react";
+import { auth } from "@/lib/auth";
 
-export default async function SchoolPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+export default async function SchoolPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const school = await getSchoolBySlug(slug);
   if (!school) notFound();
@@ -27,7 +23,10 @@ export default async function SchoolPage({
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       {/* School info */}
       <div className="space-y-2">
-        <h1 className="text-2xl font-bold flex items-center gap-2"><GraduationCap className="h-7 w-7" />{school.name}</h1>
+        <h1 className="text-2xl font-bold flex items-center gap-2">
+          <GraduationCap className="h-7 w-7" />
+          {school.name}
+        </h1>
         <p className="text-muted-foreground">{school.city}</p>
         {school.description && (
           <div className="bg-card border border-border rounded-2xl p-6 mt-4">
@@ -49,9 +48,7 @@ export default async function SchoolPage({
       {/* Verified students */}
       {verifiedStudents.length > 0 && (
         <div className="space-y-4">
-          <h2 className="text-lg font-semibold">
-            Nasi studenti na BandMatch
-          </h2>
+          <h2 className="text-lg font-semibold">Nasi studenti na BandMatch</h2>
           <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4">
             {verifiedStudents.map((user) => (
               <Link key={user.id} href={`/profil/${user.id}`}>
@@ -65,17 +62,15 @@ export default async function SchoolPage({
                   <div className="min-w-0">
                     <p className="font-medium text-sm truncate">{user.name}</p>
                     <div className="flex gap-1 mt-1">
-                      {user.musicianProfile?.genres
-                        .slice(0, 2)
-                        .map((g) => (
-                          <Badge
-                            key={g.genreId}
-                            variant="secondary"
-                            className="text-xs bg-secondary text-secondary-foreground"
-                          >
-                            {g.genre.name}
-                          </Badge>
-                        ))}
+                      {user.musicianProfile?.genres.slice(0, 2).map((g) => (
+                        <Badge
+                          key={g.genreId}
+                          variant="secondary"
+                          className="text-xs bg-secondary text-secondary-foreground"
+                        >
+                          {g.genre.name}
+                        </Badge>
+                      ))}
                     </div>
                   </div>
                 </div>

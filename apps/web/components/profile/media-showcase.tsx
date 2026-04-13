@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { Play, Star } from "lucide-react";
+import { useState } from "react";
 
 interface MediaItem {
   id: string;
@@ -26,9 +26,7 @@ export function MediaShowcase({ media }: Props) {
   const images = ready.filter((m) => m.type === "IMAGE");
 
   // Featured video (if any) goes first
-  const sortedVideos = [...videos].sort(
-    (a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0),
-  );
+  const sortedVideos = [...videos].sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
 
   if (videos.length === 0 && images.length === 0) return null;
 
@@ -87,13 +85,7 @@ function VideoCard({
   if (playing) {
     return (
       <div className="relative rounded-xl overflow-hidden bg-black aspect-video">
-        <video
-          src={item.url}
-          controls
-          autoPlay
-          className="w-full h-full"
-          onEnded={onClose}
-        />
+        <video src={item.url} controls autoPlay className="w-full h-full" onEnded={onClose} />
       </div>
     );
   }

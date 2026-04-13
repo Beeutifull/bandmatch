@@ -1,8 +1,8 @@
+import { XCircle } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { peekToken, TOKEN_TYPES } from "@/lib/tokens";
-import { XCircle } from "lucide-react";
 import { ResetPasswordForm } from "./form";
 
 interface Props {

@@ -1,8 +1,8 @@
+import { CheckCircle2, XCircle } from "lucide-react";
 import Link from "next/link";
+import { verifyEmailToken } from "@/actions/verify-email";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { verifyEmailToken } from "@/actions/verify-email";
-import { CheckCircle2, XCircle } from "lucide-react";
 
 interface Props {
   params: Promise<{ token: string }>;
@@ -20,9 +20,7 @@ export default async function VerifyEmailPage({ params }: Props) {
             <CheckCircle2 className="h-7 w-7 text-primary" />
           </div>
           <CardTitle className="text-2xl">Email potvrđen!</CardTitle>
-          <CardDescription>
-            Tvoj nalog je aktiviran. Sada se možeš prijaviti.
-          </CardDescription>
+          <CardDescription>Tvoj nalog je aktiviran. Sada se možeš prijaviti.</CardDescription>
         </CardHeader>
         <CardContent>
           <Button asChild className="w-full">
@@ -40,9 +38,7 @@ export default async function VerifyEmailPage({ params }: Props) {
           <XCircle className="h-7 w-7 text-destructive" />
         </div>
         <CardTitle className="text-2xl">Link nije validan</CardTitle>
-        <CardDescription>
-          Link za potvrdu emaila je istekao ili je već iskorišćen.
-        </CardDescription>
+        <CardDescription>Link za potvrdu emaila je istekao ili je već iskorišćen.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         <Button asChild className="w-full">

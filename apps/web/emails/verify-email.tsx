@@ -12,19 +12,15 @@ export function VerifyEmail({ name, verifyUrl }: VerifyEmailProps) {
     <EmailLayout preview="Potvrdi svoju email adresu za BandMatch">
       <Heading style={heading}>Dobrodošao na BandMatch, {name}!</Heading>
       <Text style={paragraph}>
-        Da završiš registraciju i aktiviraš nalog, potvrdi svoju email adresu
-        klikom na dugme ispod.
+        Da završiš registraciju i aktiviraš nalog, potvrdi svoju email adresu klikom na dugme ispod.
       </Text>
       <Section style={buttonWrap}>
         <EmailButton href={verifyUrl}>Potvrdi email</EmailButton>
       </Section>
-      <Text style={paragraph}>
-        Ako dugme ne radi, kopiraj i nalepi ovaj link u pregledač:
-      </Text>
+      <Text style={paragraph}>Ako dugme ne radi, kopiraj i nalepi ovaj link u pregledač:</Text>
       <Text style={link}>{verifyUrl}</Text>
       <Text style={hint}>
-        Link važi 24 sata. Ako se nisi registrovao na BandMatch, ignoriši ovu
-        poruku.
+        Link važi 24 sata. Ako se nisi registrovao na BandMatch, ignoriši ovu poruku.
       </Text>
     </EmailLayout>
   );

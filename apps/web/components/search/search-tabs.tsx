@@ -1,9 +1,9 @@
 "use client";
 
-import { useRouter, useSearchParams, usePathname } from "next/navigation";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import type { BandSearchResult, MusicianSearchResult } from "@/actions/search";
 import { ResultsGrid } from "@/components/search/results-grid";
-import type { MusicianSearchResult, BandSearchResult } from "@/actions/search";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 interface SearchTabsProps {
   tab: string;

@@ -1,6 +1,6 @@
-import { db } from "./db";
 import type { ExpLevel } from "@prisma/client";
 import { haversine } from "@/lib/utils/geo";
+import { db } from "./db";
 
 // ── Types ──────────────────────────────────────────────────────────────
 
@@ -37,7 +37,6 @@ const EXP_LEVEL_MAP: Record<ExpLevel, number> = {
 };
 
 // ── Helpers ────────────────────────────────────────────────────────────
-
 
 /** Jaccard coefficient: |A ∩ B| / |A ∪ B|, returns 0 when both sets are empty. */
 function jaccard(a: Set<string>, b: Set<string>): number {
@@ -127,10 +126,7 @@ export async function getMatchesForMusician(
 
 // ── Matching for Bands (find musicians) ───────────────────────────────
 
-export async function getMatchesForBand(
-  bandId: string,
-  limit = 20,
-): Promise<MatchScore[]> {
+export async function getMatchesForBand(bandId: string, limit = 20): Promise<MatchScore[]> {
   const band = await db.band.findUnique({
     where: { id: bandId },
     include: { genres: true, instrumentNeeds: true },

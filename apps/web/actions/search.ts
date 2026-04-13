@@ -1,13 +1,12 @@
 "use server";
 
-import { db } from "@/lib/db";
-import { searchSchema } from "@/lib/validators";
-import { haversine } from "@/lib/utils/geo";
 import type { Prisma } from "@prisma/client";
 import type { z } from "zod";
+import { db } from "@/lib/db";
+import { haversine } from "@/lib/utils/geo";
+import { searchSchema } from "@/lib/validators";
 
 type SearchInput = z.input<typeof searchSchema>;
-
 
 export async function searchMusicians(input: SearchInput) {
   const {
@@ -72,8 +71,7 @@ export async function searchMusicians(input: SearchInput) {
       break;
   }
 
-  const needsGeoFilter =
-    maxDistance && latitude != null && longitude != null;
+  const needsGeoFilter = maxDistance && latitude != null && longitude != null;
 
   // If geo filtering, fetch all matching records and filter in JS
   if (needsGeoFilter) {
@@ -133,7 +131,8 @@ export async function searchMusicians(input: SearchInput) {
 
 export async function searchBands(input: unknown) {
   const params = searchSchema.parse(input);
-  const { query, genreIds, instrumentIds, city, maxDistance, latitude, longitude, page, perPage } = params;
+  const { query, genreIds, instrumentIds, city, maxDistance, latitude, longitude, page, perPage } =
+    params;
 
   const where: Prisma.BandWhereInput = {};
 
@@ -205,4 +204,3 @@ export async function searchBands(input: unknown) {
 
 export type MusicianSearchResult = Awaited<ReturnType<typeof searchMusicians>>;
 export type BandSearchResult = Awaited<ReturnType<typeof searchBands>>;
-

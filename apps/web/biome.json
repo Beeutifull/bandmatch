@@ -1,6 +1,12 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.4.11/schema.json",
-  "organizeImports": { "enabled": true },
+  "assist": {
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
+  },
   "formatter": {
     "enabled": true,
     "indentStyle": "space",
@@ -21,13 +27,14 @@
     }
   },
   "files": {
-    "ignore": [
-      "node_modules",
-      ".next",
-      "public",
-      "prisma/migrations",
-      "emails/.react-email",
-      "next-env.d.ts"
+    "includes": [
+      "**",
+      "!node_modules",
+      "!.next",
+      "!public",
+      "!prisma/migrations",
+      "!emails/.react-email",
+      "!next-env.d.ts"
     ]
   },
   "javascript": {

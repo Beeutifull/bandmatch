@@ -1,15 +1,15 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { Eye, EyeOff, KeyRound } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
 import { toast } from "sonner";
+import { resetPassword } from "@/actions/reset-password";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { resetPassword } from "@/actions/reset-password";
-import { Eye, EyeOff, KeyRound } from "lucide-react";
 
 interface Props {
   token: string;
@@ -58,9 +58,7 @@ export function ResetPasswordForm({ token, email }: Props) {
       <CardContent className="space-y-4">
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
-            <div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">
-              {error}
-            </div>
+            <div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">{error}</div>
           )}
 
           <div className="space-y-2">
@@ -82,9 +80,7 @@ export function ResetPasswordForm({ token, email }: Props) {
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
             </div>
-            <p className="text-xs text-muted-foreground">
-              Min 8 karaktera, veliko slovo i broj
-            </p>
+            <p className="text-xs text-muted-foreground">Min 8 karaktera, veliko slovo i broj</p>
           </div>
 
           <div className="space-y-2">
@@ -105,7 +101,10 @@ export function ResetPasswordForm({ token, email }: Props) {
         </form>
 
         <p className="text-center text-sm text-muted-foreground">
-          <Link href="/prijava" className="text-primary underline underline-offset-4 hover:text-primary/80">
+          <Link
+            href="/prijava"
+            className="text-primary underline underline-offset-4 hover:text-primary/80"
+          >
             Nazad na prijavu
           </Link>
         </p>

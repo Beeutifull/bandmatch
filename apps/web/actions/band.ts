@@ -1,10 +1,10 @@
 "use server";
 
-import { db } from "@/lib/db";
-import { auth } from "@/lib/auth";
-import { bandSchema } from "@/lib/validators";
 import { revalidatePath } from "next/cache";
 import type { z } from "zod";
+import { auth } from "@/lib/auth";
+import { db } from "@/lib/db";
+import { bandSchema } from "@/lib/validators";
 
 type BandInput = z.input<typeof bandSchema>;
 

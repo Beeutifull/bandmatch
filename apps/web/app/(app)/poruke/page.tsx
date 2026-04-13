@@ -1,8 +1,8 @@
+import { MessageCircle, MessageSquare } from "lucide-react";
 import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
 import { getConversations, getOrCreateConversation } from "@/actions/messages";
 import { ConversationList } from "@/components/messaging/conversation-list";
-import { MessageCircle, MessageSquare } from "lucide-react";
+import { auth } from "@/lib/auth";
 
 export default async function MessagesPage({
   searchParams,
@@ -36,10 +36,7 @@ export default async function MessagesPage({
                 <p>Nema konverzacija</p>
               </div>
             ) : (
-              <ConversationList
-                conversations={conversations}
-                currentUserId={session.user.id}
-              />
+              <ConversationList conversations={conversations} currentUserId={session.user.id} />
             )}
           </div>
           <div className="hidden md:flex flex-col items-center justify-center bg-card border border-border rounded-2xl text-muted-foreground text-sm gap-2">

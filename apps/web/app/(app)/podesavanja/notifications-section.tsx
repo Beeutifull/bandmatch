@@ -2,10 +2,10 @@
 
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Switch } from "@/components/ui/switch";
-import { Label } from "@/components/ui/label";
 import { updateNotificationPreferences } from "@/actions/settings";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 
 interface Props {
   initialValue: boolean;
@@ -16,16 +16,14 @@ export function NotificationsSection({ initialValue }: Props) {
   const [isPending, startTransition] = useTransition();
 
   function handleToggle(checked: boolean) {
-    setEnabled(checked);  // optimistic
+    setEnabled(checked); // optimistic
     startTransition(async () => {
       const result = await updateNotificationPreferences(checked);
       if ("error" in result) {
-        setEnabled(!checked);  // rollback
+        setEnabled(!checked); // rollback
         toast.error(result.error);
       } else {
-        toast.success(
-          checked ? "Email notifikacije uključene" : "Email notifikacije isključene",
-        );
+        toast.success(checked ? "Email notifikacije uključene" : "Email notifikacije isključene");
       }
     });
   }
@@ -34,17 +32,15 @@ export function NotificationsSection({ initialValue }: Props) {
     <Card>
       <CardHeader>
         <CardTitle>Notifikacije</CardTitle>
-        <CardDescription>
-          Upravljaj kako te obaveštavamo o aktivnosti na platformi.
-        </CardDescription>
+        <CardDescription>Upravljaj kako te obaveštavamo o aktivnosti na platformi.</CardDescription>
       </CardHeader>
       <CardContent>
         <div className="flex items-center justify-between">
           <div className="space-y-0.5">
             <Label htmlFor="email-notifications">Email notifikacije</Label>
             <p className="text-sm text-muted-foreground">
-              Primaj email za nove poruke i match-ove. Security emailovi (verifikacija,
-              reset lozinke) se i dalje šalju.
+              Primaj email za nove poruke i match-ove. Security emailovi (verifikacija, reset
+              lozinke) se i dalje šalju.
             </p>
           </div>
           <Switch

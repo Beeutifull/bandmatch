@@ -1,19 +1,19 @@
-import { getBand } from "@/actions/band";
-import { auth } from "@/lib/auth";
-import { notFound } from "next/navigation";
-import Link from "next/link";
-import { UserAvatar } from "@/components/shared/user-avatar";
-import { Button } from "@/components/ui/button";
 import {
   ArrowLeft,
-  MessageCircle,
-  Users,
-  Shield,
-  Settings,
-  Music,
-  MapPin,
   Calendar,
+  MapPin,
+  MessageCircle,
+  Music,
+  Settings,
+  Shield,
+  Users,
 } from "lucide-react";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getBand } from "@/actions/band";
+import { UserAvatar } from "@/components/shared/user-avatar";
+import { Button } from "@/components/ui/button";
+import { auth } from "@/lib/auth";
 
 const URGENCY_STYLES: Record<string, { label: string; color: string }> = {
   LOW: { label: "Nije hitno", color: "bg-secondary text-secondary-foreground" },
@@ -21,19 +21,13 @@ const URGENCY_STYLES: Record<string, { label: string; color: string }> = {
   HIGH: { label: "Hitno", color: "bg-destructive/20 text-destructive" },
 };
 
-export default async function BandProfilePage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default async function BandProfilePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const [band, session] = await Promise.all([getBand(id), auth()]);
 
   if (!band) notFound();
 
-  const currentMember = band.members.find(
-    (m) => m.userId === session?.user?.id
-  );
+  const currentMember = band.members.find((m) => m.userId === session?.user?.id);
   const isAdmin = currentMember?.role === "ADMIN";
   const adminMember = band.members.find((m) => m.role === "ADMIN");
 
@@ -124,9 +118,7 @@ export default async function BandProfilePage({
           <h2 className="text-lg font-semibold mb-3 flex items-center gap-2">
             <Music className="h-4 w-4" /> O bendu
           </h2>
-          <p className="whitespace-pre-wrap text-sm leading-relaxed">
-            {band.bio}
-          </p>
+          <p className="whitespace-pre-wrap text-sm leading-relaxed">{band.bio}</p>
         </div>
       )}
 
@@ -169,19 +161,11 @@ export default async function BandProfilePage({
               href={`/profil/${member.userId}`}
               className="flex items-center gap-3 rounded-xl border border-border p-3 hover:bg-muted/50 transition-colors"
             >
-              <UserAvatar
-                name={member.user.name}
-                image={member.user.image}
-                className="h-10 w-10"
-              />
+              <UserAvatar name={member.user.name} image={member.user.image} className="h-10 w-10" />
               <div className="flex-1 min-w-0">
-                <p className="font-medium text-sm truncate">
-                  {member.user.name}
-                </p>
+                <p className="font-medium text-sm truncate">{member.user.name}</p>
                 {member.instrument && (
-                  <p className="text-xs text-muted-foreground">
-                    {member.instrument.name}
-                  </p>
+                  <p className="text-xs text-muted-foreground">{member.instrument.name}</p>
                 )}
               </div>
               <span
@@ -217,13 +201,9 @@ export default async function BandProfilePage({
                   className="flex items-center justify-between gap-3 rounded-xl border border-border p-3"
                 >
                   <div className="space-y-1">
-                    <p className="font-medium text-sm">
-                      {need.instrument.name}
-                    </p>
+                    <p className="font-medium text-sm">{need.instrument.name}</p>
                     {need.description && (
-                      <p className="text-xs text-muted-foreground">
-                        {need.description}
-                      </p>
+                      <p className="text-xs text-muted-foreground">{need.description}</p>
                     )}
                   </div>
                   <span

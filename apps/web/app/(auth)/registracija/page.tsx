@@ -1,15 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { Eye, EyeOff, UserPlus } from "lucide-react";
 import Link from "next/link";
-import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
+import { signIn } from "next-auth/react";
+import { useState } from "react";
+import { register } from "@/actions/auth";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { register } from "@/actions/auth";
-import { Eye, EyeOff, UserPlus } from "lucide-react";
 
 export default function RegisterPage() {
   const [error, setError] = useState<string | null>(null);
@@ -48,10 +48,18 @@ export default function RegisterPage() {
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="grid grid-cols-2 gap-2">
-          <Button variant="outline" className="hover:border-primary/40" onClick={() => signIn("google", { callbackUrl: "/dashboard" })}>
+          <Button
+            variant="outline"
+            className="hover:border-primary/40"
+            onClick={() => signIn("google", { callbackUrl: "/dashboard" })}
+          >
             Google
           </Button>
-          <Button variant="outline" className="hover:border-primary/40" onClick={() => signIn("facebook", { callbackUrl: "/dashboard" })}>
+          <Button
+            variant="outline"
+            className="hover:border-primary/40"
+            onClick={() => signIn("facebook", { callbackUrl: "/dashboard" })}
+          >
             Facebook
           </Button>
         </div>
@@ -64,9 +72,7 @@ export default function RegisterPage() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
-            <div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">
-              {error}
-            </div>
+            <div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">{error}</div>
           )}
 
           <div className="space-y-2">
@@ -82,24 +88,44 @@ export default function RegisterPage() {
           <div className="space-y-2">
             <Label htmlFor="password">Lozinka</Label>
             <div className="relative">
-              <Input id="password" name="password" type={showPassword ? "text" : "password"} required />
-              <button type="button" className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground" onClick={() => setShowPassword(!showPassword)}>
+              <Input
+                id="password"
+                name="password"
+                type={showPassword ? "text" : "password"}
+                required
+              />
+              <button
+                type="button"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                onClick={() => setShowPassword(!showPassword)}
+              >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
             </div>
-            <p className="text-xs text-muted-foreground">
-              Min 8 karaktera, veliko slovo i broj
-            </p>
+            <p className="text-xs text-muted-foreground">Min 8 karaktera, veliko slovo i broj</p>
           </div>
 
-          <Button type="submit" className="w-full bg-accent text-accent-foreground font-semibold hover:bg-accent/90" disabled={loading}>
-            {loading ? "Registracija..." : <><UserPlus className="h-4 w-4 mr-2" /> Registruj se</>}
+          <Button
+            type="submit"
+            className="w-full bg-accent text-accent-foreground font-semibold hover:bg-accent/90"
+            disabled={loading}
+          >
+            {loading ? (
+              "Registracija..."
+            ) : (
+              <>
+                <UserPlus className="h-4 w-4 mr-2" /> Registruj se
+              </>
+            )}
           </Button>
         </form>
 
         <p className="text-center text-sm text-muted-foreground">
           Već imaš nalog?{" "}
-          <Link href="/prijava" className="text-primary underline underline-offset-4 hover:text-primary/80">
+          <Link
+            href="/prijava"
+            className="text-primary underline underline-offset-4 hover:text-primary/80"
+          >
             Prijavi se
           </Link>
         </p>

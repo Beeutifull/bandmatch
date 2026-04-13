@@ -1,8 +1,8 @@
+import { CheckCircle2, XCircle } from "lucide-react";
 import Link from "next/link";
+import { verifyEmailChange } from "@/actions/settings";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { verifyEmailChange } from "@/actions/settings";
-import { CheckCircle2, XCircle } from "lucide-react";
 
 interface Props {
   params: Promise<{ token: string }>;

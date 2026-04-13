@@ -1,22 +1,18 @@
 "use client";
 
-import { useState, useEffect, useTransition } from "react";
 import { Bell } from "lucide-react";
-import { getSocket } from "@/lib/socket-client";
-import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { useEffect, useState, useTransition } from "react";
+import { getNotifications, getUnreadCount, markNotificationsRead } from "@/actions/notifications";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  getNotifications,
-  getUnreadCount,
-  markNotificationsRead,
-} from "@/actions/notifications";
-import Link from "next/link";
+import { getSocket } from "@/lib/socket-client";
 
 type NotificationItem = Awaited<ReturnType<typeof getNotifications>>[number];
 
@@ -69,9 +65,7 @@ export function NotificationBell({ initialCount = 0 }: NotificationBellProps) {
 
   function formatTime(date: Date) {
     const now = new Date();
-    const diff = Math.floor(
-      (now.getTime() - new Date(date).getTime()) / 60000
-    );
+    const diff = Math.floor((now.getTime() - new Date(date).getTime()) / 60000);
     if (diff < 1) return "sada";
     if (diff < 60) return `pre ${diff}min`;
     if (diff < 1440) return `pre ${Math.floor(diff / 60)}h`;
@@ -92,21 +86,14 @@ export function NotificationBell({ initialCount = 0 }: NotificationBellProps) {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-80">
         {notifications.length === 0 ? (
-          <div className="p-4 text-center text-sm text-muted-foreground">
-            Nema obaveštenja
-          </div>
+          <div className="p-4 text-center text-sm text-muted-foreground">Nema obaveštenja</div>
         ) : (
           notifications.slice(0, 10).map((n) => (
             <DropdownMenuItem key={n.id} asChild>
-              <Link
-                href={n.link ?? "#"}
-                className="flex flex-col items-start gap-1 p-3"
-              >
+              <Link href={n.link ?? "#"} className="flex flex-col items-start gap-1 p-3">
                 <span className="font-medium text-sm">{n.title}</span>
                 <span className="text-xs text-muted-foreground">{n.body}</span>
-                <span className="text-xs text-muted-foreground">
-                  {formatTime(n.createdAt)}
-                </span>
+                <span className="text-xs text-muted-foreground">{formatTime(n.createdAt)}</span>
               </Link>
             </DropdownMenuItem>
           ))

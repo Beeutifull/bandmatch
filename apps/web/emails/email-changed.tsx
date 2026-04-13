@@ -11,14 +11,12 @@ export function EmailChanged({ name, newEmail }: EmailChangedProps) {
     <EmailLayout preview="Email adresa na BandMatch nalogu je promenjena">
       <Heading style={heading}>Email adresa je promenjena</Heading>
       <Text style={paragraph}>Zdravo {name},</Text>
-      <Text style={paragraph}>
-        Email adresa na tvom BandMatch nalogu je promenjena na:
-      </Text>
+      <Text style={paragraph}>Email adresa na tvom BandMatch nalogu je promenjena na:</Text>
       <Text style={emailDisplay}>{newEmail}</Text>
       <Section style={warningBox}>
         <Text style={warningText}>
-          <strong>Ako nisi ti napravio ovu izmenu,</strong> kontaktiraj nas
-          odmah — tvoj nalog je možda kompromitovan.
+          <strong>Ako nisi ti napravio ovu izmenu,</strong> kontaktiraj nas odmah — tvoj nalog je
+          možda kompromitovan.
         </Text>
       </Section>
     </EmailLayout>

@@ -1,7 +1,7 @@
-import { db } from "@/lib/db";
-import { transcodeVideo, probe } from "./transcode";
 import path from "node:path";
+import { db } from "@/lib/db";
 import { MEDIA_PATHS } from "./paths";
+import { probe, transcodeVideo } from "./transcode";
 
 const POLL_INTERVAL_MS = 5000;
 const MAX_VIDEO_DURATION_SECONDS = 60;
@@ -135,7 +135,9 @@ function decodeSourcePath(url: string): string {
 
 function emitMediaEvent(userId: string, event: string, payload: unknown) {
   // Global io is set by custom-server.ts startup
-  const io = (global as { __io?: { to: (room: string) => { emit: (ev: string, data: unknown) => void } } }).__io;
+  const io = (
+    global as { __io?: { to: (room: string) => { emit: (ev: string, data: unknown) => void } } }
+  ).__io;
   if (!io) return;
   io.to(`user:${userId}`).emit(event, payload);
 }

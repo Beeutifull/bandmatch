@@ -1,13 +1,16 @@
 "use client";
 
+import { Check, X } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import { useRouter } from "next/navigation";
+import { upsertMusicianProfile } from "@/actions/profile";
+import { AudioPlayer } from "@/components/profile/audio-player";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { FileUpload } from "@/components/ui/file-upload";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Badge } from "@/components/ui/badge";
 import {
   Select,
   SelectContent,
@@ -15,10 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Check, X } from "lucide-react";
-import { upsertMusicianProfile } from "@/actions/profile";
-import { FileUpload } from "@/components/ui/file-upload";
-import { AudioPlayer } from "@/components/profile/audio-player";
+import { Textarea } from "@/components/ui/textarea";
 
 interface MusicianFormProps {
   genres: { id: string; name: string; slug: string }[];
@@ -99,36 +99,28 @@ export function MusicianForm({
 
   // Basic info
   const [bio, setBio] = useState(existing?.bio ?? "");
-  const [experienceLevel, setExperienceLevel] = useState(
-    existing?.experienceLevel ?? ""
-  );
+  const [experienceLevel, setExperienceLevel] = useState(existing?.experienceLevel ?? "");
   const [city, setCity] = useState(existing?.city ?? "");
 
   // Instruments
-  const [selectedInstruments, setSelectedInstruments] = useState<
-    InstrumentEntry[]
-  >(
+  const [selectedInstruments, setSelectedInstruments] = useState<InstrumentEntry[]>(
     existing?.instruments.map((i) => ({
       instrumentId: i.instrumentId,
       skillLevel: i.skillLevel,
       isPrimary: i.isPrimary,
-    })) ?? []
+    })) ?? [],
   );
   const [newInstrumentId, setNewInstrumentId] = useState("");
   const [newSkillLevel, setNewSkillLevel] = useState("INTERMEDIATE");
 
   // Genres
   const [selectedGenreIds, setSelectedGenreIds] = useState<string[]>(
-    existing?.genres.map((g) => g.genreId) ?? []
+    existing?.genres.map((g) => g.genreId) ?? [],
   );
 
   // Preferences
-  const [lookingFor, setLookingFor] = useState<string[]>(
-    existing?.lookingFor ?? []
-  );
-  const [availableDays, setAvailableDays] = useState<number[]>(
-    existing?.availableDays ?? []
-  );
+  const [lookingFor, setLookingFor] = useState<string[]>(existing?.lookingFor ?? []);
+  const [availableDays, setAvailableDays] = useState<number[]>(existing?.availableDays ?? []);
   const [influences, setInfluences] = useState(existing?.influences ?? "");
   const [equipment, setEquipment] = useState(existing?.equipment ?? "");
 
@@ -140,14 +132,12 @@ export function MusicianForm({
       url: m.url,
       title: m.title ?? "",
       type: m.type as "AUDIO" | "VIDEO" | "IMAGE",
-    })) ?? []
+    })) ?? [],
   );
 
   // Links
   const [websiteUrl, setWebsiteUrl] = useState(existing?.websiteUrl ?? "");
-  const [instagramHandle, setInstagramHandle] = useState(
-    existing?.instagramHandle ?? ""
-  );
+  const [instagramHandle, setInstagramHandle] = useState(existing?.instagramHandle ?? "");
   const [youtubeUrl, setYoutubeUrl] = useState(existing?.youtubeUrl ?? "");
   const [phone, setPhone] = useState(existing?.phone ?? "");
 
@@ -157,12 +147,9 @@ export function MusicianForm({
     if (bio.length < 10) newErrors.bio = "Bio mora imati bar 10 karaktera";
     if (!experienceLevel) newErrors.experienceLevel = "Izaberite nivo iskustva";
     if (city.length < 2) newErrors.city = "Unesite grad";
-    if (selectedInstruments.length === 0)
-      newErrors.instruments = "Izaberite bar jedan instrument";
-    if (selectedGenreIds.length === 0)
-      newErrors.genres = "Izaberite bar jedan žanr";
-    if (lookingFor.length === 0)
-      newErrors.lookingFor = "Izaberite bar jednu opciju";
+    if (selectedInstruments.length === 0) newErrors.instruments = "Izaberite bar jedan instrument";
+    if (selectedGenreIds.length === 0) newErrors.genres = "Izaberite bar jedan žanr";
+    if (lookingFor.length === 0) newErrors.lookingFor = "Izaberite bar jednu opciju";
 
     setErrors(newErrors);
 
@@ -188,8 +175,7 @@ export function MusicianForm({
 
   function addInstrument() {
     if (!newInstrumentId) return;
-    if (selectedInstruments.some((i) => i.instrumentId === newInstrumentId))
-      return;
+    if (selectedInstruments.some((i) => i.instrumentId === newInstrumentId)) return;
 
     setSelectedInstruments((prev) => [
       ...prev,
@@ -223,15 +209,13 @@ export function MusicianForm({
       prev.map((i) => ({
         ...i,
         isPrimary: i.instrumentId === instrumentId,
-      }))
+      })),
     );
   }
 
   function toggleGenre(genreId: string) {
     setSelectedGenreIds((prev) =>
-      prev.includes(genreId)
-        ? prev.filter((id) => id !== genreId)
-        : [...prev, genreId]
+      prev.includes(genreId) ? prev.filter((id) => id !== genreId) : [...prev, genreId],
     );
     setErrors((prev) => {
       const next = { ...prev };
@@ -242,9 +226,7 @@ export function MusicianForm({
 
   function toggleLookingFor(value: string) {
     setLookingFor((prev) =>
-      prev.includes(value)
-        ? prev.filter((v) => v !== value)
-        : [...prev, value]
+      prev.includes(value) ? prev.filter((v) => v !== value) : [...prev, value],
     );
     setErrors((prev) => {
       const next = { ...prev };
@@ -255,7 +237,7 @@ export function MusicianForm({
 
   function toggleDay(day: number) {
     setAvailableDays((prev) =>
-      prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day]
+      prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day],
     );
   }
 
@@ -325,9 +307,7 @@ export function MusicianForm({
     <div className="space-y-6">
       {/* Section 1: Profilna slika */}
       <div id="avatar" className="bg-card border border-border rounded-2xl p-6">
-        <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-          📸 Profilna slika
-        </h2>
+        <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">📸 Profilna slika</h2>
         <FileUpload
           type="avatar"
           preview={avatarUrl || userImage || undefined}
@@ -350,18 +330,13 @@ export function MusicianForm({
               onChange={(e) => setBio(e.target.value)}
               rows={4}
             />
-            {errors.bio && (
-              <p className="text-sm text-destructive">{errors.bio}</p>
-            )}
+            {errors.bio && <p className="text-sm text-destructive">{errors.bio}</p>}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="experienceLevel">Nivo iskustva</Label>
-              <Select
-                value={experienceLevel}
-                onValueChange={setExperienceLevel}
-              >
+              <Select value={experienceLevel} onValueChange={setExperienceLevel}>
                 <SelectTrigger id="experienceLevel">
                   <SelectValue placeholder="Izaberite nivo" />
                 </SelectTrigger>
@@ -374,9 +349,7 @@ export function MusicianForm({
                 </SelectContent>
               </Select>
               {errors.experienceLevel && (
-                <p className="text-sm text-destructive">
-                  {errors.experienceLevel}
-                </p>
+                <p className="text-sm text-destructive">{errors.experienceLevel}</p>
               )}
             </div>
             <div className="space-y-2">
@@ -387,9 +360,7 @@ export function MusicianForm({
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
               />
-              {errors.city && (
-                <p className="text-sm text-destructive">{errors.city}</p>
-              )}
+              {errors.city && <p className="text-sm text-destructive">{errors.city}</p>}
             </div>
           </div>
         </div>
@@ -397,28 +368,18 @@ export function MusicianForm({
 
       {/* Section 3: Instrumenti */}
       <div id="instruments" className="bg-card border border-border rounded-2xl p-6">
-        <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-          🎸 Instrumenti
-        </h2>
+        <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">🎸 Instrumenti</h2>
         <div className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-3 items-end">
             <div className="space-y-2">
               <Label>Instrument</Label>
-              <Select
-                value={newInstrumentId}
-                onValueChange={setNewInstrumentId}
-              >
+              <Select value={newInstrumentId} onValueChange={setNewInstrumentId}>
                 <SelectTrigger>
                   <SelectValue placeholder="Izaberite instrument" />
                 </SelectTrigger>
                 <SelectContent>
                   {instruments
-                    .filter(
-                      (inst) =>
-                        !selectedInstruments.some(
-                          (s) => s.instrumentId === inst.id
-                        )
-                    )
+                    .filter((inst) => !selectedInstruments.some((s) => s.instrumentId === inst.id))
                     .map((inst) => (
                       <SelectItem key={inst.id} value={inst.id}>
                         {inst.icon ? `${inst.icon} ` : ""}
@@ -443,18 +404,12 @@ export function MusicianForm({
                 </SelectContent>
               </Select>
             </div>
-            <Button
-              type="button"
-              onClick={addInstrument}
-              disabled={!newInstrumentId}
-            >
+            <Button type="button" onClick={addInstrument} disabled={!newInstrumentId}>
               Dodaj
             </Button>
           </div>
 
-          {errors.instruments && (
-            <p className="text-sm text-destructive">{errors.instruments}</p>
-          )}
+          {errors.instruments && <p className="text-sm text-destructive">{errors.instruments}</p>}
 
           {selectedInstruments.length > 0 && (
             <div className="space-y-2">
@@ -470,8 +425,7 @@ export function MusicianForm({
                       onClick={() => setPrimaryInstrument(inst.instrumentId)}
                       title="Kliknite da označite kao primarni"
                     >
-                      {getInstrumentName(inst.instrumentId)} (
-                      {getSkillLabel(inst.skillLevel)})
+                      {getInstrumentName(inst.instrumentId)} ({getSkillLabel(inst.skillLevel)})
                       {inst.isPrimary && " *"}
                     </span>
                     <button
@@ -486,8 +440,7 @@ export function MusicianForm({
                 ))}
               </div>
               <p className="text-xs text-muted-foreground">
-                Kliknite na instrument da ga označite kao primarni. * =
-                primarni
+                Kliknite na instrument da ga označite kao primarni. * = primarni
               </p>
             </div>
           )}
@@ -496,22 +449,14 @@ export function MusicianForm({
 
       {/* Section 4: Žanrovi */}
       <div id="genres" className="bg-card border border-border rounded-2xl p-6">
-        <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-          🎵 Žanrovi
-        </h2>
+        <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">🎵 Žanrovi</h2>
         <div className="space-y-4">
-          {errors.genres && (
-            <p className="text-sm text-destructive">{errors.genres}</p>
-          )}
+          {errors.genres && <p className="text-sm text-destructive">{errors.genres}</p>}
           <div className="flex flex-wrap gap-2">
             {genres.map((genre) => (
               <Badge
                 key={genre.id}
-                variant={
-                  selectedGenreIds.includes(genre.id)
-                    ? "default"
-                    : "secondary"
-                }
+                variant={selectedGenreIds.includes(genre.id) ? "default" : "secondary"}
                 className={`cursor-pointer px-3 py-1.5 text-sm transition-all ${
                   selectedGenreIds.includes(genre.id)
                     ? "bg-primary text-primary-foreground hover:bg-primary/90"
@@ -524,24 +469,18 @@ export function MusicianForm({
             ))}
           </div>
           {selectedGenreIds.length > 0 && (
-            <p className="text-sm text-muted-foreground">
-              Izabrano: {selectedGenreIds.length}
-            </p>
+            <p className="text-sm text-muted-foreground">Izabrano: {selectedGenreIds.length}</p>
           )}
         </div>
       </div>
 
       {/* Section 5: Preferencije */}
       <div id="preferences" className="bg-card border border-border rounded-2xl p-6">
-        <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-          ⚙️ Preferencije
-        </h2>
+        <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">⚙️ Preferencije</h2>
         <div className="space-y-6">
           <div className="space-y-3">
             <Label>Tražim</Label>
-            {errors.lookingFor && (
-              <p className="text-sm text-destructive">{errors.lookingFor}</p>
-            )}
+            {errors.lookingFor && <p className="text-sm text-destructive">{errors.lookingFor}</p>}
             <div className="flex flex-wrap gap-2">
               {LOOKING_FOR_OPTIONS.map((opt) => (
                 <button
@@ -606,9 +545,7 @@ export function MusicianForm({
 
       {/* Section 6: Mediji */}
       <div id="media" className="bg-card border border-border rounded-2xl p-6">
-        <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-          🎧 Mediji
-        </h2>
+        <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">🎧 Mediji</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
           <div>
             <h3 className="font-medium text-sm mb-2">Audio snimci</h3>
@@ -692,9 +629,7 @@ export function MusicianForm({
 
       {/* Section 7: Linkovi */}
       <div id="links" className="bg-card border border-border rounded-2xl p-6">
-        <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-          🔗 Linkovi
-        </h2>
+        <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">🔗 Linkovi</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-2">
             <Label htmlFor="phone">Telefon</Label>

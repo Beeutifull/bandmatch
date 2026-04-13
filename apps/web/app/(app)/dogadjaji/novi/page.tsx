@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
 import { toast } from "sonner";
+import { createEvent } from "@/actions/events";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
   SelectContent,
@@ -13,7 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { createEvent } from "@/actions/events";
+import { Textarea } from "@/components/ui/textarea";
 
 const EVENT_TYPE_OPTIONS = [
   { value: "JAM_SESSION", label: "Jam Session" },
@@ -42,9 +42,7 @@ export default function NewEventPage() {
       endsAt: formData.get("endsAt")
         ? new Date(formData.get("endsAt") as string).toISOString()
         : undefined,
-      maxAttendees: formData.get("maxAttendees")
-        ? Number(formData.get("maxAttendees"))
-        : undefined,
+      maxAttendees: formData.get("maxAttendees") ? Number(formData.get("maxAttendees")) : undefined,
     };
 
     startTransition(async () => {
@@ -157,9 +155,7 @@ export default function NewEventPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="maxAttendees">
-                Maks. broj učesnika (opciono)
-              </Label>
+              <Label htmlFor="maxAttendees">Maks. broj učesnika (opciono)</Label>
               <Input
                 id="maxAttendees"
                 name="maxAttendees"

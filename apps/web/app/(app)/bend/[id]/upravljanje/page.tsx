@@ -1,19 +1,15 @@
+import { Mail, Settings, Users } from "lucide-react";
+import Link from "next/link";
 import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
-import { db } from "@/lib/db";
 import { getBand } from "@/actions/band";
 import { getGenres, getInstruments } from "@/actions/profile";
 import { BandForm } from "@/components/band/band-form";
 import { MemberList } from "@/components/band/member-list";
+import { auth } from "@/lib/auth";
+import { db } from "@/lib/db";
 import { DeleteBandButton } from "./delete-band-button";
-import { Users, Mail, Settings } from "lucide-react";
-import Link from "next/link";
 
-export default async function BandManagePage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default async function BandManagePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const session = await auth();
   if (!session?.user?.id) redirect("/prijava");
@@ -61,10 +57,7 @@ export default async function BandManagePage({
   return (
     <div className="max-w-3xl mx-auto space-y-8 pb-12">
       <div className="flex items-center gap-2">
-        <Link
-          href={`/bend/${id}`}
-          className="text-sm text-muted-foreground hover:text-primary"
-        >
+        <Link href={`/bend/${id}`} className="text-sm text-muted-foreground hover:text-primary">
           {band.name}
         </Link>
         <span className="text-muted-foreground">/</span>
@@ -78,12 +71,7 @@ export default async function BandManagePage({
 
       {/* Band edit form */}
       <section>
-        <BandForm
-          genres={genres}
-          instruments={instruments}
-          existing={existing}
-          bandId={id}
-        />
+        <BandForm genres={genres} instruments={instruments} existing={existing} bandId={id} />
       </section>
 
       {/* Members */}
@@ -107,9 +95,7 @@ export default async function BandManagePage({
           Poslate pozivnice ({pendingInvites.length})
         </h2>
         {pendingInvites.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            Nema aktivnih pozivnica.
-          </p>
+          <p className="text-sm text-muted-foreground">Nema aktivnih pozivnica.</p>
         ) : (
           <div className="space-y-2">
             {pendingInvites.map((invite) => (
@@ -118,9 +104,7 @@ export default async function BandManagePage({
                 className="flex items-center justify-between rounded-xl border border-border p-3"
               >
                 <div>
-                  <p className="font-medium text-sm">
-                    {invite.invitedUser.name}
-                  </p>
+                  <p className="font-medium text-sm">{invite.invitedUser.name}</p>
                   <p className="text-xs text-muted-foreground">
                     Poslao: {invite.invitedBy.name} &middot;{" "}
                     {new Date(invite.createdAt).toLocaleDateString("sr-Latn")}
@@ -137,12 +121,9 @@ export default async function BandManagePage({
 
       {/* Delete band */}
       <section className="bg-card border border-destructive/30 rounded-2xl p-6 space-y-4">
-        <h2 className="text-lg font-semibold text-destructive">
-          Opasna zona
-        </h2>
+        <h2 className="text-lg font-semibold text-destructive">Opasna zona</h2>
         <p className="text-sm text-muted-foreground">
-          Brisanje benda je trajno i ne moze se ponistiti. Svi clanovi ce biti
-          uklonjeni.
+          Brisanje benda je trajno i ne moze se ponistiti. Svi clanovi ce biti uklonjeni.
         </p>
         <DeleteBandButton bandId={id} bandName={band.name} />
       </section>

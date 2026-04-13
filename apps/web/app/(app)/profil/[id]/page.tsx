@@ -1,18 +1,18 @@
+import { ArrowLeft, Camera, MessageCircle, User } from "lucide-react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPublicProfile } from "@/actions/profile";
-import { isProfileSaved } from "@/actions/saved";
 import { hasReviewed } from "@/actions/reviews";
-import { auth } from "@/lib/auth";
-import { UserAvatar } from "@/components/shared/user-avatar";
-import { Button } from "@/components/ui/button";
+import { isProfileSaved } from "@/actions/saved";
+import { InviteButton } from "@/components/band/invite-button";
 import { AudioPlayer } from "@/components/profile/audio-player";
 import { MediaShowcase } from "@/components/profile/media-showcase";
-import { SaveButton } from "@/components/profile/save-button";
-import { ReviewForm } from "@/components/profile/review-form";
 import { ReportButton } from "@/components/profile/report-button";
-import { InviteButton } from "@/components/band/invite-button";
-import Link from "next/link";
-import { ArrowLeft, Camera, MessageCircle, User } from "lucide-react";
+import { ReviewForm } from "@/components/profile/review-form";
+import { SaveButton } from "@/components/profile/save-button";
+import { UserAvatar } from "@/components/shared/user-avatar";
+import { Button } from "@/components/ui/button";
+import { auth } from "@/lib/auth";
 
 export default async function ProfilePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -31,7 +31,10 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
 
   return (
     <div className="space-y-6 pb-12">
-      <Link href="/pretraga" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary mb-4">
+      <Link
+        href="/pretraga"
+        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary mb-4"
+      >
         <ArrowLeft className="h-4 w-4" /> Nazad na pretragu
       </Link>
 
@@ -69,7 +72,10 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
               <div className="flex items-center gap-2">
                 <h1 className="font-bold text-xl">{user.name}</h1>
                 {user.schoolVerification && (
-                  <span className="bg-[#e7c021] text-white rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold shrink-0" title={user.schoolVerification.school.name}>
+                  <span
+                    className="bg-[#e7c021] text-white rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold shrink-0"
+                    title={user.schoolVerification.school.name}
+                  >
                     &#10003;
                   </span>
                 )}
@@ -90,7 +96,10 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
                   </span>
                 ))}
                 {isOwnProfile && (
-                  <Link href="/profil/izmeni#instruments" className="text-xs text-primary hover:underline">
+                  <Link
+                    href="/profil/izmeni#instruments"
+                    className="text-xs text-primary hover:underline"
+                  >
                     Izmeni
                   </Link>
                 )}
@@ -107,7 +116,10 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
                   </span>
                 ))}
                 {isOwnProfile && (
-                  <Link href="/profil/izmeni#genres" className="text-xs text-primary hover:underline ml-2">
+                  <Link
+                    href="/profil/izmeni#genres"
+                    className="text-xs text-primary hover:underline ml-2"
+                  >
                     Izmeni
                   </Link>
                 )}
@@ -125,7 +137,10 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
               {!isOwnProfile && <ReportButton reportedId={user.id} />}
               <SaveButton userId={user.id} initialSaved={saved} />
               <Button asChild className="bg-accent text-accent-foreground font-semibold rounded-xl">
-                <Link href={`/poruke?to=${user.id}`}><MessageCircle className="h-4 w-4 mr-1.5 inline" />Pošalji poruku</Link>
+                <Link href={`/poruke?to=${user.id}`}>
+                  <MessageCircle className="h-4 w-4 mr-1.5 inline" />
+                  Pošalji poruku
+                </Link>
               </Button>
             </div>
           </div>
@@ -135,10 +150,12 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
       {/* Bio */}
       <div className="bg-card border border-border rounded-2xl p-6">
         <h2 className="text-lg font-semibold mb-3 flex items-center gap-2">
-          <User className="h-4 w-4" />
-          O meni
+          <User className="h-4 w-4" />O meni
           {isOwnProfile && (
-            <Link href="/profil/izmeni#basic" className="ml-auto text-xs text-primary hover:underline font-normal">
+            <Link
+              href="/profil/izmeni#basic"
+              className="ml-auto text-xs text-primary hover:underline font-normal"
+            >
               Izmeni
             </Link>
           )}
@@ -149,8 +166,13 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
       {/* Media showcase (video + image) */}
       {user.media.length === 0 && isOwnProfile && (
         <div className="bg-card border border-border rounded-2xl p-6 text-center">
-          <p className="text-muted-foreground text-sm mb-3">Nemas snimke. Dodaj audio ili video da pokazes sta znas.</p>
-          <Link href="/profil/izmeni#media" className="text-sm text-primary hover:underline font-medium">
+          <p className="text-muted-foreground text-sm mb-3">
+            Nemas snimke. Dodaj audio ili video da pokazes sta znas.
+          </p>
+          <Link
+            href="/profil/izmeni#media"
+            className="text-sm text-primary hover:underline font-medium"
+          >
             Dodaj snimak &rarr;
           </Link>
         </div>
@@ -190,9 +212,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
                   <span className="font-bold">{review.reviewer.name}</span>
                   <span className="text-[#e7c021]">{"\u2605".repeat(review.rating)}</span>
                 </div>
-                {review.text && (
-                  <p className="text-sm mt-1 text-muted-foreground">{review.text}</p>
-                )}
+                {review.text && <p className="text-sm mt-1 text-muted-foreground">{review.text}</p>}
               </div>
             ))}
           </div>
@@ -200,9 +220,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
       )}
 
       {/* Review Form */}
-      {!isOwnProfile && !alreadyReviewed && (
-        <ReviewForm reviewedId={user.id} />
-      )}
+      {!isOwnProfile && !alreadyReviewed && <ReviewForm reviewedId={user.id} />}
     </div>
   );
 }

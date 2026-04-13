@@ -14,9 +14,7 @@ function buildIdentifier(type: TokenType, email: string): string {
   return `${type}:${email.toLowerCase()}`;
 }
 
-function parseIdentifier(
-  identifier: string,
-): { type: string; email: string } | null {
+function parseIdentifier(identifier: string): { type: string; email: string } | null {
   const colonIdx = identifier.indexOf(":");
   if (colonIdx < 0) return null;
   return {
@@ -41,10 +39,7 @@ export async function createToken(
   return token;
 }
 
-export async function consumeToken(
-  type: TokenType,
-  token: string,
-): Promise<string | null> {
+export async function consumeToken(type: TokenType, token: string): Promise<string | null> {
   const record = await db.verificationToken.findUnique({
     where: { token },
   });
@@ -65,10 +60,7 @@ export async function consumeToken(
   return parsed.email;
 }
 
-export async function invalidateTokens(
-  type: TokenType,
-  email: string,
-): Promise<void> {
+export async function invalidateTokens(type: TokenType, email: string): Promise<void> {
   const identifier = buildIdentifier(type, email);
   await db.verificationToken.deleteMany({ where: { identifier } });
 }
@@ -80,10 +72,7 @@ export async function invalidateTokens(
  *
  * Vraća email ako je token validan (postoji, pravi tip, nije istekao), inače null.
  */
-export async function peekToken(
-  type: TokenType,
-  token: string,
-): Promise<string | null> {
+export async function peekToken(type: TokenType, token: string): Promise<string | null> {
   const record = await db.verificationToken.findUnique({
     where: { token },
   });

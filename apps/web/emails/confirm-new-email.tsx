@@ -13,17 +13,15 @@ export function ConfirmNewEmail({ name, confirmUrl }: ConfirmNewEmailProps) {
       <Heading style={heading}>Potvrdi novu email adresu</Heading>
       <Text style={paragraph}>Zdravo {name},</Text>
       <Text style={paragraph}>
-        Zatražio si promenu email adrese na svom BandMatch nalogu. Klikni na
-        dugme ispod da potvrdiš novu adresu.
+        Zatražio si promenu email adrese na svom BandMatch nalogu. Klikni na dugme ispod da potvrdiš
+        novu adresu.
       </Text>
       <Section style={buttonWrap}>
         <EmailButton href={confirmUrl}>Potvrdi novi email</EmailButton>
       </Section>
       <Text style={paragraph}>Ako dugme ne radi, kopiraj ovaj link:</Text>
       <Text style={link}>{confirmUrl}</Text>
-      <Text style={hint}>
-        Link važi 24 sata. Stara adresa ostaje aktivna dok ne potvrdiš novu.
-      </Text>
+      <Text style={hint}>Link važi 24 sata. Stara adresa ostaje aktivna dok ne potvrdiš novu.</Text>
     </EmailLayout>
   );
 }

@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import { useSession } from "next-auth/react";
-import { getSocket } from "@/lib/socket-client";
-import { sendMessage } from "@/actions/messages";
-import { MessageBubble } from "./message-bubble";
 import { Send } from "lucide-react";
+import { useSession } from "next-auth/react";
+import { useEffect, useRef, useState } from "react";
+import { sendMessage } from "@/actions/messages";
+import { getSocket } from "@/lib/socket-client";
+import { MessageBubble } from "./message-bubble";
 
 interface Message {
   id: string;
@@ -80,9 +80,7 @@ export function ChatWindow({ conversationId, initialMessages }: ChatWindowProps)
       {/* Messages area */}
       <div ref={scrollContainerRef} className="flex-1 overflow-y-auto p-4 space-y-1">
         {messages.length === 0 ? (
-          <p className="text-center text-muted-foreground py-8 text-sm">
-            Započni konverzaciju!
-          </p>
+          <p className="text-center text-muted-foreground py-8 text-sm">Započni konverzaciju!</p>
         ) : (
           messages.map((msg) => (
             <MessageBubble

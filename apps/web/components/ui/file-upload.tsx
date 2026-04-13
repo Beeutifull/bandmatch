@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useRef } from "react";
-import { Upload, X, Loader2 } from "lucide-react";
+import { Loader2, Upload, X } from "lucide-react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 
 interface FileUploadProps {
@@ -119,9 +119,7 @@ export function FileUpload({ type, onUpload, accept, label, className, preview }
             <div className="flex flex-col items-center gap-2">
               <Upload className="h-8 w-8 text-muted-foreground" />
               <span className="text-sm font-medium">{label || LABEL_MAP[type]}</span>
-              <span className="text-xs text-muted-foreground">
-                Klikni ili prevuci fajl ovde
-              </span>
+              <span className="text-xs text-muted-foreground">Klikni ili prevuci fajl ovde</span>
             </div>
           )}
         </button>

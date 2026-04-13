@@ -1,8 +1,8 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { revalidatePath } from "next/cache";
 import { createNotification } from "./notifications";
 
 export async function getSchoolBySlug(slug: string) {
@@ -68,7 +68,7 @@ export async function verifyStudentCode(code: string) {
     "SCHOOL_VERIFIED",
     `Verifikacija uspešna — ${school.name}`,
     "Tvoj profil je sada verifikovan. Badge je dodat.",
-    `/profil/${session.user.id}`
+    `/profil/${session.user.id}`,
   );
 
   revalidatePath(`/profil/${session.user.id}`);

@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { GraduationCap, Heart, Info, MapPin, Music, Star } from "lucide-react";
 import Link from "next/link";
-import { Heart, MapPin, Music, Star, GraduationCap, Info } from "lucide-react";
+import { useState } from "react";
 import { UserAvatar } from "@/components/shared/user-avatar";
 
 interface MusicianCardProps {
@@ -55,9 +55,7 @@ export function MusicianCard({
         >
           <Heart
             className={`h-4 w-4 transition-colors ${
-              saved
-                ? "fill-destructive text-destructive"
-                : "text-muted-foreground"
+              saved ? "fill-destructive text-destructive" : "text-muted-foreground"
             }`}
           />
         </button>
@@ -132,14 +130,15 @@ export function MusicianCard({
                 <Star className="h-3 w-3" /> Podudaranje
                 <Info className="h-3 w-3" />
               </span>
-              <span className="text-xs font-semibold">
-                {matchScore}%
-              </span>
+              <span className="text-xs font-semibold">{matchScore}%</span>
             </div>
             {/* Tooltip */}
             <div className="absolute bottom-full left-0 right-0 mb-2 p-3 bg-popover border border-border rounded-xl shadow-lg text-xs text-muted-foreground hidden group-hover/match:block z-20">
               <p className="font-medium text-foreground mb-1">Šta znači podudaranje?</p>
-              <p>Pokazuje koliko vam se poklapaju žanrovi, instrumenti, lokacija i iskustvo. Što je veći procenat, veća je šansa za uspešnu saradnju.</p>
+              <p>
+                Pokazuje koliko vam se poklapaju žanrovi, instrumenti, lokacija i iskustvo. Što je
+                veći procenat, veća je šansa za uspešnu saradnju.
+              </p>
             </div>
             <div className="h-1.5 w-full rounded-full bg-secondary overflow-hidden">
               <div

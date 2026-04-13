@@ -1,8 +1,11 @@
 "use client";
 
+import { Calendar, LayoutDashboard, MessageCircle, Search } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useSession, signOut } from "next-auth/react";
+import { signOut, useSession } from "next-auth/react";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { UserAvatar } from "@/components/shared/user-avatar";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -11,11 +14,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { UserAvatar } from "@/components/shared/user-avatar";
 import { MobileNav } from "./mobile-nav";
 import { NotificationBell } from "./notification-bell";
-import { ThemeToggle } from "@/components/layout/theme-toggle";
-import { LayoutDashboard, Search, MessageCircle, Calendar } from "lucide-react";
 
 const navLinks = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -33,10 +33,21 @@ export function Navbar() {
       <div className="flex h-14 items-center px-5 bg-card/80 backdrop-blur-xl border border-border/50 rounded-2xl shadow-lg shadow-background/50">
         <Link href="/" className="mr-6 flex items-center space-x-2">
           <svg viewBox="0 0 28 28" className="h-7 w-7" fill="none">
-            <rect width="28" height="28" rx="7" fill="url(#logo-grad)"/>
-            <path d="M9 20V13l5-3.5 5 3.5v7" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
-            <circle cx="14" cy="15" r="2.5" stroke="white" strokeWidth="1.8"/>
-            <defs><linearGradient id="logo-grad" x1="0" y1="0" x2="28" y2="28"><stop stopColor="#9d44cc"/><stop offset="1" stopColor="#7c3aed"/></linearGradient></defs>
+            <rect width="28" height="28" rx="7" fill="url(#logo-grad)" />
+            <path
+              d="M9 20V13l5-3.5 5 3.5v7"
+              stroke="white"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <circle cx="14" cy="15" r="2.5" stroke="white" strokeWidth="1.8" />
+            <defs>
+              <linearGradient id="logo-grad" x1="0" y1="0" x2="28" y2="28">
+                <stop stopColor="#9d44cc" />
+                <stop offset="1" stopColor="#7c3aed" />
+              </linearGradient>
+            </defs>
           </svg>
           <span className="text-xl font-bold">BandMatch</span>
         </Link>

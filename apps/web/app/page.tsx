@@ -1,6 +1,6 @@
+import { ArrowRight, GraduationCap, Music2, Users } from "lucide-react";
 import Link from "next/link";
 import { db } from "@/lib/db";
-import { Users, Music2, GraduationCap, ArrowRight } from "lucide-react";
 
 export default async function HomePage() {
   const [musicianCount, bandCount, schoolCount] = await Promise.all([
@@ -36,7 +36,8 @@ export default async function HomePage() {
             </h1>
 
             <p className="text-lg text-white/55 leading-relaxed mb-10 max-w-lg">
-              Prva platforma za povezivanje muzičara u Srbiji. Od škole pevanja do bine — sve počinje ovde.
+              Prva platforma za povezivanje muzičara u Srbiji. Od škole pevanja do bine — sve
+              počinje ovde.
             </p>
 
             <div className="flex flex-wrap gap-4">
@@ -107,17 +108,23 @@ export default async function HomePage() {
         <div className="max-w-4xl mx-auto flex justify-center gap-12 md:gap-20 py-10 px-6">
           <div className="text-center">
             <Users className="h-5 w-5 text-muted-foreground mx-auto mb-1" />
-            <div className="text-3xl md:text-4xl font-bold text-primary tracking-tight">{musicianCount}</div>
+            <div className="text-3xl md:text-4xl font-bold text-primary tracking-tight">
+              {musicianCount}
+            </div>
             <div className="text-sm text-muted-foreground mt-1 font-medium">Muzičara</div>
           </div>
           <div className="text-center">
             <Music2 className="h-5 w-5 text-muted-foreground mx-auto mb-1" />
-            <div className="text-3xl md:text-4xl font-bold text-primary tracking-tight">{bandCount}</div>
+            <div className="text-3xl md:text-4xl font-bold text-primary tracking-tight">
+              {bandCount}
+            </div>
             <div className="text-sm text-muted-foreground mt-1 font-medium">Bendova</div>
           </div>
           <div className="text-center">
             <GraduationCap className="h-5 w-5 text-muted-foreground mx-auto mb-1" />
-            <div className="text-3xl md:text-4xl font-bold text-[#88cb10] tracking-tight">{schoolCount}</div>
+            <div className="text-3xl md:text-4xl font-bold text-[#88cb10] tracking-tight">
+              {schoolCount}
+            </div>
             <div className="text-sm text-muted-foreground mt-1 font-medium">Partner škola</div>
           </div>
         </div>
@@ -172,12 +179,47 @@ export default async function HomePage() {
           </p>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {[
-              { name: "Ana Petrović", city: "Beograd", role: "Vokal", genres: ["Pop", "R&B"], grad: "from-[#9d44cc] to-[#c36fef]", match: 87, verified: true },
-              { name: "Marko Đorđević", city: "Novi Sad", role: "Gitara", genres: ["Rock", "Blues"], grad: "from-[#2563eb] to-[#7c3aed]", match: 64, verified: false },
-              { name: "Stefan Ilić", city: "Niš", role: "Bubnjevi", genres: ["Funk", "Jazz"], grad: "from-[#dc2626] to-[#f97316]", match: 45, verified: false },
-              { name: "Jelena Marić", city: "Beograd", role: "Klavir", genres: ["Klasična", "Jazz"], grad: "from-[#059669] to-[#88cb10]", match: 82, verified: true },
+              {
+                name: "Ana Petrović",
+                city: "Beograd",
+                role: "Vokal",
+                genres: ["Pop", "R&B"],
+                grad: "from-[#9d44cc] to-[#c36fef]",
+                match: 87,
+                verified: true,
+              },
+              {
+                name: "Marko Đorđević",
+                city: "Novi Sad",
+                role: "Gitara",
+                genres: ["Rock", "Blues"],
+                grad: "from-[#2563eb] to-[#7c3aed]",
+                match: 64,
+                verified: false,
+              },
+              {
+                name: "Stefan Ilić",
+                city: "Niš",
+                role: "Bubnjevi",
+                genres: ["Funk", "Jazz"],
+                grad: "from-[#dc2626] to-[#f97316]",
+                match: 45,
+                verified: false,
+              },
+              {
+                name: "Jelena Marić",
+                city: "Beograd",
+                role: "Klavir",
+                genres: ["Klasična", "Jazz"],
+                grad: "from-[#059669] to-[#88cb10]",
+                match: 82,
+                verified: true,
+              },
             ].map((p) => (
-              <div key={p.name} className="bg-background border border-border rounded-2xl overflow-hidden transition-colors hover:border-primary/40">
+              <div
+                key={p.name}
+                className="bg-background border border-border rounded-2xl overflow-hidden transition-colors hover:border-primary/40"
+              >
                 <div className={`h-20 bg-gradient-to-br ${p.grad} relative`}>
                   <div className="absolute -bottom-7 left-4 w-14 h-14 rounded-full bg-card border-[3px] border-card flex items-center justify-center text-xl font-bold text-primary">
                     {p.name.charAt(0)}
@@ -187,13 +229,20 @@ export default async function HomePage() {
                   <div className="flex items-center gap-1.5">
                     <span className="font-bold text-sm">{p.name}</span>
                     {p.verified && (
-                      <span className="w-4 h-4 rounded-full bg-[#e7c021] flex items-center justify-center text-[9px] text-white">✓</span>
+                      <span className="w-4 h-4 rounded-full bg-[#e7c021] flex items-center justify-center text-[9px] text-white">
+                        ✓
+                      </span>
                     )}
                   </div>
-                  <div className="text-xs text-muted-foreground mt-0.5">{p.city} · {p.role}</div>
+                  <div className="text-xs text-muted-foreground mt-0.5">
+                    {p.city} · {p.role}
+                  </div>
                   <div className="flex gap-1 mt-2.5">
                     {p.genres.map((g) => (
-                      <span key={g} className="bg-secondary text-secondary-foreground px-2 py-0.5 rounded-md text-[10px] font-semibold">
+                      <span
+                        key={g}
+                        className="bg-secondary text-secondary-foreground px-2 py-0.5 rounded-md text-[10px] font-semibold"
+                      >
                         {g}
                       </span>
                     ))}
@@ -223,7 +272,8 @@ export default async function HomePage() {
           <div>
             <h3 className="text-white text-xl font-semibold mb-2">SuperVoice & Pegart Studio</h3>
             <p className="text-white/55 text-sm leading-relaxed">
-              Škola pevanja sa 7 programa. Jedini sertifikovani Steinberg centar u Srbiji. Studenti dobijaju verifikovan profil na BandMatch.
+              Škola pevanja sa 7 programa. Jedini sertifikovani Steinberg centar u Srbiji. Studenti
+              dobijaju verifikovan profil na BandMatch.
             </p>
             <div className="inline-flex items-center gap-1.5 bg-[rgba(231,192,33,0.15)] border border-[rgba(231,192,33,0.25)] text-[#e7c021] px-3 py-1 rounded-lg text-xs font-semibold mt-4">
               ⭐ Verifikovan partner
@@ -234,9 +284,7 @@ export default async function HomePage() {
 
       {/* ===== CTA ===== */}
       <section className="bg-card py-20 px-6 text-center">
-        <h2 className="text-3xl font-semibold tracking-tight mb-3">
-          Spreman da nađeš svoj bend?
-        </h2>
+        <h2 className="text-3xl font-semibold tracking-tight mb-3">Spreman da nađeš svoj bend?</h2>
         <p className="text-muted-foreground text-base mb-10">
           Pridruži se besplatno i poveži se sa muzičarima u tvom gradu.
         </p>

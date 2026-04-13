@@ -1,9 +1,11 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { Shield, UserMinus } from "lucide-react";
 import Link from "next/link";
-import { toast } from "sonner";
 import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { toast } from "sonner";
+import { removeMember } from "@/actions/band";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -14,8 +16,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Shield, UserMinus } from "lucide-react";
-import { removeMember } from "@/actions/band";
 
 interface Member {
   userId: string;
@@ -35,12 +35,7 @@ interface MemberListProps {
   currentUserId?: string;
 }
 
-export function MemberList({
-  members,
-  isAdmin,
-  bandId,
-  currentUserId,
-}: MemberListProps) {
+export function MemberList({ members, isAdmin, bandId, currentUserId }: MemberListProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [confirmTarget, setConfirmTarget] = useState<Member | null>(null);
@@ -62,10 +57,7 @@ export function MemberList({
     <>
       <div className="grid sm:grid-cols-2 gap-3">
         {members.map((member) => {
-          const canRemove =
-            isAdmin &&
-            member.userId !== currentUserId &&
-            member.role !== "ADMIN";
+          const canRemove = isAdmin && member.userId !== currentUserId && member.role !== "ADMIN";
 
           return (
             <div
@@ -82,13 +74,9 @@ export function MemberList({
                   className="h-10 w-10"
                 />
                 <div className="flex-1 min-w-0">
-                  <p className="font-medium text-sm truncate">
-                    {member.user.name}
-                  </p>
+                  <p className="font-medium text-sm truncate">{member.user.name}</p>
                   {member.instrument && (
-                    <p className="text-xs text-muted-foreground">
-                      {member.instrument.name}
-                    </p>
+                    <p className="text-xs text-muted-foreground">{member.instrument.name}</p>
                   )}
                 </div>
                 <span
@@ -124,27 +112,18 @@ export function MemberList({
         })}
       </div>
 
-      <Dialog
-        open={!!confirmTarget}
-        onOpenChange={(open) => !open && setConfirmTarget(null)}
-      >
+      <Dialog open={!!confirmTarget} onOpenChange={(open) => !open && setConfirmTarget(null)}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Ukloni clana</DialogTitle>
             <DialogDescription>
               Da li ste sigurni da zelite da uklonite{" "}
-              <span className="font-medium text-foreground">
-                {confirmTarget?.user.name}
-              </span>{" "}
-              iz benda? Ova akcija se ne moze ponistiti.
+              <span className="font-medium text-foreground">{confirmTarget?.user.name}</span> iz
+              benda? Ova akcija se ne moze ponistiti.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => setConfirmTarget(null)}
-              disabled={isPending}
-            >
+            <Button variant="outline" onClick={() => setConfirmTarget(null)} disabled={isPending}>
               Odustani
             </Button>
             <Button

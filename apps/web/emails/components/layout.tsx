@@ -1,13 +1,4 @@
-import {
-  Body,
-  Container,
-  Head,
-  Hr,
-  Html,
-  Preview,
-  Section,
-  Text,
-} from "@react-email/components";
+import { Body, Container, Head, Hr, Html, Preview, Section, Text } from "@react-email/components";
 import type { ReactNode } from "react";
 
 interface EmailLayoutProps {
@@ -28,9 +19,7 @@ export function EmailLayout({ preview, children }: EmailLayoutProps) {
           <Section style={content}>{children}</Section>
           <Hr style={divider} />
           <Section style={footer}>
-            <Text style={footerText}>
-              BandMatch — platforma za povezivanje muzičara u Srbiji
-            </Text>
+            <Text style={footerText}>BandMatch — platforma za povezivanje muzičara u Srbiji</Text>
             <Text style={footerSmall}>
               Ova poruka je automatski poslata. Ne odgovarajte na nju.
             </Text>
@@ -43,8 +32,7 @@ export function EmailLayout({ preview, children }: EmailLayoutProps) {
 
 const body = {
   backgroundColor: "#f5f5f7",
-  fontFamily:
-    "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+  fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
   margin: "0",
   padding: "24px 12px",
 };

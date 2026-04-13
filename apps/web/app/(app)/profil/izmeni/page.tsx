@@ -1,9 +1,9 @@
+import { redirect } from "next/navigation";
 import { getGenres, getInstruments, getMyProfile } from "@/actions/profile";
-import { MusicianForm } from "@/components/profile/musician-form";
 import { MediaShowcaseEditor } from "@/components/profile/media-showcase-editor";
+import { MusicianForm } from "@/components/profile/musician-form";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { redirect } from "next/navigation";
 
 export default async function EditProfilePage() {
   const session = await auth();

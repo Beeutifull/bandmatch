@@ -1,13 +1,13 @@
 "use client";
 
-import { useState, useTransition } from "react";
 import { Star } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
-import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { createReview } from "@/actions/reviews";
+import { useState, useTransition } from "react";
 import { toast } from "sonner";
+import { createReview } from "@/actions/reviews";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 
 interface ReviewFormProps {
   reviewedId: string;
@@ -40,9 +40,7 @@ export function ReviewForm({ reviewedId }: ReviewFormProps) {
         toast.success("Recenzija je uspešno dodata");
         setSubmitted(true);
       } catch (error) {
-        toast.error(
-          error instanceof Error ? error.message : "Greška pri dodavanju recenzije"
-        );
+        toast.error(error instanceof Error ? error.message : "Greška pri dodavanju recenzije");
       }
     });
   }

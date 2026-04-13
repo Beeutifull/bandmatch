@@ -1,11 +1,11 @@
 import { redirect } from "next/navigation";
+import { Separator } from "@/components/ui/separator";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { Separator } from "@/components/ui/separator";
-import { PasswordSection } from "./password-section";
+import { DeleteSection } from "./delete-section";
 import { EmailSection } from "./email-section";
 import { NotificationsSection } from "./notifications-section";
-import { DeleteSection } from "./delete-section";
+import { PasswordSection } from "./password-section";
 
 export default async function PodesavanjaPage() {
   const session = await auth();
@@ -29,9 +29,7 @@ export default async function PodesavanjaPage() {
     <div className="max-w-2xl mx-auto space-y-6">
       <div>
         <h1 className="text-3xl font-bold">Podešavanja</h1>
-        <p className="text-muted-foreground mt-1">
-          Upravljaj svojim nalogom i preferencijama.
-        </p>
+        <p className="text-muted-foreground mt-1">Upravljaj svojim nalogom i preferencijama.</p>
       </div>
 
       {isCredentials && <PasswordSection />}

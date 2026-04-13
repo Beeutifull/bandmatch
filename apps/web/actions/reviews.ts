@@ -1,9 +1,9 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { reviewSchema } from "@/lib/validators";
-import { revalidatePath } from "next/cache";
 import { createNotification } from "./notifications";
 
 export async function createReview(data: unknown) {
@@ -46,7 +46,7 @@ export async function createReview(data: unknown) {
     "REVIEW_RECEIVED",
     `Nova ocena (${parsed.rating}/5)`,
     parsed.text?.substring(0, 100) || "Primio si novu ocenu",
-    `/profil/${session.user.id}`
+    `/profil/${session.user.id}`,
   );
 
   revalidatePath(`/profil/${parsed.reviewedId}`);

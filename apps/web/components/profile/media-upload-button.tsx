@@ -1,10 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { Image as ImageIcon, Video } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Video, Image as ImageIcon } from "lucide-react";
 
 interface Props {
   type: "video" | "image";

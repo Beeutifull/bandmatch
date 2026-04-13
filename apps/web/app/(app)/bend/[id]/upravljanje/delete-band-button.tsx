@@ -1,8 +1,10 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
 import { toast } from "sonner";
+import { deleteBand } from "@/actions/band";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -12,8 +14,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Trash2 } from "lucide-react";
-import { deleteBand } from "@/actions/band";
 
 interface DeleteBandButtonProps {
   bandId: string;
@@ -40,11 +40,7 @@ export function DeleteBandButton({ bandId, bandName }: DeleteBandButtonProps) {
 
   return (
     <>
-      <Button
-        variant="destructive"
-        onClick={() => setOpen(true)}
-        className="rounded-xl"
-      >
+      <Button variant="destructive" onClick={() => setOpen(true)} className="rounded-xl">
         <Trash2 className="h-4 w-4 mr-1.5" />
         Obrisi bend
       </Button>
@@ -55,25 +51,15 @@ export function DeleteBandButton({ bandId, bandName }: DeleteBandButtonProps) {
             <DialogTitle>Obrisi bend</DialogTitle>
             <DialogDescription>
               Da li ste sigurni da zelite da obrisete bend{" "}
-              <span className="font-medium text-foreground">
-                &quot;{bandName}&quot;
-              </span>
-              ? Ova akcija je trajna i ne moze se ponistiti.
+              <span className="font-medium text-foreground">&quot;{bandName}&quot;</span>? Ova
+              akcija je trajna i ne moze se ponistiti.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => setOpen(false)}
-              disabled={isPending}
-            >
+            <Button variant="outline" onClick={() => setOpen(false)} disabled={isPending}>
               Odustani
             </Button>
-            <Button
-              variant="destructive"
-              onClick={handleDelete}
-              disabled={isPending}
-            >
+            <Button variant="destructive" onClick={handleDelete} disabled={isPending}>
               {isPending ? "Brisanje..." : "Obrisi"}
             </Button>
           </DialogFooter>

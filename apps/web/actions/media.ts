@@ -1,15 +1,13 @@
 "use server";
 
-import { auth } from "@/lib/auth";
-import { db } from "@/lib/db";
-import { revalidatePath } from "next/cache";
 import { unlink } from "node:fs/promises";
 import path from "node:path";
+import { revalidatePath } from "next/cache";
+import { auth } from "@/lib/auth";
+import { db } from "@/lib/db";
 import { MEDIA_PATHS } from "@/lib/media/paths";
 
-export async function deleteMedia(
-  mediaId: string,
-): Promise<{ success: true } | { error: string }> {
+export async function deleteMedia(mediaId: string): Promise<{ success: true } | { error: string }> {
   const session = await auth();
   if (!session?.user?.id) return { error: "Niste prijavljeni" };
 
@@ -45,9 +43,7 @@ export async function reorderMedia(
 
   // Update sortOrder in transaction
   await db.$transaction(
-    mediaIds.map((id, index) =>
-      db.media.update({ where: { id }, data: { sortOrder: index } }),
-    ),
+    mediaIds.map((id, index) => db.media.update({ where: { id }, data: { sortOrder: index } })),
   );
 
   revalidatePath("/profil/izmeni");
@@ -76,9 +72,7 @@ export async function setFeaturedMedia(
       where: { userId: session.user.id, featured: true },
       data: { featured: false },
     }),
-    ...(mediaId
-      ? [db.media.update({ where: { id: mediaId }, data: { featured: true } })]
-      : []),
+    ...(mediaId ? [db.media.update({ where: { id: mediaId }, data: { featured: true } })] : []),
   ]);
 
   revalidatePath("/profil/izmeni");
@@ -106,10 +100,7 @@ export async function getMediaStatus(
   };
 }
 
-async function deletePhysicalFiles(
-  url: string,
-  thumbnailUrl: string | null,
-): Promise<void> {
+async function deletePhysicalFiles(url: string, thumbnailUrl: string | null): Promise<void> {
   // URLs look like /api/uploads/<folder>/<filename>
   const urlToPath = (u: string): string | null => {
     const match = u.match(/^\/api\/uploads\/([^/]+)\/(.+)$/);

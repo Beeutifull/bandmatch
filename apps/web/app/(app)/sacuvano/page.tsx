@@ -1,9 +1,9 @@
+import { Bookmark, Search } from "lucide-react";
+import Link from "next/link";
 import { getSavedProfiles } from "@/actions/saved";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import Link from "next/link";
-import { Bookmark, Search } from "lucide-react";
 
 export default async function SavedPage() {
   const savedProfiles = await getSavedProfiles();
@@ -16,11 +16,12 @@ export default async function SavedPage() {
           <div className="rounded-full bg-muted p-6">
             <Bookmark className="h-10 w-10 text-muted-foreground" />
           </div>
-          <p className="text-lg font-medium text-muted-foreground">
-            Nemaš sačuvanih profila
-          </p>
+          <p className="text-lg font-medium text-muted-foreground">Nemaš sačuvanih profila</p>
           <Button asChild variant="outline" className="border-primary/30 text-primary">
-            <Link href="/pretraga"><Search className="h-4 w-4 mr-1.5 inline" />Pretraži muzičare</Link>
+            <Link href="/pretraga">
+              <Search className="h-4 w-4 mr-1.5 inline" />
+              Pretraži muzičare
+            </Link>
           </Button>
         </div>
       ) : (
@@ -42,24 +43,20 @@ export default async function SavedPage() {
                     fallbackClassName="rounded-xl"
                   />
                   <div className="flex-1 min-w-0">
-                    <p className="font-medium truncate">
-                      {user.name}
-                    </p>
+                    <p className="font-medium truncate">{user.name}</p>
                     <p className="text-sm text-muted-foreground">{profile.city}</p>
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-1 mt-3">
-                  {profile.genres
-                    .slice(0, 3)
-                    .map((g) => (
-                      <Badge
-                        key={g.genreId}
-                        variant="secondary"
-                        className="text-xs bg-secondary text-secondary-foreground"
-                      >
-                        {g.genre.name}
-                      </Badge>
-                    ))}
+                  {profile.genres.slice(0, 3).map((g) => (
+                    <Badge
+                      key={g.genreId}
+                      variant="secondary"
+                      className="text-xs bg-secondary text-secondary-foreground"
+                    >
+                      {g.genre.name}
+                    </Badge>
+                  ))}
                 </div>
                 <Button
                   asChild

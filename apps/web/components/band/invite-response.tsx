@@ -1,8 +1,10 @@
 "use client";
 
+import { Check, X } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import { useRouter } from "next/navigation";
+import { respondToInvite } from "@/actions/band-invite";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -12,6 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -19,9 +22,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Label } from "@/components/ui/label";
-import { Check, X } from "lucide-react";
-import { respondToInvite } from "@/actions/band-invite";
 
 interface Instrument {
   id: string;
@@ -36,11 +36,7 @@ interface InviteResponseProps {
   instruments: Instrument[];
 }
 
-export function InviteResponse({
-  inviteId,
-  bandName,
-  instruments,
-}: InviteResponseProps) {
+export function InviteResponse({ inviteId, bandName, instruments }: InviteResponseProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [showInstrumentDialog, setShowInstrumentDialog] = useState(false);
@@ -48,11 +44,7 @@ export function InviteResponse({
 
   function handleAccept() {
     startTransition(async () => {
-      const result = await respondToInvite(
-        inviteId,
-        true,
-        selectedInstrumentId || undefined
-      );
+      const result = await respondToInvite(inviteId, true, selectedInstrumentId || undefined);
       if (result?.error) {
         toast.error(result.error);
       } else {
@@ -87,12 +79,7 @@ export function InviteResponse({
           <Check className="h-4 w-4 mr-1" />
           Prihvati
         </Button>
-        <Button
-          size="sm"
-          variant="secondary"
-          onClick={handleDecline}
-          disabled={isPending}
-        >
+        <Button size="sm" variant="secondary" onClick={handleDecline} disabled={isPending}>
           <X className="h-4 w-4 mr-1" />
           Odbij
         </Button>
@@ -105,17 +92,12 @@ export function InviteResponse({
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Pridruzi se bendu &quot;{bandName}&quot;</DialogTitle>
-            <DialogDescription>
-              Izaberite instrument koji svirate u ovom bendu.
-            </DialogDescription>
+            <DialogDescription>Izaberite instrument koji svirate u ovom bendu.</DialogDescription>
           </DialogHeader>
 
           <div className="space-y-2">
             <Label>Instrument</Label>
-            <Select
-              value={selectedInstrumentId}
-              onValueChange={setSelectedInstrumentId}
-            >
+            <Select value={selectedInstrumentId} onValueChange={setSelectedInstrumentId}>
               <SelectTrigger>
                 <SelectValue placeholder="Izaberite instrument" />
               </SelectTrigger>

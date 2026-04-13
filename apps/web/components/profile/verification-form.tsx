@@ -1,9 +1,10 @@
 "use client";
 
+import { KeyRound } from "lucide-react";
 import { useState, useTransition } from "react";
+import { toast } from "sonner";
+import { verifyStudentCode } from "@/actions/school";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   Dialog,
   DialogContent,
@@ -11,9 +12,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { verifyStudentCode } from "@/actions/school";
-import { toast } from "sonner";
-import { KeyRound } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 interface VerificationFormProps {
   schoolSlug: string;
@@ -37,9 +37,7 @@ export function VerificationForm({}: VerificationFormProps) {
         setOpen(false);
         setCode("");
       } catch (error) {
-        toast.error(
-          error instanceof Error ? error.message : "Greška pri verifikaciji"
-        );
+        toast.error(error instanceof Error ? error.message : "Greška pri verifikaciji");
       }
     });
   }
@@ -47,7 +45,10 @@ export function VerificationForm({}: VerificationFormProps) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button><KeyRound className="h-4 w-4 mr-1.5" />Unesi kod</Button>
+        <Button>
+          <KeyRound className="h-4 w-4 mr-1.5" />
+          Unesi kod
+        </Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
@@ -63,11 +64,7 @@ export function VerificationForm({}: VerificationFormProps) {
               onChange={(e) => setCode(e.target.value)}
             />
           </div>
-          <Button
-            onClick={handleSubmit}
-            disabled={isPending || !code.trim()}
-            className="w-full"
-          >
+          <Button onClick={handleSubmit} disabled={isPending || !code.trim()} className="w-full">
             {isPending ? "Verifikacija..." : "Verifikuj"}
           </Button>
         </div>

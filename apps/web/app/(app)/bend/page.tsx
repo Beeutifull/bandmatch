@@ -1,6 +1,6 @@
-import { getMyBands } from "@/actions/band";
+import { Music, Plus, Shield, Users } from "lucide-react";
 import Link from "next/link";
-import { Plus, Users, Shield, Music } from "lucide-react";
+import { getMyBands } from "@/actions/band";
 import { auth } from "@/lib/auth";
 
 export default async function MyBandsPage() {
@@ -23,28 +23,21 @@ export default async function MyBandsPage() {
         <div className="flex flex-col items-center justify-center py-20 text-muted-foreground">
           <Music className="h-12 w-12 mb-4 opacity-40" />
           <p className="text-sm">Nemate jos nijedan bend.</p>
-          <Link
-            href="/bend/novi"
-            className="mt-4 text-primary hover:underline text-sm font-medium"
-          >
+          <Link href="/bend/novi" className="mt-4 text-primary hover:underline text-sm font-medium">
             Kreirajte svoj prvi bend
           </Link>
         </div>
       ) : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {bands.map((band) => {
-            const currentMember = band.members.find(
-              (m) => m.userId === session?.user?.id
-            );
+            const currentMember = band.members.find((m) => m.userId === session?.user?.id);
             const isAdmin = currentMember?.role === "ADMIN";
 
             return (
               <Link key={band.id} href={`/bend/${band.id}`}>
                 <div className="bg-card border border-border rounded-2xl hover:shadow-md transition-shadow h-full p-5 space-y-3">
                   <div className="flex items-start justify-between gap-2">
-                    <h2 className="font-semibold text-lg leading-tight">
-                      {band.name}
-                    </h2>
+                    <h2 className="font-semibold text-lg leading-tight">{band.name}</h2>
                     <span
                       className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${
                         isAdmin
@@ -62,9 +55,7 @@ export default async function MyBandsPage() {
                     </span>
                   </div>
 
-                  {band.city && (
-                    <p className="text-sm text-muted-foreground">{band.city}</p>
-                  )}
+                  {band.city && <p className="text-sm text-muted-foreground">{band.city}</p>}
 
                   {band.genres.length > 0 && (
                     <div className="flex flex-wrap gap-1.5">
@@ -87,8 +78,7 @@ export default async function MyBandsPage() {
                   <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
                     <Users className="h-3.5 w-3.5" />
                     <span>
-                      {band._count.members}{" "}
-                      {band._count.members === 1 ? "clan" : "clanova"}
+                      {band._count.members} {band._count.members === 1 ? "clan" : "clanova"}
                     </span>
                   </div>
                 </div>

@@ -1,16 +1,14 @@
 "use server";
 
+import { VerifyEmail } from "@/emails/verify-email";
 import { db } from "@/lib/db";
 import { sendEmail } from "@/lib/email";
 import { rateLimit } from "@/lib/rate-limit";
 import { consumeToken, createToken, invalidateTokens, TOKEN_TYPES } from "@/lib/tokens";
-import { VerifyEmail } from "@/emails/verify-email";
 
 const VERIFY_EXPIRY_MINUTES = 24 * 60;
 
-export type VerifyResult =
-  | { status: "success"; email: string }
-  | { status: "invalid" };
+export type VerifyResult = { status: "success"; email: string } | { status: "invalid" };
 
 export async function verifyEmailToken(token: string): Promise<VerifyResult> {
   const email = await consumeToken(TOKEN_TYPES.VERIFY_EMAIL, token);

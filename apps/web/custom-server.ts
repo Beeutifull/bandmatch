@@ -1,9 +1,9 @@
 import "./types/socket";
+import { PrismaNeon } from "@prisma/adapter-neon";
+import { PrismaClient } from "@prisma/client";
 import { createServer } from "http";
 import next from "next";
 import { Server as SocketIOServer } from "socket.io";
-import { PrismaNeon } from "@prisma/adapter-neon";
-import { PrismaClient } from "@prisma/client";
 import { startMediaWorker } from "./lib/media/worker";
 
 const dev = process.env.NODE_ENV !== "production";
@@ -14,7 +14,9 @@ const app = next({ dev, hostname, port });
 const handler = app.getRequestHandler();
 
 // Shared Prisma client for Socket.io auth checks
-const adapter = new PrismaNeon({ connectionString: process.env.DIRECT_URL || process.env.DATABASE_URL! });
+const adapter = new PrismaNeon({
+  connectionString: process.env.DIRECT_URL || process.env.DATABASE_URL!,
+});
 const socketDb = new PrismaClient({ adapter });
 
 function parseCookie(cookieStr: string, name: string): string | null {

@@ -1,13 +1,13 @@
 "use client";
 
+import { Eye, EyeOff } from "lucide-react";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
+import { changePassword } from "@/actions/settings";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { changePassword } from "@/actions/settings";
-import { Eye, EyeOff } from "lucide-react";
 
 export function PasswordSection() {
   const [current, setCurrent] = useState("");
@@ -48,9 +48,7 @@ export function PasswordSection() {
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
-            <div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">
-              {error}
-            </div>
+            <div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">{error}</div>
           )}
           <div className="space-y-2">
             <Label htmlFor="current">Trenutna lozinka</Label>
@@ -83,9 +81,7 @@ export function PasswordSection() {
               required
               disabled={isPending}
             />
-            <p className="text-xs text-muted-foreground">
-              Min 8 karaktera, veliko slovo i broj
-            </p>
+            <p className="text-xs text-muted-foreground">Min 8 karaktera, veliko slovo i broj</p>
           </div>
           <div className="space-y-2">
             <Label htmlFor="confirm">Potvrdi novu lozinku</Label>

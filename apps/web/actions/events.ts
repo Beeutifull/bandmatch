@@ -1,10 +1,10 @@
 "use server";
 
-import { db } from "@/lib/db";
-import { auth } from "@/lib/auth";
-import { eventSchema } from "@/lib/validators";
 import { revalidatePath } from "next/cache";
 import type { z } from "zod";
+import { auth } from "@/lib/auth";
+import { db } from "@/lib/db";
+import { eventSchema } from "@/lib/validators";
 import { createNotification } from "./notifications";
 
 type EventInput = z.input<typeof eventSchema>;
@@ -39,11 +39,7 @@ export async function createEvent(data: EventInput) {
   return { success: true, eventId: event.id };
 }
 
-export async function getEvents(filters?: {
-  city?: string;
-  type?: string;
-  date?: string;
-}) {
+export async function getEvents(filters?: { city?: string; type?: string; date?: string }) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const where: Record<string, any> = {
     startsAt: { gte: new Date() },
@@ -127,17 +123,20 @@ export async function toggleRSVP(eventId: string, status: "GOING" | "INTERESTED"
       select: { creatorId: true, title: true },
     });
     if (event && event.creatorId !== session.user.id) {
-      const userName = (await db.user.findUnique({
-        where: { id: session.user.id },
-        select: { name: true },
-      }))?.name || "Korisnik";
+      const userName =
+        (
+          await db.user.findUnique({
+            where: { id: session.user.id },
+            select: { name: true },
+          })
+        )?.name || "Korisnik";
 
       await createNotification(
         event.creatorId,
         "EVENT_REMINDER",
         `${userName} ${status === "GOING" ? "dolazi" : "je zainteresovan"}`,
         `Za događaj: ${event.title}`,
-        `/dogadjaji/${eventId}`
+        `/dogadjaji/${eventId}`,
       );
     }
   }

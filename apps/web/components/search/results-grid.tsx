@@ -1,11 +1,11 @@
 "use client";
 
-import { useRouter, useSearchParams, usePathname } from "next/navigation";
-import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { MusicianCard } from "@/components/profile/musician-card";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import type { BandSearchResult, MusicianSearchResult } from "@/actions/search";
 import { BandCard } from "@/components/band/band-card";
-import type { MusicianSearchResult, BandSearchResult } from "@/actions/search";
+import { MusicianCard } from "@/components/profile/musician-card";
+import { Button } from "@/components/ui/button";
 
 type ResultsGridProps =
   | { type: "musician"; data: MusicianSearchResult; matchScores?: Record<string, number> }
@@ -34,7 +34,8 @@ export function ResultsGrid(props: ResultsGridProps) {
   return (
     <div className="space-y-8">
       <p className="text-sm text-muted-foreground">
-        {props.data.total} {props.data.total === 1 ? "rezultat" : props.data.total < 5 ? "rezultata" : "rezultata"}
+        {props.data.total}{" "}
+        {props.data.total === 1 ? "rezultat" : props.data.total < 5 ? "rezultata" : "rezultata"}
       </p>
 
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

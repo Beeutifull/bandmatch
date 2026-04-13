@@ -2,10 +2,10 @@
 
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { rateLimit } from "@/lib/rate-limit";
 import { getIO } from "@/lib/socket";
 import { messageSchema } from "@/lib/validators";
 import { createNotification } from "./notifications";
-import { rateLimit } from "@/lib/rate-limit";
 
 export async function getOrCreateConversation(otherUserId: string) {
   const session = await auth();
@@ -28,10 +28,7 @@ export async function getOrCreateConversation(otherUserId: string) {
   return db.conversation.create({
     data: {
       participants: {
-        create: [
-          { userId: session.user.id },
-          { userId: otherUserId },
-        ],
+        create: [{ userId: session.user.id }, { userId: otherUserId }],
       },
     },
     include: {
@@ -102,7 +99,7 @@ export async function sendMessage(data: { conversationId: string; content: strin
       "NEW_MESSAGE",
       `Poruka od ${message.sender.name}`,
       parsed.content.substring(0, 100),
-      `/poruke/${parsed.conversationId}`
+      `/poruke/${parsed.conversationId}`,
     );
   }
 

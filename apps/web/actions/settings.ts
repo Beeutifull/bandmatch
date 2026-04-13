@@ -2,18 +2,14 @@
 
 import { randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
-import { db } from "@/lib/db";
+import { ConfirmNewEmail } from "@/emails/confirm-new-email";
+import { EmailChanged } from "@/emails/email-changed";
+import { PasswordChanged } from "@/emails/password-changed";
 import { auth, signOut } from "@/lib/auth";
+import { db } from "@/lib/db";
 import { sendEmail } from "@/lib/email";
 import { rateLimit } from "@/lib/rate-limit";
-import {
-  changePasswordSchema,
-  emailChangeSchema,
-  deleteAccountSchema,
-} from "@/lib/validators";
-import { PasswordChanged } from "@/emails/password-changed";
-import { EmailChanged } from "@/emails/email-changed";
-import { ConfirmNewEmail } from "@/emails/confirm-new-email";
+import { changePasswordSchema, deleteAccountSchema, emailChangeSchema } from "@/lib/validators";
 
 const EMAIL_CHANGE_EXPIRY_MINUTES = 24 * 60;
 
@@ -132,9 +128,7 @@ export async function requestEmailChange(
 
 // ==================== EMAIL CHANGE VERIFY ====================
 
-export type EmailChangeResult =
-  | { status: "success"; newEmail: string }
-  | { status: "invalid" };
+export type EmailChangeResult = { status: "success"; newEmail: string } | { status: "invalid" };
 
 export async function verifyEmailChange(token: string): Promise<EmailChangeResult> {
   const user = await db.user.findUnique({

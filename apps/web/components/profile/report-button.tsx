@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useTransition } from "react";
 import { Flag } from "lucide-react";
+import { useState, useTransition } from "react";
+import { toast } from "sonner";
+import { createReport } from "@/actions/reports";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import {
   Dialog,
   DialogContent,
@@ -18,8 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { createReport } from "@/actions/reports";
-import { toast } from "sonner";
+import { Textarea } from "@/components/ui/textarea";
 
 const REASONS = [
   { value: "SPAM", label: "Spam" },
@@ -57,9 +57,7 @@ export function ReportButton({ reportedId }: ReportButtonProps) {
         setReason("");
         setDetails("");
       } catch (error) {
-        toast.error(
-          error instanceof Error ? error.message : "Greška pri slanju prijave"
-        );
+        toast.error(error instanceof Error ? error.message : "Greška pri slanju prijave");
       }
     });
   }

@@ -2,11 +2,11 @@
 
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
+import { requestEmailChange } from "@/actions/settings";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { requestEmailChange } from "@/actions/settings";
 
 interface Props {
   currentEmail: string;
@@ -44,21 +44,17 @@ export function EmailSection({ currentEmail, pendingEmail }: Props) {
       <CardContent className="space-y-4">
         {pendingEmail && (
           <div className="rounded-md bg-amber-500/10 border border-amber-500/20 p-3 text-sm">
-            <p className="font-medium text-amber-900 dark:text-amber-200 mb-1">
-              Pending promena
-            </p>
+            <p className="font-medium text-amber-900 dark:text-amber-200 mb-1">Pending promena</p>
             <p className="text-amber-800 dark:text-amber-300">
-              Zahtev za promenu na <span className="font-medium">{pendingEmail}</span>{" "}
-              je poslat. Proveri inbox na toj adresi i klikni link za potvrdu.
+              Zahtev za promenu na <span className="font-medium">{pendingEmail}</span> je poslat.
+              Proveri inbox na toj adresi i klikni link za potvrdu.
             </p>
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
-            <div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">
-              {error}
-            </div>
+            <div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">{error}</div>
           )}
           <div className="space-y-2">
             <Label htmlFor="newEmail">Nova email adresa</Label>

@@ -119,11 +119,11 @@ async function main() {
 
   // City coordinates
   const cities = {
-    Beograd:    { lat: 44.787, lng: 20.457 },
+    Beograd: { lat: 44.787, lng: 20.457 },
     "Novi Sad": { lat: 45.267, lng: 19.833 },
-    Niš:        { lat: 43.321, lng: 21.896 },
+    Niš: { lat: 43.321, lng: 21.896 },
     Kragujevac: { lat: 44.012, lng: 20.926 },
-    Subotica:   { lat: 46.100, lng: 19.667 },
+    Subotica: { lat: 46.1, lng: 19.667 },
   } as const;
 
   type CityName = keyof typeof cities;
@@ -136,9 +136,15 @@ async function main() {
     city: CityName;
     bio: string;
     experienceLevel: "BEGINNER" | "INTERMEDIATE" | "ADVANCED" | "PROFESSIONAL";
-    lookingFor: Array<"BAND" | "JAM_SESSION" | "STUDIO_RECORDING" | "TEACHING" | "GIG" | "COLLABORATION">;
+    lookingFor: Array<
+      "BAND" | "JAM_SESSION" | "STUDIO_RECORDING" | "TEACHING" | "GIG" | "COLLABORATION"
+    >;
     availableDays: number[];
-    instruments: Array<{ name: string; skillLevel: "BEGINNER" | "INTERMEDIATE" | "ADVANCED" | "PROFESSIONAL"; isPrimary: boolean }>;
+    instruments: Array<{
+      name: string;
+      skillLevel: "BEGINNER" | "INTERMEDIATE" | "ADVANCED" | "PROFESSIONAL";
+      isPrimary: boolean;
+    }>;
     genres: string[];
     verified?: boolean;
   }> = [
@@ -174,7 +180,10 @@ async function main() {
       experienceLevel: "PROFESSIONAL",
       lookingFor: ["GIG", "STUDIO_RECORDING", "COLLABORATION"],
       availableDays: [1, 2, 3, 4, 5],
-      instruments: [{ name: "Vokal", skillLevel: "PROFESSIONAL", isPrimary: true }, { name: "Klavir", skillLevel: "INTERMEDIATE", isPrimary: false }],
+      instruments: [
+        { name: "Vokal", skillLevel: "PROFESSIONAL", isPrimary: true },
+        { name: "Klavir", skillLevel: "INTERMEDIATE", isPrimary: false },
+      ],
       genres: ["jazz", "soul", "blues"],
       verified: true,
     },
@@ -187,7 +196,10 @@ async function main() {
       experienceLevel: "PROFESSIONAL",
       lookingFor: ["BAND", "JAM_SESSION", "STUDIO_RECORDING"],
       availableDays: [0, 1, 2, 3, 4, 5, 6],
-      instruments: [{ name: "Električna gitara", skillLevel: "PROFESSIONAL", isPrimary: true }, { name: "Akustična gitara", skillLevel: "ADVANCED", isPrimary: false }],
+      instruments: [
+        { name: "Električna gitara", skillLevel: "PROFESSIONAL", isPrimary: true },
+        { name: "Akustična gitara", skillLevel: "ADVANCED", isPrimary: false },
+      ],
       genres: ["rock", "blues", "metal"],
       verified: true,
     },
@@ -234,7 +246,10 @@ async function main() {
       experienceLevel: "PROFESSIONAL",
       lookingFor: ["BAND", "GIG", "STUDIO_RECORDING"],
       availableDays: [1, 3, 5, 6, 0],
-      instruments: [{ name: "Bubnjevi", skillLevel: "PROFESSIONAL", isPrimary: true }, { name: "Perkusije", skillLevel: "ADVANCED", isPrimary: false }],
+      instruments: [
+        { name: "Bubnjevi", skillLevel: "PROFESSIONAL", isPrimary: true },
+        { name: "Perkusije", skillLevel: "ADVANCED", isPrimary: false },
+      ],
       genres: ["rock", "funk", "jazz", "pop"],
       verified: true,
     },
@@ -258,7 +273,10 @@ async function main() {
       experienceLevel: "ADVANCED",
       lookingFor: ["BAND", "COLLABORATION", "STUDIO_RECORDING"],
       availableDays: [1, 2, 4, 6],
-      instruments: [{ name: "Klavir", skillLevel: "ADVANCED", isPrimary: true }, { name: "Sintisajzer", skillLevel: "INTERMEDIATE", isPrimary: false }],
+      instruments: [
+        { name: "Klavir", skillLevel: "ADVANCED", isPrimary: true },
+        { name: "Sintisajzer", skillLevel: "INTERMEDIATE", isPrimary: false },
+      ],
       genres: ["pop", "jazz", "elektronska"],
     },
     {
@@ -269,7 +287,10 @@ async function main() {
       experienceLevel: "INTERMEDIATE",
       lookingFor: ["BAND", "GIG"],
       availableDays: [5, 6, 0],
-      instruments: [{ name: "Orgulje", skillLevel: "INTERMEDIATE", isPrimary: true }, { name: "Klavir", skillLevel: "INTERMEDIATE", isPrimary: false }],
+      instruments: [
+        { name: "Orgulje", skillLevel: "INTERMEDIATE", isPrimary: true },
+        { name: "Klavir", skillLevel: "INTERMEDIATE", isPrimary: false },
+      ],
       genres: ["blues", "soul", "rock"],
     },
     // 1 saxophonist
@@ -402,39 +423,77 @@ async function main() {
 
   const bandsData = [
     {
-      name: "Stakleni Zid", bio: "Rock bend iz Beograda osnovan 2019. Sviramo alternativni rok sa elementima posta.",
-      city: "Beograd", lat: 44.787, lng: 20.457, foundedYear: 2019, hasGigs: true,
+      name: "Stakleni Zid",
+      bio: "Rock bend iz Beograda osnovan 2019. Sviramo alternativni rok sa elementima posta.",
+      city: "Beograd",
+      lat: 44.787,
+      lng: 20.457,
+      foundedYear: 2019,
+      hasGigs: true,
       genres: ["rock", "alternativa"],
       needs: [{ inst: "Vokal", urgency: "HIGH" as const }],
-      creatorIdx: 0, memberIdxs: [1, 2], memberInstruments: ["Električna gitara", "Bubnjevi"],
+      creatorIdx: 0,
+      memberIdxs: [1, 2],
+      memberInstruments: ["Električna gitara", "Bubnjevi"],
     },
     {
-      name: "Crni Oblak", bio: "Metal bend iz Niša. Teški rifovi, brzi tempovi.",
-      city: "Niš", lat: 43.321, lng: 21.896, foundedYear: 2020, hasGigs: true,
+      name: "Crni Oblak",
+      bio: "Metal bend iz Niša. Teški rifovi, brzi tempovi.",
+      city: "Niš",
+      lat: 43.321,
+      lng: 21.896,
+      foundedYear: 2020,
+      hasGigs: true,
       genres: ["metal", "rock"],
       needs: [{ inst: "Bas gitara", urgency: "NORMAL" as const }],
-      creatorIdx: 3, memberIdxs: [4], memberInstruments: ["Električna gitara"],
+      creatorIdx: 3,
+      memberIdxs: [4],
+      memberInstruments: ["Električna gitara"],
     },
     {
-      name: "Zvučni Talasi", bio: "Pop-rock iz Novog Sada sa modernom produkcijom.",
-      city: "Novi Sad", lat: 45.267, lng: 19.833, foundedYear: 2021, hasGigs: false,
+      name: "Zvučni Talasi",
+      bio: "Pop-rock iz Novog Sada sa modernom produkcijom.",
+      city: "Novi Sad",
+      lat: 45.267,
+      lng: 19.833,
+      foundedYear: 2021,
+      hasGigs: false,
       genres: ["pop", "rock"],
-      needs: [{ inst: "Klavir", urgency: "NORMAL" as const }, { inst: "Vokal", urgency: "HIGH" as const }],
-      creatorIdx: 5, memberIdxs: [6, 7], memberInstruments: ["Akustična gitara", "Bas gitara"],
+      needs: [
+        { inst: "Klavir", urgency: "NORMAL" as const },
+        { inst: "Vokal", urgency: "HIGH" as const },
+      ],
+      creatorIdx: 5,
+      memberIdxs: [6, 7],
+      memberInstruments: ["Akustična gitara", "Bas gitara"],
     },
     {
-      name: "Sumrak Kvintet", bio: "Jazz kvintet koji kombinuje tradicionalni jazz sa modernim zvukom.",
-      city: "Beograd", lat: 44.787, lng: 20.457, foundedYear: 2018, hasGigs: true,
+      name: "Sumrak Kvintet",
+      bio: "Jazz kvintet koji kombinuje tradicionalni jazz sa modernim zvukom.",
+      city: "Beograd",
+      lat: 44.787,
+      lng: 20.457,
+      foundedYear: 2018,
+      hasGigs: true,
       genres: ["jazz", "funk"],
       needs: [{ inst: "Truba", urgency: "LOW" as const }],
-      creatorIdx: 8, memberIdxs: [9, 10], memberInstruments: ["Saksofon", "Klavir"],
+      creatorIdx: 8,
+      memberIdxs: [9, 10],
+      memberInstruments: ["Saksofon", "Klavir"],
     },
     {
-      name: "Digitalni Puls", bio: "Elektronski projekat iz Beograda. Live nastupima.",
-      city: "Beograd", lat: 44.787, lng: 20.457, foundedYear: 2022, hasGigs: true,
+      name: "Digitalni Puls",
+      bio: "Elektronski projekat iz Beograda. Live nastupima.",
+      city: "Beograd",
+      lat: 44.787,
+      lng: 20.457,
+      foundedYear: 2022,
+      hasGigs: true,
       genres: ["elektronska", "alternativa"],
       needs: [{ inst: "Vokal", urgency: "NORMAL" as const }],
-      creatorIdx: 11, memberIdxs: [12], memberInstruments: ["Sintisajzer"],
+      creatorIdx: 11,
+      memberIdxs: [12],
+      memberInstruments: ["Sintisajzer"],
     },
   ];
 
@@ -442,7 +501,10 @@ async function main() {
     if (!demoMusicians[b.creatorIdx]) continue;
 
     const existing = await prisma.band.findFirst({ where: { name: b.name } });
-    if (existing) { console.log(`  Skipping band ${b.name} (exists)`); continue; }
+    if (existing) {
+      console.log(`  Skipping band ${b.name} (exists)`);
+      continue;
+    }
 
     const band = await prisma.band.create({
       data: {
@@ -455,22 +517,28 @@ async function main() {
         hasGigs: b.hasGigs,
         createdById: demoMusicians[b.creatorIdx].id,
         genres: {
-          create: b.genres.filter(s => genreMap[s]).map(s => ({ genreId: genreMap[s] })),
+          create: b.genres.filter((s) => genreMap[s]).map((s) => ({ genreId: genreMap[s] })),
         },
         instrumentNeeds: {
-          create: b.needs.filter(n => instrumentMap[n.inst]).map(n => ({
-            instrumentId: instrumentMap[n.inst],
-            urgency: n.urgency,
-          })),
+          create: b.needs
+            .filter((n) => instrumentMap[n.inst])
+            .map((n) => ({
+              instrumentId: instrumentMap[n.inst],
+              urgency: n.urgency,
+            })),
         },
         members: {
           create: [
             { userId: demoMusicians[b.creatorIdx].id, role: "ADMIN" },
-            ...b.memberIdxs.filter(i => demoMusicians[i]).map((i, idx) => ({
-              userId: demoMusicians[i].id,
-              role: "MEMBER" as const,
-              instrumentId: b.memberInstruments[idx] ? instrumentMap[b.memberInstruments[idx]] ?? null : null,
-            })),
+            ...b.memberIdxs
+              .filter((i) => demoMusicians[i])
+              .map((i, idx) => ({
+                userId: demoMusicians[i].id,
+                role: "MEMBER" as const,
+                instrumentId: b.memberInstruments[idx]
+                  ? (instrumentMap[b.memberInstruments[idx]] ?? null)
+                  : null,
+              })),
           ],
         },
       },

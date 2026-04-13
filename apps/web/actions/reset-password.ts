@@ -1,12 +1,12 @@
 "use server";
 
 import bcrypt from "bcryptjs";
+import { PasswordReset } from "@/emails/password-reset";
 import { db } from "@/lib/db";
 import { sendEmail } from "@/lib/email";
 import { rateLimit } from "@/lib/rate-limit";
 import { consumeToken, createToken, invalidateTokens, TOKEN_TYPES } from "@/lib/tokens";
 import { resetPasswordSchema } from "@/lib/validators";
-import { PasswordReset } from "@/emails/password-reset";
 
 const RESET_EXPIRY_MINUTES = 60;
 

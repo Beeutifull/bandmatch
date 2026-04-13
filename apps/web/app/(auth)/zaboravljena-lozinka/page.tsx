@@ -1,14 +1,14 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { KeyRound } from "lucide-react";
 import Link from "next/link";
+import { useState, useTransition } from "react";
 import { toast } from "sonner";
+import { requestPasswordReset } from "@/actions/reset-password";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { requestPasswordReset } from "@/actions/reset-password";
-import { KeyRound } from "lucide-react";
 
 export default function ZaboravljenaLozinkaPage() {
   const [email, setEmail] = useState("");
@@ -55,7 +55,10 @@ export default function ZaboravljenaLozinkaPage() {
           </Button>
         </form>
         <p className="text-center text-sm text-muted-foreground">
-          <Link href="/prijava" className="text-primary underline underline-offset-4 hover:text-primary/80">
+          <Link
+            href="/prijava"
+            className="text-primary underline underline-offset-4 hover:text-primary/80"
+          >
             Nazad na prijavu
           </Link>
         </p>

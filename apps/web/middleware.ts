@@ -1,13 +1,7 @@
-import { auth } from "@/lib/auth";
 import { NextResponse } from "next/server";
+import { auth } from "@/lib/auth";
 
-const publicRoutes = [
-  "/",
-  "/prijava",
-  "/registracija",
-  "/o-platformi",
-  "/za-skole",
-];
+const publicRoutes = ["/", "/prijava", "/registracija", "/o-platformi", "/za-skole"];
 
 export default auth((req) => {
   const { pathname } = req.nextUrl;
@@ -24,11 +18,7 @@ export default auth((req) => {
     return NextResponse.next();
   }
 
-  if (
-    pathname.startsWith("/_next") ||
-    pathname.startsWith("/favicon") ||
-    pathname.includes(".")
-  ) {
+  if (pathname.startsWith("/_next") || pathname.startsWith("/favicon") || pathname.includes(".")) {
     return NextResponse.next();
   }
 

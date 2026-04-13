@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
+import { useEffect, useRef } from "react";
 import { getSocket } from "@/lib/socket-client";
 
 interface MediaReadyPayload {
@@ -18,9 +18,7 @@ interface MediaFailedPayload {
  * Listens for media processing events and triggers router.refresh()
  * so the edit page re-fetches with updated Media rows.
  */
-export function useMediaRealtime(
-  onEvent?: (mediaId: string, status: "ready" | "failed") => void,
-) {
+export function useMediaRealtime(onEvent?: (mediaId: string, status: "ready" | "failed") => void) {
   const router = useRouter();
   const onEventRef = useRef(onEvent);
 

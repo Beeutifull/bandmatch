@@ -9,12 +9,7 @@ interface UserAvatarProps {
   fallbackClassName?: string;
 }
 
-export function UserAvatar({
-  name,
-  image,
-  className,
-  fallbackClassName,
-}: UserAvatarProps) {
+export function UserAvatar({ name, image, className, fallbackClassName }: UserAvatarProps) {
   const displayName = name ?? "";
   return (
     <Avatar className={className}>

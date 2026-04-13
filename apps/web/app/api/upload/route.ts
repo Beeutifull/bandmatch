@@ -1,20 +1,17 @@
-import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
-import { writeFile, mkdir, unlink } from "node:fs/promises";
-import path from "node:path";
 import { randomUUID } from "node:crypto";
-import { rateLimit } from "@/lib/rate-limit";
+import { mkdir, unlink, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { type NextRequest, NextResponse } from "next/server";
+import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { processImage } from "@/lib/media/image";
 import { MEDIA_PATHS, publicUrl } from "@/lib/media/paths";
+import { rateLimit } from "@/lib/rate-limit";
 
 const MAX_VIDEO_PER_USER = 3;
 const MAX_IMAGE_PER_USER = 4;
 
-const ALLOWED_TYPES: Record<
-  string,
-  { extensions: string[]; maxSize: number; folder: string }
-> = {
+const ALLOWED_TYPES: Record<string, { extensions: string[]; maxSize: number; folder: string }> = {
   avatar: {
     extensions: [".jpg", ".jpeg", ".png", ".webp"],
     maxSize: 2 * 1024 * 1024,
@@ -46,10 +43,7 @@ export async function POST(req: NextRequest) {
 
   const { success } = rateLimit(`upload:${session.user.id}`, 20, 60 * 1000);
   if (!success) {
-    return NextResponse.json(
-      { error: "Previše upload-a. Sačekajte minut." },
-      { status: 429 },
-    );
+    return NextResponse.json({ error: "Previše upload-a. Sačekajte minut." }, { status: 429 });
   }
 
   const formData = await req.formData();
@@ -76,10 +70,7 @@ export async function POST(req: NextRequest) {
 
   if (file.size > config.maxSize) {
     const maxMB = Math.round(config.maxSize / (1024 * 1024));
-    return NextResponse.json(
-      { error: `Maksimalna veličina: ${maxMB}MB` },
-      { status: 400 },
-    );
+    return NextResponse.json({ error: `Maksimalna veličina: ${maxMB}MB` }, { status: 400 });
   }
 
   const bytes = await file.arrayBuffer();

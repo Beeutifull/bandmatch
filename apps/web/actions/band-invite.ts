@@ -1,9 +1,9 @@
 "use server";
 
-import { db } from "@/lib/db";
-import { auth } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { createNotification } from "@/actions/notifications";
+import { auth } from "@/lib/auth";
+import { db } from "@/lib/db";
 
 export async function sendBandInvite(bandId: string, invitedUserId: string) {
   const session = await auth();
@@ -57,18 +57,14 @@ export async function sendBandInvite(bandId: string, invitedUserId: string) {
     "BAND_INVITE",
     "Pozivnica za bend",
     `Pozvani ste da se pridružite bendu "${band?.name}".`,
-    `/bendovi/${bandId}`
+    `/bendovi/${bandId}`,
   );
 
   revalidatePath("/bendovi");
   return { success: true, inviteId: invite.id };
 }
 
-export async function respondToInvite(
-  inviteId: string,
-  accept: boolean,
-  instrumentId?: string
-) {
+export async function respondToInvite(inviteId: string, accept: boolean, instrumentId?: string) {
   const session = await auth();
   if (!session?.user?.id) {
     return { error: "Morate biti prijavljeni." };
@@ -111,7 +107,7 @@ export async function respondToInvite(
       "BAND_ACCEPTED",
       "Pozivnica prihvaćena",
       `${invite.invitedUser?.name} je prihvatio/la pozivnicu za bend "${invite.band.name}".`,
-      `/bendovi/${invite.bandId}`
+      `/bendovi/${invite.bandId}`,
     );
   } else {
     await db.bandInvite.update({

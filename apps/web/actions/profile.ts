@@ -55,7 +55,9 @@ export async function upsertMusicianProfile(data: unknown) {
     return { success: true, profileId: session.user.id };
   } catch (error) {
     console.error("Prisma upsert error:", error);
-    return { error: `Greška pri čuvanju: ${error instanceof Error ? error.message : "Nepoznata greška"}` };
+    return {
+      error: `Greška pri čuvanju: ${error instanceof Error ? error.message : "Nepoznata greška"}`,
+    };
   }
 }
 
@@ -72,7 +74,9 @@ export async function updateAvatar(imageUrl: string) {
   revalidatePath("/profil");
 }
 
-export async function saveMedia(files: Array<{url: string; title: string; type: "AUDIO" | "VIDEO" | "IMAGE"}>) {
+export async function saveMedia(
+  files: Array<{ url: string; title: string; type: "AUDIO" | "VIDEO" | "IMAGE" }>,
+) {
   const session = await auth();
   if (!session?.user) throw new Error("Unauthorized");
 
