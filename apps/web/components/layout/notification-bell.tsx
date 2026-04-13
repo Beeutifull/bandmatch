@@ -18,15 +18,17 @@ import {
 } from "@/actions/notifications";
 import Link from "next/link";
 
+type NotificationItem = Awaited<ReturnType<typeof getNotifications>>[number];
+
 interface NotificationBellProps {
   initialCount?: number;
 }
 
 export function NotificationBell({ initialCount = 0 }: NotificationBellProps) {
   const [count, setCount] = useState(initialCount);
-  const [notifications, setNotifications] = useState<any[]>([]);
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [open, setOpen] = useState(false);
-  const [isPending, startTransition] = useTransition();
+  const [, startTransition] = useTransition();
 
   useEffect(() => {
     getUnreadCount().then(setCount);
@@ -50,7 +52,7 @@ export function NotificationBell({ initialCount = 0 }: NotificationBellProps) {
   async function loadNotifications() {
     const notifs = await getNotifications();
     setNotifications(notifs);
-    const unreadIds = notifs.filter((n: any) => !n.read).map((n: any) => n.id);
+    const unreadIds = notifs.filter((n) => !n.read).map((n) => n.id);
     if (unreadIds.length > 0) {
       await markNotificationsRead(unreadIds);
       setCount(0);
