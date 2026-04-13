@@ -1,3 +1,4 @@
+import "./types/socket";
 import { createServer } from "http";
 import next from "next";
 import { Server as SocketIOServer } from "socket.io";
@@ -33,7 +34,7 @@ app.prepare().then(async () => {
   });
 
   // Store globally so server actions can access it
-  (global as any).__io = io;
+  globalThis.__io = io;
 
   // Auth middleware
   io.use(async (socket, next) => {
