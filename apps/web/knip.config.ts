@@ -24,6 +24,7 @@ const config: KnipConfig = {
     "@tailwindcss/postcss",
     "autoprefixer",
     "postcss",
+    "eslint-config-next",
   ],
 };
 
