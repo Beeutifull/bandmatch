@@ -21,6 +21,26 @@ import { ChevronLeft, ChevronRight, Check, X } from "lucide-react";
 import { createBand, updateBand } from "@/actions/band";
 import { FileUpload } from "@/components/ui/file-upload";
 
+type ExistingBand = {
+  name?: string;
+  bio?: string;
+  city?: string;
+  foundedYear?: number | null;
+  genres?: { genreId: string }[];
+  instrumentNeeds?: {
+    instrumentId: string;
+    description?: string | null;
+    urgency?: "LOW" | "NORMAL" | "HIGH";
+  }[];
+  rehearsalFreq?: string | null;
+  hasGigs?: boolean;
+  repertoireDesc?: string | null;
+  websiteUrl?: string | null;
+  instagramHandle?: string | null;
+  youtubeUrl?: string | null;
+  phone?: string | null;
+};
+
 interface BandFormProps {
   genres: { id: string; name: string; slug: string }[];
   instruments: {
@@ -29,7 +49,7 @@ interface BandFormProps {
     icon: string | null;
     category: string | null;
   }[];
-  existing?: any;
+  existing?: ExistingBand;
   bandId?: string;
   defaultStep?: number;
 }
@@ -64,12 +84,12 @@ export function BandForm({ genres, instruments, existing, bandId, defaultStep }:
 
   // Step 2: Zanrovi
   const [selectedGenreIds, setSelectedGenreIds] = useState<string[]>(
-    existing?.genres?.map((g: any) => g.genreId) ?? []
+    existing?.genres?.map((g) => g.genreId) ?? []
   );
 
   // Step 3: Sta trazimo
   const [instrumentNeeds, setInstrumentNeeds] = useState<InstrumentNeed[]>(
-    existing?.instrumentNeeds?.map((n: any) => ({
+    existing?.instrumentNeeds?.map((n) => ({
       instrumentId: n.instrumentId,
       description: n.description ?? "",
       urgency: n.urgency ?? "NORMAL",
@@ -131,8 +151,7 @@ export function BandForm({ genres, instruments, existing, bandId, defaultStep }:
         : [...prev, genreId]
     );
     setErrors((prev) => {
-      const { genres: _, ...rest } = prev;
-      return rest;
+      return Object.fromEntries(Object.entries(prev).filter(([k]) => k !== "genres"));
     });
   }
 
