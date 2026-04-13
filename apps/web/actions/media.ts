@@ -15,10 +15,9 @@ export async function deleteMedia(mediaId: string): Promise<{ success: true } | 
   if (!media) return { error: "Medij ne postoji" };
   if (media.userId !== session.user.id) return { error: "Nemate dozvolu" };
 
-  // Delete files from disk (best-effort, don't fail if missing)
-  await deletePhysicalFiles(media.url, media.thumbnailUrl);
-
   await db.media.delete({ where: { id: mediaId } });
+  // DB commit succeeded — now remove files (best-effort, tolerant of missing files)
+  await deletePhysicalFiles(media.url, media.thumbnailUrl);
 
   revalidatePath("/profil/izmeni");
   revalidatePath(`/profil/${session.user.id}`);
