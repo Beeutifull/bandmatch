@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
 const navItems = [
   { href: "/dashboard", label: "Dashboard" },
@@ -27,6 +27,7 @@ export function MobileNav() {
         </Button>
       </SheetTrigger>
       <SheetContent side="right" className="w-[300px] bg-background">
+        <SheetTitle className="sr-only">Navigacija</SheetTitle>
         <nav className="flex flex-col gap-4 mt-8">
           {navItems.map((item) => (
             <Link
