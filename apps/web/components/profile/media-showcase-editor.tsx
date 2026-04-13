@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 import { deleteMedia, reorderMedia, setFeaturedMedia } from "@/actions/media";
 import { useMediaRealtime } from "@/hooks/use-media-realtime";
+import { MEDIA_LIMITS } from "@/lib/validators";
 import { MediaUploadButton } from "./media-upload-button";
 
 interface MediaItem {
@@ -48,9 +49,6 @@ interface Props {
   images: MediaItem[];
 }
 
-const MAX_VIDEOS = 3;
-const MAX_IMAGES = 4;
-
 export function MediaShowcaseEditor({ videos, images }: Props) {
   useMediaRealtime();
 
@@ -58,17 +56,17 @@ export function MediaShowcaseEditor({ videos, images }: Props) {
     <div className="space-y-8">
       <Section
         title="Video showcase"
-        subtitle={`${videos.length} / ${MAX_VIDEOS} videa • Max 60s, prihvataju se svi formati (transkodirani automatski)`}
+        subtitle={`${videos.length} / ${MEDIA_LIMITS.MAX_VIDEOS_PER_USER} videa • Max 60s, prihvataju se svi formati (transkodirani automatski)`}
         items={videos}
         type="video"
-        maxItems={MAX_VIDEOS}
+        maxItems={MEDIA_LIMITS.MAX_VIDEOS_PER_USER}
       />
       <Section
         title="Slike"
-        subtitle={`${images.length} / ${MAX_IMAGES} slika • Automatski resize + WebP kompresija`}
+        subtitle={`${images.length} / ${MEDIA_LIMITS.MAX_IMAGES_PER_USER} slika • Automatski resize + WebP kompresija`}
         items={images}
         type="image"
-        maxItems={MAX_IMAGES}
+        maxItems={MEDIA_LIMITS.MAX_IMAGES_PER_USER}
       />
     </div>
   );
