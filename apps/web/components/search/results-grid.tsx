@@ -9,10 +9,9 @@ import type { MusicianSearchResult, BandSearchResult } from "@/actions/search";
 
 type ResultsGridProps =
   | { type: "musician"; data: MusicianSearchResult; matchScores?: Record<string, number> }
-  | { type: "band"; data: BandSearchResult; matchScores?: Record<string, number> };
+  | { type: "band"; data: BandSearchResult };
 
 export function ResultsGrid(props: ResultsGridProps) {
-  const { type, data, matchScores } = props;
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -23,7 +22,7 @@ export function ResultsGrid(props: ResultsGridProps) {
     router.push(`${pathname}?${params.toString()}`);
   }
 
-  if (data.results.length === 0) {
+  if (props.data.results.length === 0) {
     return (
       <div className="py-16 text-center text-muted-foreground">
         <p className="text-lg font-medium">Nema rezultata</p>
@@ -35,12 +34,12 @@ export function ResultsGrid(props: ResultsGridProps) {
   return (
     <div className="space-y-8">
       <p className="text-sm text-muted-foreground">
-        {data.total} {data.total === 1 ? "rezultat" : data.total < 5 ? "rezultata" : "rezultata"}
+        {props.data.total} {props.data.total === 1 ? "rezultat" : props.data.total < 5 ? "rezultata" : "rezultata"}
       </p>
 
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {type === "band"
-          ? (data as BandSearchResult).results.map((item) => (
+        {props.type === "band"
+          ? props.data.results.map((item) => (
               <BandCard
                 key={item.id}
                 id={item.id}
@@ -51,7 +50,7 @@ export function ResultsGrid(props: ResultsGridProps) {
                 instrumentNeeds={item.instrumentNeeds}
               />
             ))
-          : (data as MusicianSearchResult).results.map((item) => (
+          : props.data.results.map((item) => (
               <MusicianCard
                 key={item.id}
                 user={item.user}
@@ -59,32 +58,32 @@ export function ResultsGrid(props: ResultsGridProps) {
                 experienceLevel={item.experienceLevel}
                 instruments={item.instruments}
                 genres={item.genres}
-                matchScore={matchScores?.[item.user?.id]}
+                matchScore={props.matchScores?.[item.user?.id]}
               />
             ))}
       </div>
 
       {/* Pagination */}
-      {data.totalPages > 1 && (
+      {props.data.totalPages > 1 && (
         <div className="flex items-center justify-center gap-3 pt-6">
           <Button
             variant="outline"
             size="sm"
-            disabled={data.page <= 1}
-            onClick={() => goToPage(data.page - 1)}
+            disabled={props.data.page <= 1}
+            onClick={() => goToPage(props.data.page - 1)}
             className="rounded-xl border-border hover:bg-primary hover:text-primary-foreground hover:border-primary transition-colors"
           >
             <ChevronLeft className="h-4 w-4 mr-1" />
             Prethodna
           </Button>
           <span className="text-sm font-medium text-muted-foreground px-3">
-            {data.page} / {data.totalPages}
+            {props.data.page} / {props.data.totalPages}
           </span>
           <Button
             variant="outline"
             size="sm"
-            disabled={data.page >= data.totalPages}
-            onClick={() => goToPage(data.page + 1)}
+            disabled={props.data.page >= props.data.totalPages}
+            onClick={() => goToPage(props.data.page + 1)}
             className="rounded-xl border-border hover:bg-primary hover:text-primary-foreground hover:border-primary transition-colors"
           >
             Sledeca
