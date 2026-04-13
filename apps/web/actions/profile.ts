@@ -18,7 +18,7 @@ export async function upsertMusicianProfile(data: unknown) {
   const { instrumentIds, genreIds, ...profileData } = parsed;
 
   try {
-    const profile = await db.musicianProfile.upsert({
+    await db.musicianProfile.upsert({
       where: { userId: session.user.id },
       create: {
         userId: session.user.id,
