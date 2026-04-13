@@ -2,7 +2,9 @@
 
 import { GraduationCap, Heart, Info, MapPin, Music, Star } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import { toast } from "sonner";
+import { toggleSave } from "@/actions/saved";
 import { UserAvatar } from "@/components/shared/user-avatar";
 
 interface MusicianCardProps {
@@ -12,6 +14,7 @@ interface MusicianCardProps {
   instruments: { instrument: { name: string }; isPrimary: boolean }[];
   genres: { genre: { name: string } }[];
   matchScore?: number;
+  initialSaved?: boolean;
 }
 
 const EXP_LABELS: Record<string, string> = {
@@ -34,10 +37,28 @@ export function MusicianCard({
   instruments,
   genres,
   matchScore,
+  initialSaved = false,
 }: MusicianCardProps) {
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useState(initialSaved);
+  const [isPending, startTransition] = useTransition();
   const primary = instruments.find((i) => i.isPrimary);
   const otherInstruments = instruments.filter((i) => !i.isPrimary);
+
+  function handleToggleSave(e: React.MouseEvent) {
+    e.preventDefault();
+    e.stopPropagation();
+    const previous = saved;
+    setSaved(!saved); // optimistic
+    startTransition(async () => {
+      try {
+        const result = await toggleSave(user.id);
+        setSaved(result.saved);
+      } catch {
+        setSaved(previous); // rollback
+        toast.error("Nije moguće sačuvati profil.");
+      }
+    });
+  }
 
   return (
     <Link href={`/profil/${user.id}`} className="group block h-full">
@@ -45,12 +66,9 @@ export function MusicianCard({
         {/* Save button */}
         <button
           type="button"
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            setSaved(!saved);
-          }}
-          className="absolute top-4 right-4 p-1.5 rounded-xl hover:bg-secondary transition-colors z-10"
+          onClick={handleToggleSave}
+          disabled={isPending}
+          className="absolute top-4 right-4 p-1.5 rounded-xl hover:bg-secondary transition-colors z-10 disabled:opacity-60"
           aria-label={saved ? "Ukloni iz sačuvanih" : "Sačuvaj"}
         >
           <Heart
