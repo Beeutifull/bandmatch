@@ -87,6 +87,7 @@ model User {
   bandMemberships    BandMember[]
   invitesReceived    BandInvite[]               @relation("invitesReceived")
   invitesSent        BandInvite[]               @relation("invitesSent")
+  securityEvents     SecurityEvent[]
 
   @@map("user")
 }
@@ -544,4 +545,28 @@ enum NotificationType {
   SCHOOL_VERIFIED
   BAND_INVITE
   BAND_ACCEPTED
+}
+
+// ========== SECURITY AUDIT LOG ==========
+
+model SecurityEvent {
+  id        String            @id @default(cuid())
+  userId    String            @map("user_id")
+  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      SecurityEventType
+  ipAddress String?           @map("ip_address")
+  userAgent String?           @map("user_agent")
+  metadata  Json?
+  createdAt DateTime          @default(now()) @map("created_at")
+
+  @@index([userId, createdAt])
+  @@map("security_event")
+}
+
+enum SecurityEventType {
+  PASSWORD_CHANGED
+  PASSWORD_RESET
+  EMAIL_CHANGE_REQUESTED
+  EMAIL_CHANGED
+  ACCOUNT_DELETED
 }
