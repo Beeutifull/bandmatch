@@ -81,25 +81,6 @@ export async function setFeaturedMedia(
   return { success: true };
 }
 
-export async function getMediaStatus(
-  mediaId: string,
-): Promise<{ status: string; url: string; thumbnailUrl: string | null } | null> {
-  const session = await auth();
-  if (!session?.user?.id) return null;
-
-  const media = await db.media.findUnique({
-    where: { id: mediaId },
-    select: { userId: true, status: true, url: true, thumbnailUrl: true },
-  });
-  if (!media || media.userId !== session.user.id) return null;
-
-  return {
-    status: media.status,
-    url: media.url,
-    thumbnailUrl: media.thumbnailUrl,
-  };
-}
-
 async function deletePhysicalFiles(url: string, thumbnailUrl: string | null): Promise<void> {
   // URLs look like /api/uploads/<folder>/<filename>
   const urlToPath = (u: string): string | null => {

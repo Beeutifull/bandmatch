@@ -30,11 +30,6 @@ export const deleteAccountSchema = z.object({
   password: z.string().min(1, "Unesite lozinku za potvrdu"),
 });
 
-export const loginSchema = z.object({
-  email: z.string().email("Unesite validan email"),
-  password: z.string().min(1, "Unesite lozinku"),
-});
-
 export const musicianProfileSchema = z.object({
   bio: z.string().min(10, "Bio mora imati bar 10 karaktera").max(2000),
   experienceLevel: z.enum(["BEGINNER", "INTERMEDIATE", "ADVANCED", "PROFESSIONAL"]),

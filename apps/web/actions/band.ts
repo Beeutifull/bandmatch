@@ -142,33 +142,6 @@ export async function removeMember(bandId: string, userId: string) {
   return { success: true };
 }
 
-export async function leaveBand(bandId: string) {
-  const session = await auth();
-  if (!session?.user?.id) {
-    return { error: "Morate biti prijavljeni." };
-  }
-
-  const member = await db.bandMember.findUnique({
-    where: { bandId_userId: { bandId, userId: session.user.id } },
-  });
-
-  if (!member) {
-    return { error: "Niste član ovog benda." };
-  }
-
-  if (member.role === "ADMIN") {
-    return { error: "Admin ne može napustiti bend. Obrišite bend umesto toga." };
-  }
-
-  await db.bandMember.delete({
-    where: { bandId_userId: { bandId, userId: session.user.id } },
-  });
-
-  revalidatePath("/bendovi");
-  revalidatePath(`/bendovi/${bandId}`);
-  return { success: true };
-}
-
 export async function getBand(bandId: string) {
   const band = await db.band.findUnique({
     where: { id: bandId },
