@@ -68,5 +68,6 @@ export async function resetPassword(
     },
   });
 
+  // reset flow is unauthenticated, no session to invalidate
   return { success: true };
 }

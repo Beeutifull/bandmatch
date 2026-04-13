@@ -18,7 +18,7 @@ const EMAIL_CHANGE_EXPIRY_MINUTES = 24 * 60;
 export async function changePassword(
   currentPassword: string,
   newPassword: string,
-): Promise<{ success: true } | { error: string }> {
+): Promise<{ success: true; signedOut?: true } | { error: string }> {
   const session = await auth();
   if (!session?.user?.id) return { error: "Niste prijavljeni" };
 
@@ -53,7 +53,11 @@ export async function changePassword(
     });
   } catch (_err) {}
 
-  return { success: true };
+  // Invalidacija trenutne sesije — korisnik mora da se ponovo prijavi sa novom lozinkom.
+  // (Druge aktivne sesije ostaju — pun token invalidation je Stage 6 scope.)
+  await signOut({ redirect: false });
+
+  return { success: true, signedOut: true };
 }
 
 // ==================== EMAIL CHANGE REQUEST ====================
@@ -125,7 +129,9 @@ export async function requestEmailChange(
 
 // ==================== EMAIL CHANGE VERIFY ====================
 
-export type EmailChangeResult = { status: "success"; newEmail: string } | { status: "invalid" };
+export type EmailChangeResult =
+  | { status: "success"; newEmail: string; signedOut?: true }
+  | { status: "invalid" };
 
 export async function verifyEmailChange(token: string): Promise<EmailChangeResult> {
   const user = await db.user.findUnique({
@@ -186,7 +192,10 @@ export async function verifyEmailChange(token: string): Promise<EmailChangeResul
     });
   } catch (_err) {}
 
-  return { status: "success", newEmail };
+  // Invalidacija trenutne sesije — korisnik mora ponovo da se prijavi sa novom email adresom.
+  await signOut({ redirect: false });
+
+  return { status: "success", newEmail, signedOut: true };
 }
 
 // ==================== NOTIFICATION PREFERENCES ====================

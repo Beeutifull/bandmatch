@@ -32,6 +32,10 @@ export function PasswordSection() {
         setError(result.error);
         return;
       }
+      if (result.signedOut) {
+        window.location.href = "/prijava?razlog=password-changed";
+        return;
+      }
       toast.success("Lozinka je uspešno promenjena");
       setCurrent("");
       setNext("");
