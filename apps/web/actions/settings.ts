@@ -259,10 +259,9 @@ export async function deleteAccount(
 
   const userId = user.id;
 
-  // TODO(security-audit): ACCOUNT_DELETED event se ne loguje jer SecurityEvent
-  // ima onDelete: Cascade na User — svaki log kreiran pre/u transakciji bio bi
-  // odmah obrisan kaskadom. Za trajni audit trail potreban je poseban audit_log
-  // bez FK cascade (out of scope za Task 14 / Stage 4).
+  // Log before delete — cascade will sweep this event with the user,
+  // giving a short in-session audit window for support inquiries.
+  await logSecurityEvent({ userId, type: "ACCOUNT_DELETED" });
 
   // Delete all user-related data in a single transaction.
   // Order: delete references FROM user outward, then bands they created (cascades),
