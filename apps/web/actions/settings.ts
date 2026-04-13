@@ -9,6 +9,7 @@ import { auth, signOut } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { sendEmail } from "@/lib/email";
 import { rateLimit } from "@/lib/rate-limit";
+import { logSecurityEvent } from "@/lib/security-events";
 import { changePasswordSchema, deleteAccountSchema, emailChangeSchema } from "@/lib/validators";
 
 const EMAIL_CHANGE_EXPIRY_MINUTES = 24 * 60;
@@ -43,6 +44,8 @@ export async function changePassword(
     where: { id: user.id },
     data: { passwordHash: newHash },
   });
+
+  await logSecurityEvent({ userId: user.id, type: "PASSWORD_CHANGED" });
 
   // Notifikacioni email (best-effort; ne ruši akciju ako padne)
   try {
@@ -102,6 +105,12 @@ export async function requestEmailChange(
       pendingEmailToken: token,
       pendingEmailExpiry: expiry,
     },
+  });
+
+  await logSecurityEvent({
+    userId: user.id,
+    type: "EMAIL_CHANGE_REQUESTED",
+    metadata: { newEmail: normalized },
   });
 
   const confirmUrl = `${process.env.NEXT_PUBLIC_APP_URL}/potvrdi-novi-email/${token}`;
@@ -183,6 +192,12 @@ export async function verifyEmailChange(token: string): Promise<EmailChangeResul
     },
   });
 
+  await logSecurityEvent({
+    userId: user.id,
+    type: "EMAIL_CHANGED",
+    metadata: { oldEmail, newEmail },
+  });
+
   // Notify OLD email (security awareness; best-effort)
   try {
     await sendEmail({
@@ -243,6 +258,11 @@ export async function deleteAccount(
   if (!valid) return { error: "Lozinka nije tačna" };
 
   const userId = user.id;
+
+  // TODO(security-audit): ACCOUNT_DELETED event se ne loguje jer SecurityEvent
+  // ima onDelete: Cascade na User — svaki log kreiran pre/u transakciji bio bi
+  // odmah obrisan kaskadom. Za trajni audit trail potreban je poseban audit_log
+  // bez FK cascade (out of scope za Task 14 / Stage 4).
 
   // Delete all user-related data in a single transaction.
   // Order: delete references FROM user outward, then bands they created (cascades),

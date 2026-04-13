@@ -5,6 +5,7 @@ import { PasswordReset } from "@/emails/password-reset";
 import { db } from "@/lib/db";
 import { sendEmail } from "@/lib/email";
 import { rateLimit } from "@/lib/rate-limit";
+import { logSecurityEvent } from "@/lib/security-events";
 import { consumeToken, createToken, invalidateTokens, TOKEN_TYPES } from "@/lib/tokens";
 import { resetPasswordSchema } from "@/lib/validators";
 
@@ -60,13 +61,15 @@ export async function resetPassword(
   const passwordHash = await bcrypt.hash(parsed.data.password, 12);
 
   // Auto-verify email: korisnik je dokazao vlasništvo kroz klik na link iz emaila.
-  await db.user.update({
+  const updated = await db.user.update({
     where: { email },
     data: {
       passwordHash,
       emailVerified: new Date(),
     },
   });
+
+  await logSecurityEvent({ userId: updated.id, type: "PASSWORD_RESET" });
 
   // reset flow is unauthenticated, no session to invalidate
   return { success: true };
