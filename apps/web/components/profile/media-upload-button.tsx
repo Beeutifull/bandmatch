@@ -43,9 +43,8 @@ export function MediaUploadButton({ type, disabled, disabledReason }: Props) {
       }
 
       router.refresh();
-    } catch (err) {
-      console.error(err);
-      toast.error("Greška pri upload-u");
+    } catch {
+      toast.error("Greška pri uploadu fajla.");
     } finally {
       setUploading(false);
       if (inputRef.current) inputRef.current.value = "";

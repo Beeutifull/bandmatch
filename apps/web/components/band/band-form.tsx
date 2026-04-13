@@ -225,8 +225,7 @@ export function BandForm({ genres, instruments, existing, bandId, defaultStep }:
           router.push(`/bend/${redirectId}`);
         }
       } catch (error: unknown) {
-        console.error("Save error:", error);
-        toast.error("Greska pri cuvanju benda");
+        toast.error("Greška pri čuvanju benda. Pokušaj ponovo.");
       }
     });
   }

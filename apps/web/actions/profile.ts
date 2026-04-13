@@ -11,7 +11,6 @@ export async function upsertMusicianProfile(data: unknown) {
 
   const result = musicianProfileSchema.safeParse(data);
   if (!result.success) {
-    console.error("Validation errors:", JSON.stringify(result.error.issues, null, 2));
     return { error: result.error.issues.map((i) => i.message).join(", ") };
   }
   const parsed = result.data;
