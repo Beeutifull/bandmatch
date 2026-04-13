@@ -2,7 +2,7 @@ import { getPendingInvites } from "@/actions/band-invite";
 import { getInstruments } from "@/actions/profile";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { InviteResponse } from "@/components/band/invite-response";
-import { Mail, MapPin, Users } from "lucide-react";
+import { Mail, Users } from "lucide-react";
 
 export default async function PendingInvitesPage() {
   const [invites, instruments] = await Promise.all([

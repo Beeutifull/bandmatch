@@ -35,8 +35,6 @@ const EXP_LEVEL_MAP: Record<ExpLevel, number> = {
   PROFESSIONAL: 3,
 };
 
-const MAX_DISTANCE_KM = 50;
-
 // ── Helpers ────────────────────────────────────────────────────────────
 
 /** Haversine distance in km between two lat/lng points. */

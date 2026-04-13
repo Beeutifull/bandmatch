@@ -68,7 +68,7 @@ export function ChatWindow({ conversationId, initialMessages }: ChatWindowProps)
         if (prev.some((m) => m.id === message.id)) return prev;
         return [...prev, message];
       });
-    } catch (error) {
+    } catch {
       setInput(content); // restore on error
     } finally {
       setSending(false);

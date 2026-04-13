@@ -202,8 +202,9 @@ export function MusicianForm({
     setNewInstrumentId("");
     setNewSkillLevel("INTERMEDIATE");
     setErrors((prev) => {
-      const { instruments: _, ...rest } = prev;
-      return rest;
+      const next = { ...prev };
+      delete next.instruments;
+      return next;
     });
   }
 
@@ -233,8 +234,9 @@ export function MusicianForm({
         : [...prev, genreId]
     );
     setErrors((prev) => {
-      const { genres: _, ...rest } = prev;
-      return rest;
+      const next = { ...prev };
+      delete next.genres;
+      return next;
     });
   }
 
@@ -245,8 +247,9 @@ export function MusicianForm({
         : [...prev, value]
     );
     setErrors((prev) => {
-      const { lookingFor: _, ...rest } = prev;
-      return rest;
+      const next = { ...prev };
+      delete next.lookingFor;
+      return next;
     });
   }
 

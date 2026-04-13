@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
-import { Users, Music2, Handshake, GraduationCap, ArrowRight } from "lucide-react";
+import { Users, Music2, GraduationCap, ArrowRight } from "lucide-react";
 
 export default async function HomePage() {
   const [musicianCount, bandCount, schoolCount] = await Promise.all([

@@ -19,7 +19,7 @@ interface VerificationFormProps {
   schoolSlug: string;
 }
 
-export function VerificationForm({ schoolSlug }: VerificationFormProps) {
+export function VerificationForm({}: VerificationFormProps) {
   const [open, setOpen] = useState(false);
   const [code, setCode] = useState("");
   const [isPending, startTransition] = useTransition();

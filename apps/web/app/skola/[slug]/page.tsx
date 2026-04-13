@@ -5,7 +5,7 @@ import { UserAvatar } from "@/components/shared/user-avatar";
 import { Badge } from "@/components/ui/badge";
 import { VerificationForm } from "@/components/profile/verification-form";
 import Link from "next/link";
-import { ShieldCheck, GraduationCap, KeyRound, ExternalLink } from "lucide-react";
+import { ShieldCheck, GraduationCap, ExternalLink } from "lucide-react";
 
 export default async function SchoolPage({
   params,
