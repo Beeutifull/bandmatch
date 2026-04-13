@@ -1,6 +1,6 @@
 import path from "node:path";
 
-export const UPLOAD_ROOT = path.join(process.cwd(), "uploads");
+const UPLOAD_ROOT = path.join(process.cwd(), "uploads");
 
 export const MEDIA_PATHS = {
   VIDEO_SOURCE: path.join(UPLOAD_ROOT, "video-source"),
@@ -11,7 +11,7 @@ export const MEDIA_PATHS = {
   AVATARS: path.join(UPLOAD_ROOT, "avatars"),
 } as const;
 
-export const MEDIA_URL_PREFIX = "/api/uploads";
+const MEDIA_URL_PREFIX = "/api/uploads";
 
 export function publicUrl(folder: string, fileName: string): string {
   return `${MEDIA_URL_PREFIX}/${folder}/${fileName}`;

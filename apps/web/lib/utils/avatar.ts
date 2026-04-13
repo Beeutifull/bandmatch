@@ -1,4 +1,4 @@
-export const AVATAR_GRADIENTS = [
+const AVATAR_GRADIENTS = [
   "from-purple-500 to-indigo-600",
   "from-pink-500 to-rose-600",
   "from-cyan-500 to-blue-600",

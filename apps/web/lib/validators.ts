@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const passwordSchema = z
+const passwordSchema = z
   .string()
   .min(8, "Lozinka mora imati bar 8 karaktera")
   .regex(/[A-Z]/, "Lozinka mora sadržati veliko slovo")
