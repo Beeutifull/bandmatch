@@ -7,34 +7,6 @@ import { Star, MessageCircle, Eye, MapPin, Users } from "lucide-react";
 import { getMyBands } from "@/actions/band";
 import { MusicianCard } from "@/components/profile/musician-card";
 
-const INSTRUMENT_EMOJI: Record<string, string> = {
-  gitara: "🎸",
-  guitar: "🎸",
-  bas: "🎸",
-  bass: "🎸",
-  bubnjevi: "🥁",
-  drums: "🥁",
-  klavijature: "🎹",
-  keyboard: "🎹",
-  piano: "🎹",
-  vokal: "🎤",
-  vocals: "🎤",
-  violina: "🎻",
-  violin: "🎻",
-  saksofon: "🎷",
-  saxophone: "🎷",
-  truba: "🎺",
-  trumpet: "🎺",
-};
-
-function getInstrumentEmoji(name?: string): string {
-  if (!name) return "🎵";
-  const key = name.toLowerCase();
-  for (const [k, v] of Object.entries(INSTRUMENT_EMOJI)) {
-    if (key.includes(k)) return v;
-  }
-  return "🎵";
-}
 
 const GENRE_COLORS: string[] = [
   "bg-purple-500/20 text-purple-300",
@@ -283,8 +255,8 @@ export default async function DashboardPage() {
                   user={{ id: profile.id, name: profile.name, image: profile.image, createdAt: profile.createdAt }}
                   city={mp.city}
                   experienceLevel={mp.experienceLevel}
-                  instruments={mp.instruments.map((i: any) => ({ instrument: i.instrument, isPrimary: i.isPrimary }))}
-                  genres={mp.genres.map((g: any) => ({ genre: g.genre }))}
+                  instruments={mp.instruments.map((i) => ({ instrument: i.instrument, isPrimary: i.isPrimary }))}
+                  genres={mp.genres.map((g) => ({ genre: g.genre }))}
                   matchScore={Math.round(score)}
                 />
               );
