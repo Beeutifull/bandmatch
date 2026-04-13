@@ -6,6 +6,8 @@
     "dev": "tsx custom-server.ts",
     "build": "next build",
     "start": "node custom-server.js",
+    "format": "biome format --write .",
+    "check": "biome check --write .",
     "lint": "eslint",
     "type-check": "tsc --noEmit"
   },
@@ -50,6 +52,7 @@
     "zod": "^4.3.6"
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.4.11",
     "@eslint/eslintrc": "^3",
     "@tailwindcss/postcss": "^4",
     "@types/bcryptjs": "^2.4.6",
