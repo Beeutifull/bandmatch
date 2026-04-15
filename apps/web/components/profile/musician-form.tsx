@@ -54,6 +54,7 @@ interface MusicianFormProps {
     birthYear: number | null;
     gender: string | null;
   };
+  afterBasicInfo?: React.ReactNode;
 }
 
 const CURRENT_YEAR = new Date().getFullYear();
@@ -118,7 +119,13 @@ type InstrumentEntry = {
   isPrimary: boolean;
 };
 
-export function MusicianForm({ genres, instruments, existing, user }: MusicianFormProps) {
+export function MusicianForm({
+  genres,
+  instruments,
+  existing,
+  user,
+  afterBasicInfo,
+}: MusicianFormProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -575,6 +582,8 @@ export function MusicianForm({ genres, instruments, existing, user }: MusicianFo
           </div>
         </div>
       </div>
+
+      {afterBasicInfo}
 
       {/* Section 3: Instrumenti */}
       <div id="instruments" className="bg-card border border-border rounded-2xl p-6">

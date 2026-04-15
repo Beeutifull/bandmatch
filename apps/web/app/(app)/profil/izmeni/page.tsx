@@ -48,8 +48,8 @@ export default async function EditProfilePage() {
           birthYear: profile?.birthYear ?? null,
           gender: profile?.gender ?? null,
         }}
+        afterBasicInfo={<MediaShowcaseEditor videos={videos} images={images} />}
       />
-      <MediaShowcaseEditor videos={videos} images={images} />
     </div>
   );
 }
