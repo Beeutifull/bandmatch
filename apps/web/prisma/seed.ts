@@ -41,28 +41,28 @@ const genres = [
 ];
 
 const instruments = [
-  { name: "Vokal", icon: "mic", category: "Vokali" },
-  { name: "Prateći vokal", icon: "mic", category: "Vokali" },
-  { name: "Električna gitara", icon: "guitar-electric", category: "Gitare" },
-  { name: "Akustična gitara", icon: "guitar", category: "Gitare" },
-  { name: "Bas gitara", icon: "guitar-electric", category: "Gitare" },
-  { name: "Bubnjevi", icon: "drum", category: "Udaraljke" },
-  { name: "Perkusije", icon: "drum", category: "Udaraljke" },
-  { name: "Klavir", icon: "piano", category: "Klavijature" },
-  { name: "Sintisajzer", icon: "piano", category: "Klavijature" },
-  { name: "Orgulje", icon: "piano", category: "Klavijature" },
-  { name: "Harmonika", icon: "accordion", category: "Klavijature" },
-  { name: "Violina", icon: "violin", category: "Gudački" },
-  { name: "Viola", icon: "violin", category: "Gudački" },
-  { name: "Violončelo", icon: "violin", category: "Gudački" },
-  { name: "Kontrabas", icon: "violin", category: "Gudački" },
-  { name: "Saksofon", icon: "saxophone", category: "Duvački" },
-  { name: "Truba", icon: "trumpet", category: "Duvački" },
-  { name: "Trombon", icon: "trumpet", category: "Duvački" },
-  { name: "Flauta", icon: "flute", category: "Duvački" },
-  { name: "Klarinet", icon: "clarinet", category: "Duvački" },
-  { name: "DJ / Turntables", icon: "disc", category: "Elektronika" },
-  { name: "Audio produkcija", icon: "sliders", category: "Elektronika" },
+  { name: "Vokal", icon: "🎤", category: "Vokali" },
+  { name: "Prateći vokal", icon: "🎤", category: "Vokali" },
+  { name: "Električna gitara", icon: "🎸", category: "Gitare" },
+  { name: "Akustična gitara", icon: "🎸", category: "Gitare" },
+  { name: "Bas gitara", icon: "🎸", category: "Gitare" },
+  { name: "Bubnjevi", icon: "🥁", category: "Udaraljke" },
+  { name: "Perkusije", icon: "🥁", category: "Udaraljke" },
+  { name: "Klavir", icon: "🎹", category: "Klavijature" },
+  { name: "Sintisajzer", icon: "🎹", category: "Klavijature" },
+  { name: "Orgulje", icon: "🎹", category: "Klavijature" },
+  { name: "Harmonika", icon: "🪗", category: "Klavijature" },
+  { name: "Violina", icon: "🎻", category: "Gudački" },
+  { name: "Viola", icon: "🎻", category: "Gudački" },
+  { name: "Violončelo", icon: "🎻", category: "Gudački" },
+  { name: "Kontrabas", icon: "🎻", category: "Gudački" },
+  { name: "Saksofon", icon: "🎷", category: "Duvački" },
+  { name: "Truba", icon: "🎺", category: "Duvački" },
+  { name: "Trombon", icon: "🎺", category: "Duvački" },
+  { name: "Flauta", icon: "🪈", category: "Duvački" },
+  { name: "Klarinet", icon: "🎵", category: "Duvački" },
+  { name: "DJ / Turntables", icon: "🎛️", category: "Elektronika" },
+  { name: "Audio produkcija", icon: "🎚️", category: "Elektronika" },
 ];
 
 const schoolPartners = [
@@ -88,7 +88,7 @@ async function main() {
   for (const instrument of instruments) {
     await prisma.instrument.upsert({
       where: { name: instrument.name },
-      update: {},
+      update: { icon: instrument.icon, category: instrument.category },
       create: instrument,
     });
   }

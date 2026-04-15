@@ -354,6 +354,7 @@ export function BandForm({ genres, instruments, existing, bandId, defaultStep }:
                         .filter((inst) => !instrumentNeeds.some((n) => n.instrumentId === inst.id))
                         .map((inst) => (
                           <SelectItem key={inst.id} value={inst.id}>
+                            {inst.icon ? `${inst.icon} ` : ""}
                             {inst.name}
                           </SelectItem>
                         ))}
