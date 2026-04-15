@@ -135,13 +135,18 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
               )}
               {!isOwnProfile && <InviteButton userId={user.id} />}
               {!isOwnProfile && <ReportButton reportedId={user.id} />}
-              <SaveButton userId={user.id} initialSaved={saved} />
-              <Button asChild className="bg-accent text-accent-foreground font-semibold rounded-xl">
-                <Link href={`/poruke?to=${user.id}`}>
-                  <MessageCircle className="h-4 w-4 mr-1.5 inline" />
-                  Pošalji poruku
-                </Link>
-              </Button>
+              {!isOwnProfile && <SaveButton userId={user.id} initialSaved={saved} />}
+              {!isOwnProfile && (
+                <Button
+                  asChild
+                  className="bg-accent text-accent-foreground font-semibold rounded-xl"
+                >
+                  <Link href={`/poruke?to=${user.id}`}>
+                    <MessageCircle className="h-4 w-4 mr-1.5 inline" />
+                    Pošalji poruku
+                  </Link>
+                </Button>
+              )}
             </div>
           </div>
         </div>

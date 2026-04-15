@@ -8,6 +8,10 @@ export async function toggleSave(savedId: string) {
   const session = await auth();
   if (!session?.user) throw new Error("Unauthorized");
 
+  if (session.user.id === savedId) {
+    throw new Error("Ne možeš sačuvati sopstveni profil");
+  }
+
   const existing = await db.savedProfile.findUnique({
     where: {
       saverId_savedId: { saverId: session.user.id, savedId },

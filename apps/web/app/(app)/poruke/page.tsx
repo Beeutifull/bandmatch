@@ -16,6 +16,9 @@ export default async function MessagesPage({
 
   // Handle ?to=userId — auto-create conversation and redirect
   if (params.to) {
+    if (params.to === session.user.id) {
+      redirect("/poruke");
+    }
     const conversation = await getOrCreateConversation(params.to);
     redirect(`/poruke/${conversation.id}`);
   }

@@ -11,6 +11,10 @@ export async function getOrCreateConversation(otherUserId: string) {
   const session = await auth();
   if (!session?.user) throw new Error("Unauthorized");
 
+  if (session.user.id === otherUserId) {
+    throw new Error("Ne možeš pokrenuti razgovor sa samim sobom");
+  }
+
   const existing = await db.conversation.findFirst({
     where: {
       AND: [
