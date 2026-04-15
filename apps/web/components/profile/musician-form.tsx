@@ -356,10 +356,10 @@ export function MusicianForm({
   return (
     <div className="space-y-6">
       {/* Section 2: Osnovne informacije */}
-      <div id="basic" className="bg-card border border-border rounded-2xl p-6">
-        <div className="mb-4">
+      <div id="basic" className="bg-card border border-border rounded-2xl p-6 md:p-8">
+        <div className="mb-6">
           <h2 className="text-lg font-semibold">Osnovne informacije</h2>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-muted-foreground mt-1">
             Slika, ime, grad i osnovni podaci o tebi.
           </p>
         </div>
@@ -450,7 +450,7 @@ export function MusicianForm({
           </div>
         </div>
 
-        <div className="space-y-4 mt-6">
+        <div className="space-y-6 mt-8">
           <div className="space-y-2">
             <Label htmlFor="bio">Bio</Label>
             <Textarea
@@ -589,14 +589,14 @@ export function MusicianForm({
       {afterBasicInfo}
 
       {/* Section 3: Instrumenti */}
-      <div id="instruments" className="bg-card border border-border rounded-2xl p-6">
-        <div className="mb-4">
+      <div id="instruments" className="bg-card border border-border rounded-2xl p-6 md:p-8">
+        <div className="mb-6">
           <h2 className="text-lg font-semibold">Instrumenti</h2>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-muted-foreground mt-1">
             Šta sviraš i na kom nivou. Primarni instrument se prikazuje u pretrazi.
           </p>
         </div>
-        <div className="space-y-4">
+        <div className="space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-3 items-end">
             <div className="space-y-2">
               <Label>Instrument</Label>
@@ -675,14 +675,14 @@ export function MusicianForm({
       </div>
 
       {/* Section 4: Žanrovi */}
-      <div id="genres" className="bg-card border border-border rounded-2xl p-6">
-        <div className="mb-4">
+      <div id="genres" className="bg-card border border-border rounded-2xl p-6 md:p-8">
+        <div className="mb-6">
           <h2 className="text-lg font-semibold">Žanrovi</h2>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-muted-foreground mt-1">
             Žanrovi koje voliš i sviraš — izaberi bar jedan.
           </p>
         </div>
-        <div className="space-y-4">
+        <div className="space-y-6">
           {errors.genres && <p className="text-sm text-destructive">{errors.genres}</p>}
           <div className="flex flex-wrap gap-2">
             {genres.map((genre) => (
@@ -707,10 +707,10 @@ export function MusicianForm({
       </div>
 
       {/* Section 5: Preferencije */}
-      <div id="preferences" className="bg-card border border-border rounded-2xl p-6">
-        <div className="mb-4">
+      <div id="preferences" className="bg-card border border-border rounded-2xl p-6 md:p-8">
+        <div className="mb-6">
           <h2 className="text-lg font-semibold">Preferencije</h2>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-muted-foreground mt-1">
             Šta tražiš, kada si dostupan, uticaji i oprema.
           </p>
         </div>
@@ -781,10 +781,10 @@ export function MusicianForm({
       </div>
 
       {/* Section 7: Linkovi */}
-      <div id="links" className="bg-card border border-border rounded-2xl p-6">
-        <div className="mb-4">
+      <div id="links" className="bg-card border border-border rounded-2xl p-6 md:p-8">
+        <div className="mb-6">
           <h2 className="text-lg font-semibold">Linkovi i kontakt</h2>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-muted-foreground mt-1">
             Telefon i društvene mreže — vidljivo drugim ulogovanim muzičarima.
           </p>
         </div>
