@@ -1,10 +1,10 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { Camera, Check, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { upsertMusicianProfile } from "@/actions/profile";
+import { updateAvatar, upsertMusicianProfile } from "@/actions/profile";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -45,7 +45,14 @@ interface MusicianFormProps {
     }[];
     genres: { genreId: string }[];
   } | null;
+  user: {
+    name: string;
+    image: string | null;
+    birthYear: number | null;
+  };
 }
+
+const CURRENT_YEAR = new Date().getFullYear();
 
 const EXP_LEVELS = [
   { value: "BEGINNER", label: "Početnik" },
@@ -79,12 +86,44 @@ type InstrumentEntry = {
   isPrimary: boolean;
 };
 
-export function MusicianForm({ genres, instruments, existing }: MusicianFormProps) {
+export function MusicianForm({ genres, instruments, existing, user }: MusicianFormProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [errors, setErrors] = useState<Record<string, string>>({});
 
+  // Avatar (auto-saves on upload)
+  const avatarInputRef = useRef<HTMLInputElement>(null);
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(user.image ?? null);
+  const [avatarUploading, setAvatarUploading] = useState(false);
+
+  async function handleAvatarPick(file: File) {
+    setAvatarUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("type", "avatar");
+      const res = await fetch("/api/upload", { method: "POST", body: formData });
+      const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.error || "Greška pri uploadu");
+        return;
+      }
+      await updateAvatar(data.url);
+      setAvatarUrl(data.url);
+      toast.success("Profilna slika sačuvana");
+      router.refresh();
+    } catch {
+      toast.error("Greška pri uploadu");
+    } finally {
+      setAvatarUploading(false);
+    }
+  }
+
   // Basic info
+  const [name, setName] = useState(user.name);
+  const [birthYear, setBirthYear] = useState<string>(
+    user.birthYear != null ? String(user.birthYear) : "",
+  );
   const [bio, setBio] = useState(existing?.bio ?? "");
   const [experienceLevel, setExperienceLevel] = useState(existing?.experienceLevel ?? "");
   const [city, setCity] = useState(existing?.city ?? "");
@@ -228,7 +267,11 @@ export function MusicianForm({ genres, instruments, existing }: MusicianFormProp
   function handleSave() {
     if (!validate()) return;
 
+    const parsedBirthYear = birthYear.trim() === "" ? null : Number.parseInt(birthYear, 10);
+
     const data = {
+      name: name.trim(),
+      birthYear: parsedBirthYear,
       bio,
       experienceLevel,
       city,
@@ -270,7 +313,84 @@ export function MusicianForm({ genres, instruments, existing }: MusicianFormProp
         <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
           🎤 Osnovne informacije
         </h2>
-        <div className="space-y-4">
+
+        <input
+          ref={avatarInputRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          className="hidden"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (file) handleAvatarPick(file);
+            e.target.value = "";
+          }}
+        />
+
+        <div className="flex flex-col sm:flex-row gap-6">
+          {/* Avatar */}
+          <div className="flex flex-col items-center sm:items-start gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => avatarInputRef.current?.click()}
+              disabled={avatarUploading}
+              aria-label="Promeni profilnu sliku"
+              className="group relative h-32 w-32 rounded-full overflow-hidden border-2 border-border cursor-pointer disabled:opacity-50 bg-muted"
+            >
+              {avatarUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={avatarUrl} alt="Profilna slika" className="h-full w-full object-cover" />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center text-muted-foreground">
+                  <Camera className="h-8 w-8" />
+                </div>
+              )}
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity">
+                {avatarUploading ? (
+                  <Loader2 className="h-6 w-6 animate-spin text-white" />
+                ) : (
+                  <>
+                    <Camera className="h-6 w-6 text-white" />
+                    <span className="text-xs font-medium text-white">Promeni</span>
+                  </>
+                )}
+              </div>
+            </button>
+            <p className="text-xs text-muted-foreground">Klikni za promenu</p>
+          </div>
+
+          {/* Ime + godina rođenja */}
+          <div className="flex-1 space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="name">Ime</Label>
+                <Input
+                  id="name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Tvoje ime"
+                />
+                {errors.name && <p className="text-sm text-destructive">{errors.name}</p>}
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="birthYear">Godina rođenja</Label>
+                <Input
+                  id="birthYear"
+                  type="number"
+                  min={1920}
+                  max={CURRENT_YEAR - 5}
+                  placeholder="npr. 1995"
+                  value={birthYear}
+                  onChange={(e) => setBirthYear(e.target.value)}
+                />
+                {errors.birthYear && (
+                  <p className="text-sm text-destructive">{errors.birthYear}</p>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="space-y-4 mt-6">
           <div className="space-y-2">
             <Label htmlFor="bio">Bio</Label>
             <Textarea

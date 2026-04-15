@@ -30,7 +30,17 @@ export const deleteAccountSchema = z.object({
   password: z.string().min(1, "Unesite lozinku za potvrdu"),
 });
 
+const CURRENT_YEAR = new Date().getFullYear();
+
 export const musicianProfileSchema = z.object({
+  name: z.string().min(2, "Ime mora imati bar 2 karaktera").max(100),
+  birthYear: z
+    .number()
+    .int()
+    .min(1920, "Godina rođenja mora biti posle 1920")
+    .max(CURRENT_YEAR - 5, "Nevažeća godina rođenja")
+    .nullable()
+    .optional(),
   bio: z.string().min(10, "Bio mora imati bar 10 karaktera").max(2000),
   experienceLevel: z.enum(["BEGINNER", "INTERMEDIATE", "ADVANCED", "PROFESSIONAL"]),
   city: z.string().min(2, "Unesite grad"),

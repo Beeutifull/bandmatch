@@ -66,6 +66,7 @@ model User {
   pendingEmailToken  String?   @unique @map("pending_email_token")
   pendingEmailExpiry DateTime? @map("pending_email_expiry")
   emailNotifications Boolean   @default(true) @map("email_notifications")
+  birthYear          Int?      @map("birth_year")
 
   accounts           Account[]
   sessions           Session[]

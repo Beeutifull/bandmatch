@@ -14,40 +14,48 @@ export async function upsertMusicianProfile(data: unknown) {
     return { error: result.error.issues.map((i) => i.message).join(", ") };
   }
   const parsed = result.data;
-  const { instrumentIds, genreIds, ...profileData } = parsed;
+  const { instrumentIds, genreIds, name, birthYear, ...profileData } = parsed;
 
   try {
-    await db.musicianProfile.upsert({
-      where: { userId: session.user.id },
-      create: {
-        userId: session.user.id,
-        ...profileData,
-        instruments: {
-          create: instrumentIds.map((i) => ({
-            instrumentId: i.instrumentId,
-            skillLevel: i.skillLevel,
-            isPrimary: i.isPrimary,
-          })),
+    await db.$transaction(async (tx) => {
+      // Update user (name, birthYear are on User, not MusicianProfile)
+      await tx.user.update({
+        where: { id: session.user!.id },
+        data: { name, birthYear: birthYear ?? null },
+      });
+
+      await tx.musicianProfile.upsert({
+        where: { userId: session.user!.id },
+        create: {
+          userId: session.user!.id,
+          ...profileData,
+          instruments: {
+            create: instrumentIds.map((i) => ({
+              instrumentId: i.instrumentId,
+              skillLevel: i.skillLevel,
+              isPrimary: i.isPrimary,
+            })),
+          },
+          genres: {
+            create: genreIds.map((id) => ({ genreId: id })),
+          },
         },
-        genres: {
-          create: genreIds.map((id) => ({ genreId: id })),
+        update: {
+          ...profileData,
+          instruments: {
+            deleteMany: {},
+            create: instrumentIds.map((i) => ({
+              instrumentId: i.instrumentId,
+              skillLevel: i.skillLevel,
+              isPrimary: i.isPrimary,
+            })),
+          },
+          genres: {
+            deleteMany: {},
+            create: genreIds.map((id) => ({ genreId: id })),
+          },
         },
-      },
-      update: {
-        ...profileData,
-        instruments: {
-          deleteMany: {},
-          create: instrumentIds.map((i) => ({
-            instrumentId: i.instrumentId,
-            skillLevel: i.skillLevel,
-            isPrimary: i.isPrimary,
-          })),
-        },
-        genres: {
-          deleteMany: {},
-          create: genreIds.map((id) => ({ genreId: id })),
-        },
-      },
+      });
     });
 
     revalidatePath("/profil");

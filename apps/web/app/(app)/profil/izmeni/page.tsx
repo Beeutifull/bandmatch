@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
 import { getGenres, getInstruments, getMyProfile } from "@/actions/profile";
-import { AvatarEditor } from "@/components/profile/avatar-editor";
 import { MediaShowcaseEditor } from "@/components/profile/media-showcase-editor";
 import { MusicianForm } from "@/components/profile/musician-form";
 import { auth } from "@/lib/auth";
@@ -39,9 +38,17 @@ export default async function EditProfilePage() {
       <h1 className="text-2xl font-bold">
         {profile?.musicianProfile ? "Izmeni profil" : "Napravi profil"}
       </h1>
-      <AvatarEditor initialUrl={profile?.image} />
+      <MusicianForm
+        genres={genres}
+        instruments={instruments}
+        existing={profile?.musicianProfile}
+        user={{
+          name: profile?.name ?? "",
+          image: profile?.image ?? null,
+          birthYear: profile?.birthYear ?? null,
+        }}
+      />
       <MediaShowcaseEditor videos={videos} images={images} />
-      <MusicianForm genres={genres} instruments={instruments} existing={profile?.musicianProfile} />
     </div>
   );
 }
