@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
+import { db } from "@/lib/db";
 
 const publicRoutes = ["/", "/prijava", "/registracija", "/o-platformi", "/za-skole"];
 
@@ -11,7 +12,7 @@ const publicRoutePrefixes = [
   "/potvrdi-novi-email/",
 ];
 
-export default auth((req) => {
+export default auth(async (req) => {
   const { pathname } = req.nextUrl;
 
   if (publicRoutes.some((route) => pathname === route)) {
@@ -39,6 +40,24 @@ export default auth((req) => {
     url.pathname = "/prijava";
     url.searchParams.set("callbackUrl", pathname);
     return NextResponse.redirect(url);
+  }
+
+  // Enforce onboarding — ako ulogovan user nije završio onboarding, gurni ga na /onboarding.
+  // Izuzeci: /onboarding ruta sama i /api/* (api može biti potreban za upload i sl).
+  if (!pathname.startsWith("/onboarding") && !pathname.startsWith("/api/")) {
+    const userId = req.auth.user?.id;
+    if (userId) {
+      const profile = await db.musicianProfile.findUnique({
+        where: { userId },
+        select: { onboardingCompletedAt: true },
+      });
+      if (!profile?.onboardingCompletedAt) {
+        const url = req.nextUrl.clone();
+        url.pathname = "/onboarding";
+        url.search = "";
+        return NextResponse.redirect(url);
+      }
+    }
   }
 
   return NextResponse.next();
