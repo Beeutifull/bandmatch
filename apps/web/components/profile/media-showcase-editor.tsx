@@ -23,6 +23,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { deleteMedia, reorderMedia, setFeaturedMedia } from "@/actions/media";
 import { Button } from "@/components/ui/button";
+import { ImageCropDialog } from "@/components/ui/image-crop-dialog";
 import { useMediaRealtime } from "@/hooks/use-media-realtime";
 import { MEDIA_LIMITS } from "@/lib/validators";
 
@@ -81,6 +82,7 @@ function Section({
   const router = useRouter();
   const [order, setOrder] = useState(items.map((i) => i.id));
   const [uploading, setUploading] = useState(false);
+  const [imageCropFile, setImageCropFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -160,11 +162,37 @@ function Section({
         className="sr-only"
         onChange={(e) => {
           const file = e.target.files?.[0];
-          if (file) handleFile(file);
+          if (file) {
+            if (type === "image") {
+              setImageCropFile(file);
+            } else {
+              handleFile(file);
+            }
+          }
           e.target.value = "";
         }}
         disabled={!canUpload || uploading}
       />
+
+      {type === "image" && (
+        <ImageCropDialog
+          open={!!imageCropFile}
+          onOpenChange={(v) => {
+            if (!v) setImageCropFile(null);
+          }}
+          file={imageCropFile}
+          aspect={9 / 16}
+          cropShape="rect"
+          title="Kadriraj sliku"
+          description="Prevuci i zumiraj — format 9:16 kao na profilu."
+          outputWidth={1080}
+          outputHeight={1920}
+          onCropped={(f) => {
+            setImageCropFile(null);
+            handleFile(f);
+          }}
+        />
+      )}
       <div className="flex items-center justify-between">
         <div>
           <h3 className="font-semibold text-lg">{title}</h3>

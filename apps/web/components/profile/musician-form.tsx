@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { updateAvatar, upsertMusicianProfile } from "@/actions/profile";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ImageCropDialog } from "@/components/ui/image-crop-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -134,8 +135,9 @@ export function MusicianForm({
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(user.image ?? null);
   const [avatarUploading, setAvatarUploading] = useState(false);
+  const [avatarCropFile, setAvatarCropFile] = useState<File | null>(null);
 
-  async function handleAvatarPick(file: File) {
+  async function uploadAvatar(file: File) {
     setAvatarUploading(true);
     try {
       const formData = new FormData();
@@ -371,8 +373,26 @@ export function MusicianForm({
           className="hidden"
           onChange={(e) => {
             const file = e.target.files?.[0];
-            if (file) handleAvatarPick(file);
+            if (file) setAvatarCropFile(file);
             e.target.value = "";
+          }}
+        />
+
+        <ImageCropDialog
+          open={!!avatarCropFile}
+          onOpenChange={(v) => {
+            if (!v) setAvatarCropFile(null);
+          }}
+          file={avatarCropFile}
+          aspect={1}
+          cropShape="round"
+          title="Kadriraj profilnu sliku"
+          description="Prevuci i zumiraj — prikazuje se kao krug."
+          outputWidth={512}
+          outputHeight={512}
+          onCropped={(f) => {
+            setAvatarCropFile(null);
+            uploadAvatar(f);
           }}
         />
 
