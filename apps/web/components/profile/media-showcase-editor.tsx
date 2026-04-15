@@ -17,7 +17,7 @@ import {
   useSortable,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { AlertCircle, Clock, GripVertical, Loader2, Star, Trash2 } from "lucide-react";
+import { AlertCircle, Clock, GripVertical, ImageIcon, Loader2, Star, Trash2, Video } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -129,21 +129,18 @@ function Section({
         />
       </div>
 
-      {items.length === 0 ? (
-        <div className="rounded-2xl border-2 border-dashed border-border bg-card/50 p-6 text-center text-sm text-muted-foreground">
-          Nema još {type === "video" ? "videa" : "slika"}.
-        </div>
-      ) : (
-        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-          <SortableContext items={order} strategy={rectSortingStrategy}>
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-              {ordered.map((item) => (
-                <SortableCard key={item.id} item={item} />
-              ))}
-            </div>
-          </SortableContext>
-        </DndContext>
-      )}
+      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+        <SortableContext items={order} strategy={rectSortingStrategy}>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            {ordered.map((item) => (
+              <SortableCard key={item.id} item={item} />
+            ))}
+            {Array.from({ length: Math.max(0, maxItems - ordered.length) }).map((_, i) => (
+              <EmptySlot key={`empty-${i}`} type={type} />
+            ))}
+          </div>
+        </SortableContext>
+      </DndContext>
     </div>
   );
 }
@@ -270,6 +267,16 @@ function SortableCard({ item }: { item: MediaItem }) {
           <Trash2 className="h-3.5 w-3.5" />
         </button>
       </div>
+    </div>
+  );
+}
+
+function EmptySlot({ type }: { type: "video" | "image" }) {
+  const Icon = type === "video" ? Video : ImageIcon;
+  return (
+    <div className="aspect-[4/3] rounded-xl border-2 border-dashed border-border bg-card/40 flex flex-col items-center justify-center gap-1 text-muted-foreground">
+      <Icon className="h-6 w-6 opacity-50" />
+      <span className="text-xs opacity-70">Prazno mesto</span>
     </div>
   );
 }

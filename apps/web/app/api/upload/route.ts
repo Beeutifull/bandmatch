@@ -8,7 +8,7 @@ import { processImage } from "@/lib/media/image";
 import { MEDIA_PATHS, publicUrl } from "@/lib/media/paths";
 import { rateLimit } from "@/lib/rate-limit";
 
-const MAX_VIDEO_PER_USER = 3;
+const MAX_VIDEO_PER_USER = 4;
 const MAX_IMAGE_PER_USER = 4;
 
 const ALLOWED_TYPES: Record<string, { extensions: string[]; maxSize: number; folder: string }> = {

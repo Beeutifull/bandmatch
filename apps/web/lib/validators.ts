@@ -160,7 +160,7 @@ export const reportSchema = z.object({
 });
 
 export const MEDIA_LIMITS = {
-  MAX_VIDEOS_PER_USER: 3,
+  MAX_VIDEOS_PER_USER: 4,
   MAX_IMAGES_PER_USER: 4,
   MAX_VIDEO_DURATION_SECONDS: 60,
   MAX_VIDEO_SIZE_BYTES: 200 * 1024 * 1024,
