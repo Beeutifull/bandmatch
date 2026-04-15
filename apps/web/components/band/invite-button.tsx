@@ -44,7 +44,7 @@ export function InviteButton({ userId }: InviteButtonProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" className="rounded-xl" disabled={isPending}>
+        <Button variant="outline" disabled={isPending}>
           <UserPlus className="h-4 w-4 mr-1.5" />
           {isPending ? "Slanje..." : "Pozovi u bend"}
         </Button>

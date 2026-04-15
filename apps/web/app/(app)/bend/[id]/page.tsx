@@ -89,7 +89,7 @@ export default async function BandProfilePage({ params }: { params: Promise<{ id
             {/* Action buttons */}
             <div className="flex items-center gap-2 shrink-0">
               {isAdmin && (
-                <Button asChild variant="outline" className="rounded-xl">
+                <Button asChild variant="outline">
                   <Link href={`/bend/${band.id}/upravljanje`}>
                     <Settings className="h-4 w-4 mr-1.5 inline" />
                     Upravljaj bendom
@@ -99,7 +99,7 @@ export default async function BandProfilePage({ params }: { params: Promise<{ id
               {adminMember && !currentMember && (
                 <Button
                   asChild
-                  className="bg-accent text-accent-foreground font-semibold rounded-xl"
+                  className="bg-accent text-accent-foreground font-semibold"
                 >
                   <Link href={`/poruke?to=${adminMember.userId}`}>
                     <MessageCircle className="h-4 w-4 mr-1.5 inline" />

@@ -40,7 +40,7 @@ export function DeleteBandButton({ bandId, bandName }: DeleteBandButtonProps) {
 
   return (
     <>
-      <Button variant="destructive" onClick={() => setOpen(true)} className="rounded-xl">
+      <Button variant="destructive" onClick={() => setOpen(true)}>
         <Trash2 className="h-4 w-4 mr-1.5" />
         Obrisi bend
       </Button>

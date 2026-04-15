@@ -139,7 +139,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
               {!isOwnProfile && (
                 <Button
                   asChild
-                  className="bg-accent text-accent-foreground font-semibold rounded-xl"
+                  className="bg-accent text-accent-foreground font-semibold"
                 >
                   <Link href={`/poruke?to=${user.id}`}>
                     <MessageCircle className="h-4 w-4 mr-1.5 inline" />
