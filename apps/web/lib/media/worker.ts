@@ -6,6 +6,8 @@ import { probe, transcodeVideo } from "./transcode";
 const POLL_INTERVAL_MS = 5000;
 const MAX_VIDEO_DURATION_SECONDS = 60;
 const STALE_PROCESSING_MINUTES = 10;
+const FAILED_CLEANUP_DELAY_MS = 5000; // koliko dugo user vidi FAILED karticu pre auto-brisanja
+const STALE_FAILED_MINUTES = 1; // na startup obriši sve FAILED starije od ovoga
 
 let polling = false;
 
@@ -30,7 +32,33 @@ export function startMediaWorker() {
     })
     .catch((_err) => {});
 
+  // Takođe obriši "stare" FAILED redove koji su ostali iz prethodnog runa
+  // (setTimeout za auto-cleanup ne preživi restart servera).
+  db.media
+    .deleteMany({
+      where: {
+        status: "FAILED",
+        createdAt: { lt: new Date(Date.now() - STALE_FAILED_MINUTES * 60 * 1000) },
+      },
+    })
+    .catch((_err) => {});
+
   setInterval(processNextJob, POLL_INTERVAL_MS);
+}
+
+/**
+ * Nakon N sekundi, obriše FAILED Media red i obavesti klijenta
+ * (emit re-trigger-uje router.refresh() pa kartica nestane iz UI).
+ */
+function scheduleFailedCleanup(mediaId: string, userId: string) {
+  setTimeout(async () => {
+    try {
+      await db.media.delete({ where: { id: mediaId } });
+      emitMediaEvent(userId, "media:failed", { mediaId });
+    } catch (_err) {
+      // Ako je već obrisan (npr. user kliknuo Trash), ignoriši.
+    }
+  }, FAILED_CLEANUP_DELAY_MS);
 }
 
 async function processNextJob() {
@@ -71,6 +99,7 @@ async function processNextJob() {
         const { unlink } = await import("node:fs/promises");
         await unlink(sourcePath).catch(() => undefined);
         emitMediaEvent(claimed.userId, "media:failed", { mediaId: claimed.id });
+        scheduleFailedCleanup(claimed.id, claimed.userId);
         return;
       }
 
@@ -111,6 +140,7 @@ async function processNextJob() {
         },
       });
       emitMediaEvent(claimed.userId, "media:failed", { mediaId: claimed.id });
+      scheduleFailedCleanup(claimed.id, claimed.userId);
     }
   } finally {
     polling = false;
