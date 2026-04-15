@@ -109,7 +109,8 @@ model MusicianProfile {
   phone           String?
   websiteUrl      String?      @map("website_url")
   instagramHandle String?      @map("instagram_handle")
-  youtubeUrl      String?      @map("youtube_url")
+  youtubeUrl            String?      @map("youtube_url")
+  onboardingCompletedAt DateTime?    @map("onboarding_completed_at")
 
   user        User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
   instruments MusicianInstrument[]
