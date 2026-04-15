@@ -64,5 +64,8 @@ export default auth(async (req) => {
 });
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  // Isključi /api/upload i /api/uploads iz matcher-a:
+  // 1) middleware ne treba da ih protectuje (route handler ima svoj auth + rate limit),
+  // 2) Next 15 ima default 10MB middlewareClientMaxBodySize koji bi blokirao velike video fajlove.
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|api/upload|api/uploads).*)"],
 };
