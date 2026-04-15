@@ -34,7 +34,7 @@ export default async function EditProfilePage() {
   const images = allMedia.filter((m) => m.type === "IMAGE").map(mapItem);
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
+    <div className="space-y-6">
       <h1 className="text-2xl font-bold">
         {profile?.musicianProfile ? "Izmeni profil" : "Napravi profil"}
       </h1>
