@@ -461,7 +461,7 @@ export function MusicianForm({
                   key={opt.value}
                   type="button"
                   onClick={() => toggleLookingFor(opt.value)}
-                  className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all ${
+                  className={`cursor-pointer px-3 py-1.5 rounded-full text-sm font-medium transition-all ${
                     lookingFor.includes(opt.value)
                       ? "bg-primary text-primary-foreground"
                       : "bg-secondary/50 text-muted-foreground border border-border hover:bg-secondary"
@@ -481,7 +481,7 @@ export function MusicianForm({
                   key={idx}
                   type="button"
                   onClick={() => toggleDay(idx)}
-                  className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all ${
+                  className={`cursor-pointer px-3 py-1.5 rounded-full text-sm font-medium transition-all ${
                     availableDays.includes(idx)
                       ? "bg-accent text-accent-foreground"
                       : "bg-secondary/50 text-muted-foreground border border-border hover:bg-secondary"
