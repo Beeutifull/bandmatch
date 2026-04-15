@@ -34,37 +34,20 @@ export default async function DashboardPage() {
 
   if (!user) redirect("/prijava");
 
-  const hasProfile = !!user.musicianProfile;
-
-  if (!hasProfile) {
-    return (
-      <div className="flex flex-col items-center justify-center text-center py-24 px-4">
-        <div className="text-6xl mb-6">🎶</div>
-        <h1 className="text-3xl font-bold text-foreground mb-3">
-          Dobrodošao, <span className="text-accent">{user.name}</span>! 👋
-        </h1>
-        <p className="text-muted-foreground text-lg max-w-md mb-8">
-          Napravi profil da bi mogao da pronađeš muzičare i bendove u svom gradu.
-        </p>
-        <Link
-          href="/profil/izmeni"
-          className="inline-flex items-center px-8 py-3 rounded-xl bg-accent text-accent-foreground font-semibold text-lg hover:opacity-90 transition-opacity"
-        >
-          Napravi profil
-        </Link>
-      </div>
-    );
+  if (!user.musicianProfile) {
+    // Ne bi trebalo da se dogodi — middleware garantuje onboarding završen.
+    redirect("/onboarding");
   }
 
   // Parallel: 4 nezavisna chain-a nakon user fetch-a
-  const myCity = user.musicianProfile?.city;
+  const myCity = user.musicianProfile.city;
   const userId = session.user.id;
-  const profileId = user.musicianProfile?.id;
+  const profileId = user.musicianProfile.id;
 
   const [{ matches, matchProfiles }, { unreadCount }, newInCity, myBands] = await Promise.all([
     // Chain A: matches → match profiles
     (async () => {
-      const matches = profileId ? await getMatchesForMusician(profileId, 6) : [];
+      const matches = await getMatchesForMusician(profileId, 6);
       const matchUserIds = matches.map((m) => m.userId);
       const matchProfiles =
         matchUserIds.length > 0
