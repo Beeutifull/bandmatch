@@ -373,15 +373,27 @@ export function MusicianForm({ genres, instruments, existing, user }: MusicianFo
               </div>
               <div className="space-y-2">
                 <Label htmlFor="birthYear">Godina rođenja</Label>
-                <Input
-                  id="birthYear"
-                  type="number"
-                  min={1920}
-                  max={CURRENT_YEAR - 5}
-                  placeholder="npr. 1995"
-                  value={birthYear}
-                  onChange={(e) => setBirthYear(e.target.value)}
-                />
+                <Select
+                  value={birthYear || "__none__"}
+                  onValueChange={(v) => setBirthYear(v === "__none__" ? "" : v)}
+                >
+                  <SelectTrigger id="birthYear">
+                    <SelectValue placeholder="Izaberi godinu" />
+                  </SelectTrigger>
+                  <SelectContent className="max-h-72">
+                    <SelectItem value="__none__">
+                      <span className="text-muted-foreground">Bez godine</span>
+                    </SelectItem>
+                    {Array.from(
+                      { length: CURRENT_YEAR - 5 - 1920 + 1 },
+                      (_, i) => CURRENT_YEAR - 5 - i,
+                    ).map((year) => (
+                      <SelectItem key={year} value={String(year)}>
+                        {year}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
                 {errors.birthYear && (
                   <p className="text-sm text-destructive">{errors.birthYear}</p>
                 )}
