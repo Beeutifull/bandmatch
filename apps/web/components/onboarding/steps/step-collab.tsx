@@ -118,7 +118,7 @@ export function StepCollab({ defaultValues, errors, onChange }: Props) {
 
       <div className="space-y-2">
         <Label htmlFor="equipment">Oprema</Label>
-        <p className="text-xs text-muted-foreground">Opciono. Npr. "Fender Strat, Boss katana 100W".</p>
+        <p className="text-xs text-muted-foreground">Opciono. Npr. &bdquo;Fender Strat, Boss katana 100W&ldquo;.</p>
         <Input
           id="equipment"
           value={equipment}
