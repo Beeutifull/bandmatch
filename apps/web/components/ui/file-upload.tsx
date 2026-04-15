@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2, Upload, X } from "lucide-react";
+import { Camera, Loader2, Upload, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -83,12 +83,44 @@ export function FileUpload({ type, onUpload, accept, label, className, preview }
         className="hidden"
       />
 
-      {previewUrl && (type === "avatar" || type === "image") ? (
+      {previewUrl && type === "avatar" ? (
+        <div className="flex flex-col items-center gap-3">
+          <button
+            type="button"
+            onClick={() => inputRef.current?.click()}
+            disabled={uploading}
+            aria-label="Promeni profilnu sliku"
+            className="group relative h-32 w-32 rounded-full overflow-hidden border-2 border-border cursor-pointer disabled:opacity-50"
+          >
+            <img src={previewUrl} alt="Profilna slika" className="h-full w-full object-cover" />
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity">
+              {uploading ? (
+                <Loader2 className="h-6 w-6 animate-spin text-white" />
+              ) : (
+                <>
+                  <Camera className="h-6 w-6 text-white" />
+                  <span className="text-xs font-medium text-white">Promeni</span>
+                </>
+              )}
+            </div>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setPreviewUrl(null);
+              if (inputRef.current) inputRef.current.value = "";
+            }}
+            className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-destructive cursor-pointer"
+          >
+            <X className="h-3 w-3" /> Ukloni
+          </button>
+        </div>
+      ) : previewUrl && type === "image" ? (
         <div className="relative inline-block">
           <img
             src={previewUrl}
             alt="Preview"
-            className={`object-cover border-2 border-border ${type === "avatar" ? "w-24 h-24 rounded-full" : "w-full max-w-xs rounded-xl"}`}
+            className="object-cover border-2 border-border w-full max-w-xs rounded-xl"
           />
           <button
             type="button"
@@ -96,7 +128,7 @@ export function FileUpload({ type, onUpload, accept, label, className, preview }
               setPreviewUrl(null);
               if (inputRef.current) inputRef.current.value = "";
             }}
-            className="absolute -top-2 -right-2 w-6 h-6 bg-destructive text-destructive-foreground rounded-full flex items-center justify-center text-xs"
+            className="absolute -top-2 -right-2 w-6 h-6 bg-destructive text-destructive-foreground rounded-full flex items-center justify-center text-xs cursor-pointer"
           >
             <X className="h-3 w-3" />
           </button>
