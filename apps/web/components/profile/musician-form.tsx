@@ -7,7 +7,6 @@ import { toast } from "sonner";
 import { upsertMusicianProfile } from "@/actions/profile";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { FileUpload } from "@/components/ui/file-upload";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -46,7 +45,6 @@ interface MusicianFormProps {
     }[];
     genres: { genreId: string }[];
   } | null;
-  userImage?: string | null;
 }
 
 const EXP_LEVELS = [
@@ -81,18 +79,10 @@ type InstrumentEntry = {
   isPrimary: boolean;
 };
 
-export function MusicianForm({
-  genres,
-  instruments,
-  existing,
-  userImage,
-}: MusicianFormProps) {
+export function MusicianForm({ genres, instruments, existing }: MusicianFormProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [errors, setErrors] = useState<Record<string, string>>({});
-
-  // Avatar
-  const [avatarUrl, setAvatarUrl] = useState<string>("");
 
   // Basic info
   const [bio, setBio] = useState(existing?.bio ?? "");
@@ -264,10 +254,6 @@ export function MusicianForm({
         if (result && "error" in result) {
           toast.error(result.error);
         } else if (result && "success" in result) {
-          if (avatarUrl) {
-            const { updateAvatar } = await import("@/actions/profile");
-            await updateAvatar(avatarUrl);
-          }
           toast.success("Profil je uspešno sačuvan!");
           router.push(`/profil/${result.profileId}`);
         }
@@ -279,16 +265,6 @@ export function MusicianForm({
 
   return (
     <div className="space-y-6">
-      {/* Section 1: Profilna slika */}
-      <div id="avatar" className="bg-card border border-border rounded-2xl p-6">
-        <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">📸 Profilna slika</h2>
-        <FileUpload
-          type="avatar"
-          preview={avatarUrl || userImage || undefined}
-          onUpload={(url) => setAvatarUrl(url)}
-        />
-      </div>
-
       {/* Section 2: Osnovne informacije */}
       <div id="basic" className="bg-card border border-border rounded-2xl p-6">
         <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
