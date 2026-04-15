@@ -191,7 +191,7 @@ function SortableCard({ item }: { item: MediaItem }) {
       style={style}
       className={`group relative rounded-xl overflow-hidden border ${
         item.featured ? "border-primary ring-2 ring-primary/30" : "border-border"
-      } bg-card aspect-[4/3]`}
+      } bg-card aspect-[9/16]`}
     >
       {/* Media preview */}
       {isProcessing ? (
@@ -274,7 +274,7 @@ function SortableCard({ item }: { item: MediaItem }) {
 function EmptySlot({ type }: { type: "video" | "image" }) {
   const Icon = type === "video" ? Video : ImageIcon;
   return (
-    <div className="aspect-[4/3] rounded-xl border-2 border-dashed border-border bg-card/40 flex flex-col items-center justify-center gap-1 text-muted-foreground">
+    <div className="aspect-[9/16] rounded-xl border-2 border-dashed border-border bg-card/40 flex flex-col items-center justify-center gap-1 text-muted-foreground">
       <Icon className="h-6 w-6 opacity-50" />
       <span className="text-xs opacity-70">Prazno mesto</span>
     </div>
