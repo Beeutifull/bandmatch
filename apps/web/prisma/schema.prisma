@@ -67,6 +67,7 @@ model User {
   pendingEmailExpiry DateTime? @map("pending_email_expiry")
   emailNotifications Boolean   @default(true) @map("email_notifications")
   birthYear          Int?      @map("birth_year")
+  gender             Gender?
 
   accounts           Account[]
   sessions           Session[]
@@ -107,6 +108,9 @@ model MusicianProfile {
   availableDays   Int[]        @map("available_days")
   influences      String?      @db.Text
   equipment       String?
+  musicEducation  MusicEducation? @map("music_education")
+  commitment      Commitment?
+  travelRadius    TravelRadius?   @map("travel_radius")
   phone           String?
   websiteUrl      String?      @map("website_url")
   instagramHandle String?      @map("instagram_handle")
@@ -135,6 +139,34 @@ enum LookingFor {
   TEACHING
   GIG
   COLLABORATION
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+  PREFER_NOT_TO_SAY
+}
+
+enum MusicEducation {
+  SELF_TAUGHT
+  MUSIC_SCHOOL
+  UNIVERSITY
+  CONSERVATORY
+  PRIVATE_LESSONS
+}
+
+enum Commitment {
+  HOBBY
+  PART_TIME
+  PROFESSIONAL
+}
+
+enum TravelRadius {
+  CITY_ONLY
+  REGIONAL
+  COUNTRY
+  INTERNATIONAL
 }
 
 // ========== REFERENCE TABLES ==========

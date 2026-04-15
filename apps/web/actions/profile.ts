@@ -14,14 +14,18 @@ export async function upsertMusicianProfile(data: unknown) {
     return { error: result.error.issues.map((i) => i.message).join(", ") };
   }
   const parsed = result.data;
-  const { instrumentIds, genreIds, name, birthYear, ...profileData } = parsed;
+  const { instrumentIds, genreIds, name, birthYear, gender, ...profileData } = parsed;
 
   try {
     await db.$transaction(async (tx) => {
-      // Update user (name, birthYear are on User, not MusicianProfile)
+      // Update user (name, birthYear, gender are on User, not MusicianProfile)
       await tx.user.update({
         where: { id: session.user!.id },
-        data: { name, birthYear: birthYear ?? null },
+        data: {
+          name,
+          birthYear: birthYear ?? null,
+          gender: gender ?? null,
+        },
       });
 
       await tx.musicianProfile.upsert({

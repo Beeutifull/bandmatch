@@ -46,6 +46,7 @@ export default async function EditProfilePage() {
           name: profile?.name ?? "",
           image: profile?.image ?? null,
           birthYear: profile?.birthYear ?? null,
+          gender: profile?.gender ?? null,
         }}
       />
       <MediaShowcaseEditor videos={videos} images={images} />

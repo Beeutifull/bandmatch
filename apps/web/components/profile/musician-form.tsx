@@ -44,11 +44,15 @@ interface MusicianFormProps {
       isPrimary: boolean;
     }[];
     genres: { genreId: string }[];
+    musicEducation: string | null;
+    commitment: string | null;
+    travelRadius: string | null;
   } | null;
   user: {
     name: string;
     image: string | null;
     birthYear: number | null;
+    gender: string | null;
   };
 }
 
@@ -59,6 +63,34 @@ const EXP_LEVELS = [
   { value: "INTERMEDIATE", label: "Srednji nivo" },
   { value: "ADVANCED", label: "Napredni" },
   { value: "PROFESSIONAL", label: "Profesionalac" },
+] as const;
+
+const GENDERS = [
+  { value: "MALE", label: "Muški" },
+  { value: "FEMALE", label: "Ženski" },
+  { value: "OTHER", label: "Drugo" },
+  { value: "PREFER_NOT_TO_SAY", label: "Radije neću reći" },
+] as const;
+
+const MUSIC_EDUCATIONS = [
+  { value: "SELF_TAUGHT", label: "Samouk" },
+  { value: "MUSIC_SCHOOL", label: "Muzička škola" },
+  { value: "UNIVERSITY", label: "Fakultet" },
+  { value: "CONSERVATORY", label: "Konzervatorijum" },
+  { value: "PRIVATE_LESSONS", label: "Privatni časovi" },
+] as const;
+
+const COMMITMENTS = [
+  { value: "HOBBY", label: "Hobi" },
+  { value: "PART_TIME", label: "Part-time" },
+  { value: "PROFESSIONAL", label: "Profesionalac" },
+] as const;
+
+const TRAVEL_RADII = [
+  { value: "CITY_ONLY", label: "Samo grad" },
+  { value: "REGIONAL", label: "±50 km" },
+  { value: "COUNTRY", label: "Cela zemlja" },
+  { value: "INTERNATIONAL", label: "Region / inostranstvo" },
 ] as const;
 
 const LOOKING_FOR_OPTIONS = [
@@ -127,6 +159,10 @@ export function MusicianForm({ genres, instruments, existing, user }: MusicianFo
   const [bio, setBio] = useState(existing?.bio ?? "");
   const [experienceLevel, setExperienceLevel] = useState(existing?.experienceLevel ?? "");
   const [city, setCity] = useState(existing?.city ?? "");
+  const [gender, setGender] = useState(user.gender ?? "");
+  const [musicEducation, setMusicEducation] = useState(existing?.musicEducation ?? "");
+  const [commitment, setCommitment] = useState(existing?.commitment ?? "");
+  const [travelRadius, setTravelRadius] = useState(existing?.travelRadius ?? "");
 
   // Instruments
   const [selectedInstruments, setSelectedInstruments] = useState<InstrumentEntry[]>(
@@ -272,6 +308,10 @@ export function MusicianForm({ genres, instruments, existing, user }: MusicianFo
     const data = {
       name: name.trim(),
       birthYear: parsedBirthYear,
+      gender: gender || null,
+      musicEducation: musicEducation || null,
+      commitment: commitment || null,
+      travelRadius: travelRadius || null,
       bio,
       experienceLevel,
       city,
@@ -443,6 +483,96 @@ export function MusicianForm({ genres, instruments, existing, user }: MusicianFo
                 onChange={(e) => setCity(e.target.value)}
               />
               {errors.city && <p className="text-sm text-destructive">{errors.city}</p>}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="gender">Pol</Label>
+              <Select
+                value={gender || "__none__"}
+                onValueChange={(v) => setGender(v === "__none__" ? "" : v)}
+              >
+                <SelectTrigger id="gender">
+                  <SelectValue placeholder="Opciono" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__none__">
+                    <span className="text-muted-foreground">Bez odgovora</span>
+                  </SelectItem>
+                  {GENDERS.map((o) => (
+                    <SelectItem key={o.value} value={o.value}>
+                      {o.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="commitment">Status muzičara</Label>
+              <Select
+                value={commitment || "__none__"}
+                onValueChange={(v) => setCommitment(v === "__none__" ? "" : v)}
+              >
+                <SelectTrigger id="commitment">
+                  <SelectValue placeholder="Opciono" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__none__">
+                    <span className="text-muted-foreground">Bez odgovora</span>
+                  </SelectItem>
+                  {COMMITMENTS.map((o) => (
+                    <SelectItem key={o.value} value={o.value}>
+                      {o.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="musicEducation">Muzičko obrazovanje</Label>
+              <Select
+                value={musicEducation || "__none__"}
+                onValueChange={(v) => setMusicEducation(v === "__none__" ? "" : v)}
+              >
+                <SelectTrigger id="musicEducation">
+                  <SelectValue placeholder="Opciono" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__none__">
+                    <span className="text-muted-foreground">Bez odgovora</span>
+                  </SelectItem>
+                  {MUSIC_EDUCATIONS.map((o) => (
+                    <SelectItem key={o.value} value={o.value}>
+                      {o.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="travelRadius">Spremnost na putovanje</Label>
+              <Select
+                value={travelRadius || "__none__"}
+                onValueChange={(v) => setTravelRadius(v === "__none__" ? "" : v)}
+              >
+                <SelectTrigger id="travelRadius">
+                  <SelectValue placeholder="Opciono" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__none__">
+                    <span className="text-muted-foreground">Bez odgovora</span>
+                  </SelectItem>
+                  {TRAVEL_RADII.map((o) => (
+                    <SelectItem key={o.value} value={o.value}>
+                      {o.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           </div>
         </div>

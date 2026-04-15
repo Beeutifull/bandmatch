@@ -41,6 +41,16 @@ export const musicianProfileSchema = z.object({
     .max(CURRENT_YEAR - 5, "Nevažeća godina rođenja")
     .nullable()
     .optional(),
+  gender: z.enum(["MALE", "FEMALE", "OTHER", "PREFER_NOT_TO_SAY"]).nullable().optional(),
+  musicEducation: z
+    .enum(["SELF_TAUGHT", "MUSIC_SCHOOL", "UNIVERSITY", "CONSERVATORY", "PRIVATE_LESSONS"])
+    .nullable()
+    .optional(),
+  commitment: z.enum(["HOBBY", "PART_TIME", "PROFESSIONAL"]).nullable().optional(),
+  travelRadius: z
+    .enum(["CITY_ONLY", "REGIONAL", "COUNTRY", "INTERNATIONAL"])
+    .nullable()
+    .optional(),
   bio: z.string().min(10, "Bio mora imati bar 10 karaktera").max(2000),
   experienceLevel: z.enum(["BEGINNER", "INTERMEDIATE", "ADVANCED", "PROFESSIONAL"]),
   city: z.string().min(2, "Unesite grad"),
