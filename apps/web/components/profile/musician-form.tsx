@@ -398,46 +398,44 @@ export function MusicianForm({ genres, instruments, existing, user }: MusicianFo
             <p className="text-xs text-muted-foreground">Klikni za promenu</p>
           </div>
 
-          {/* Ime + godina rođenja */}
-          <div className="flex-1 space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="name">Ime</Label>
-                <Input
-                  id="name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Tvoje ime"
-                />
-                {errors.name && <p className="text-sm text-destructive">{errors.name}</p>}
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="birthYear">Godina rođenja</Label>
-                <Select
-                  value={birthYear || "__none__"}
-                  onValueChange={(v) => setBirthYear(v === "__none__" ? "" : v)}
-                >
-                  <SelectTrigger id="birthYear">
-                    <SelectValue placeholder="Izaberi godinu" />
-                  </SelectTrigger>
-                  <SelectContent className="max-h-72">
-                    <SelectItem value="__none__">
-                      <span className="text-muted-foreground">Bez godine</span>
+          {/* Ime iznad Godine rođenja */}
+          <div className="flex-1 space-y-3">
+            <div className="space-y-2">
+              <Label htmlFor="name">Ime</Label>
+              <Input
+                id="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Tvoje ime"
+              />
+              {errors.name && <p className="text-sm text-destructive">{errors.name}</p>}
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="birthYear">Godina rođenja</Label>
+              <Select
+                value={birthYear || "__none__"}
+                onValueChange={(v) => setBirthYear(v === "__none__" ? "" : v)}
+              >
+                <SelectTrigger id="birthYear" className="w-full">
+                  <SelectValue placeholder="Izaberi godinu" />
+                </SelectTrigger>
+                <SelectContent className="max-h-72">
+                  <SelectItem value="__none__">
+                    <span className="text-muted-foreground">Bez godine</span>
+                  </SelectItem>
+                  {Array.from(
+                    { length: CURRENT_YEAR - 5 - 1920 + 1 },
+                    (_, i) => CURRENT_YEAR - 5 - i,
+                  ).map((year) => (
+                    <SelectItem key={year} value={String(year)}>
+                      {year}
                     </SelectItem>
-                    {Array.from(
-                      { length: CURRENT_YEAR - 5 - 1920 + 1 },
-                      (_, i) => CURRENT_YEAR - 5 - i,
-                    ).map((year) => (
-                      <SelectItem key={year} value={String(year)}>
-                        {year}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                {errors.birthYear && (
-                  <p className="text-sm text-destructive">{errors.birthYear}</p>
-                )}
-              </div>
+                  ))}
+                </SelectContent>
+              </Select>
+              {errors.birthYear && (
+                <p className="text-sm text-destructive">{errors.birthYear}</p>
+              )}
             </div>
           </div>
         </div>
