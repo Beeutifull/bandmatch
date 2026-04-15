@@ -639,14 +639,14 @@ export function MusicianForm({
           {errors.instruments && <p className="text-sm text-destructive">{errors.instruments}</p>}
 
           {selectedInstruments.length > 0 && (
-            <div className="space-y-2">
+            <div className="space-y-3">
               <Label>Dodati instrumenti</Label>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-3">
                 {selectedInstruments.map((inst) => (
                   <Badge
                     key={inst.instrumentId}
                     variant={inst.isPrimary ? "default" : "secondary"}
-                    className="cursor-pointer gap-2 py-1.5 text-sm"
+                    className="cursor-pointer gap-2 px-3 py-2 text-sm"
                   >
                     <span
                       onClick={() => setPrimaryInstrument(inst.instrumentId)}
@@ -658,7 +658,7 @@ export function MusicianForm({
                     <button
                       type="button"
                       onClick={() => removeInstrument(inst.instrumentId)}
-                      className="ml-1 hover:text-destructive"
+                      className="ml-1 hover:text-destructive cursor-pointer"
                       aria-label={`Ukloni ${getInstrumentName(inst.instrumentId)}`}
                     >
                       &times;
