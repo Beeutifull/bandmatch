@@ -104,7 +104,6 @@ export function InviteResponse({ inviteId, bandName, instruments }: InviteRespon
               <SelectContent>
                 {instruments.map((inst) => (
                   <SelectItem key={inst.id} value={inst.id}>
-                    {inst.icon ? `${inst.icon} ` : ""}
                     {inst.name}
                   </SelectItem>
                 ))}

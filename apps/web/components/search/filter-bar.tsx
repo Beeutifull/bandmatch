@@ -131,7 +131,6 @@ export function FilterBar({ genres, instruments }: FilterBarProps) {
               <SelectItem value="all">Svi instrumenti</SelectItem>
               {instruments.map((inst) => (
                 <SelectItem key={inst.id} value={inst.id}>
-                  {inst.icon ? `${inst.icon} ` : ""}
                   {inst.name}
                 </SelectItem>
               ))}

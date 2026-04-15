@@ -356,7 +356,6 @@ export function MusicianForm({
                     .filter((inst) => !selectedInstruments.some((s) => s.instrumentId === inst.id))
                     .map((inst) => (
                       <SelectItem key={inst.id} value={inst.id}>
-                        {inst.icon ? `${inst.icon} ` : ""}
                         {inst.name}
                       </SelectItem>
                     ))}
