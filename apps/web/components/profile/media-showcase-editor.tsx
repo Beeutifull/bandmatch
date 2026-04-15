@@ -273,10 +273,11 @@ function SortableCard({ item }: { item: MediaItem }) {
 
 function EmptySlot({ type }: { type: "video" | "image" }) {
   const Icon = type === "video" ? Video : ImageIcon;
+  const label = type === "video" ? "Uploadaj video" : "Uploadaj sliku";
   return (
     <div className="aspect-[9/16] rounded-xl border-2 border-dashed border-border bg-card/40 flex flex-col items-center justify-center gap-1 text-muted-foreground">
       <Icon className="h-6 w-6 opacity-50" />
-      <span className="text-xs opacity-70">Prazno mesto</span>
+      <span className="text-xs opacity-70">{label}</span>
     </div>
   );
 }
