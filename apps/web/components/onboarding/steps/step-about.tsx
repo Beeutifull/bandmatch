@@ -3,12 +3,22 @@
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { BIO_MIN_CHARS } from "@/lib/onboarding";
+
+const CURRENT_YEAR = new Date().getFullYear();
 
 export interface StepAboutData {
   city: string;
   bio: string;
+  birthYear: number | null;
 }
 
 interface Props {
@@ -21,11 +31,13 @@ interface Props {
 export function StepAbout({ defaultValues, userName, errors, onChange }: Props) {
   const [city, setCity] = useState(defaultValues.city ?? "");
   const [bio, setBio] = useState(defaultValues.bio ?? "");
+  const [birthYear, setBirthYear] = useState<number | null>(defaultValues.birthYear ?? null);
 
   const update = (next: Partial<StepAboutData>) => {
-    const merged = { city, bio, ...next };
+    const merged: StepAboutData = { city, bio, birthYear, ...next };
     setCity(merged.city);
     setBio(merged.bio);
+    setBirthYear(merged.birthYear);
     onChange(merged);
   };
 
@@ -76,6 +88,33 @@ export function StepAbout({ defaultValues, userName, errors, onChange }: Props) 
           {bio.length}/{BIO_MIN_CHARS} karaktera minimum
         </p>
         {errors?.bio && <p className="text-sm text-destructive">{errors.bio}</p>}
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="birthYear">Godina rođenja</Label>
+        <p className="text-xs text-muted-foreground">Opciono — pomaže u match-ovanju po uzrastu.</p>
+        <Select
+          value={birthYear == null ? "__none__" : String(birthYear)}
+          onValueChange={(v) => update({ birthYear: v === "__none__" ? null : Number(v) })}
+        >
+          <SelectTrigger id="birthYear" aria-invalid={!!errors?.birthYear}>
+            <SelectValue placeholder="Izaberi godinu" />
+          </SelectTrigger>
+          <SelectContent className="max-h-72">
+            <SelectItem value="__none__">
+              <span className="text-muted-foreground">Bez godine</span>
+            </SelectItem>
+            {Array.from(
+              { length: CURRENT_YEAR - 5 - 1920 + 1 },
+              (_, i) => CURRENT_YEAR - 5 - i,
+            ).map((year) => (
+              <SelectItem key={year} value={String(year)}>
+                {year}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        {errors?.birthYear && <p className="text-sm text-destructive">{errors.birthYear}</p>}
       </div>
     </div>
   );

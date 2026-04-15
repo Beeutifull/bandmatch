@@ -1,12 +1,20 @@
 import { z } from "zod";
 
 export const BIO_MIN_CHARS = 30;
+const CURRENT_YEAR = new Date().getFullYear();
 
 export const stepAboutSchema = z.object({
   city: z.string().min(2, "Unesite grad"),
   bio: z.string().min(BIO_MIN_CHARS, `Bio mora imati bar ${BIO_MIN_CHARS} karaktera`).max(2000),
   latitude: z.number().optional(),
   longitude: z.number().optional(),
+  birthYear: z
+    .number()
+    .int()
+    .min(1920, "Godina rođenja mora biti posle 1920")
+    .max(CURRENT_YEAR - 5, "Nevažeća godina rođenja")
+    .nullable()
+    .optional(),
 });
 
 export const stepMusicSchema = z.object({

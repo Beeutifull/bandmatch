@@ -51,6 +51,7 @@ export function Wizard({ initialStep, initialData, userName, instruments, genres
   const [about, setAbout] = useState<StepAboutData>({
     city: initialData.about.city ?? "",
     bio: initialData.about.bio ?? "",
+    birthYear: initialData.about.birthYear ?? null,
   });
   const [music, setMusic] = useState<StepMusicData>({
     experienceLevel: initialData.music.experienceLevel ?? "",

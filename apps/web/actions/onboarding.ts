@@ -31,17 +31,24 @@ export async function saveOnboardingStep(
       if (!parsed.success) {
         return { error: parsed.error.issues.map((i) => i.message).join(", ") };
       }
-      await db.musicianProfile.upsert({
-        where: { userId },
-        create: {
-          userId,
-          ...parsed.data,
-          bio: parsed.data.bio,
-          experienceLevel: "BEGINNER",
-          lookingFor: [],
-          availableDays: [],
-        },
-        update: parsed.data,
+      const { birthYear, ...profileFields } = parsed.data;
+      await db.$transaction(async (tx) => {
+        await tx.user.update({
+          where: { id: userId },
+          data: { birthYear: birthYear ?? null },
+        });
+        await tx.musicianProfile.upsert({
+          where: { userId },
+          create: {
+            userId,
+            ...profileFields,
+            bio: profileFields.bio,
+            experienceLevel: "BEGINNER",
+            lookingFor: [],
+            availableDays: [],
+          },
+          update: profileFields,
+        });
       });
     } else if (step === 2) {
       const parsed = stepMusicSchema.safeParse(data);
