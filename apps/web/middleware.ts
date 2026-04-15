@@ -3,10 +3,22 @@ import { auth } from "@/lib/auth";
 
 const publicRoutes = ["/", "/prijava", "/registracija", "/o-platformi", "/za-skole"];
 
+const publicRoutePrefixes = [
+  "/verifikuj-email/",
+  "/proveri-email",
+  "/zaboravljena-lozinka",
+  "/nova-lozinka/",
+  "/potvrdi-novi-email/",
+];
+
 export default auth((req) => {
   const { pathname } = req.nextUrl;
 
   if (publicRoutes.some((route) => pathname === route)) {
+    return NextResponse.next();
+  }
+
+  if (publicRoutePrefixes.some((prefix) => pathname.startsWith(prefix))) {
     return NextResponse.next();
   }
 
