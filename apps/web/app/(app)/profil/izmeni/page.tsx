@@ -43,7 +43,6 @@ export default async function EditProfilePage() {
         genres={genres}
         instruments={instruments}
         existing={profile?.musicianProfile}
-        existingMedia={profile?.media}
         userImage={profile?.image}
       />
     </div>

@@ -1,11 +1,10 @@
 "use client";
 
-import { Check, X } from "lucide-react";
+import { Check } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { upsertMusicianProfile } from "@/actions/profile";
-import { AudioPlayer } from "@/components/profile/audio-player";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { FileUpload } from "@/components/ui/file-upload";
@@ -47,7 +46,6 @@ interface MusicianFormProps {
     }[];
     genres: { genreId: string }[];
   } | null;
-  existingMedia?: { id: string; type: string; url: string; title: string | null }[];
   userImage?: string | null;
 }
 
@@ -87,7 +85,6 @@ export function MusicianForm({
   genres,
   instruments,
   existing,
-  existingMedia,
   userImage,
 }: MusicianFormProps) {
   const router = useRouter();
@@ -123,17 +120,6 @@ export function MusicianForm({
   const [availableDays, setAvailableDays] = useState<number[]>(existing?.availableDays ?? []);
   const [influences, setInfluences] = useState(existing?.influences ?? "");
   const [equipment, setEquipment] = useState(existing?.equipment ?? "");
-
-  // Media
-  const [mediaFiles, setMediaFiles] = useState<
-    Array<{ url: string; title: string; type: "AUDIO" | "VIDEO" | "IMAGE" }>
-  >(
-    existingMedia?.map((m) => ({
-      url: m.url,
-      title: m.title ?? "",
-      type: m.type as "AUDIO" | "VIDEO" | "IMAGE",
-    })) ?? [],
-  );
 
   // Links
   const [websiteUrl, setWebsiteUrl] = useState(existing?.websiteUrl ?? "");
@@ -249,10 +235,6 @@ export function MusicianForm({
     return EXP_LEVELS.find((l) => l.value === value)?.label ?? value;
   }
 
-  function removeMedia(index: number) {
-    setMediaFiles((prev) => prev.filter((_, i) => i !== index));
-  }
-
   function handleSave() {
     if (!validate()) return;
 
@@ -285,14 +267,6 @@ export function MusicianForm({
           if (avatarUrl) {
             const { updateAvatar } = await import("@/actions/profile");
             await updateAvatar(avatarUrl);
-          }
-          if (mediaFiles.length > 0) {
-            const { saveMedia } = await import("@/actions/profile");
-            await saveMedia(mediaFiles);
-          } else {
-            // If all media removed, clear them
-            const { saveMedia } = await import("@/actions/profile");
-            await saveMedia([]);
           }
           toast.success("Profil je uspešno sačuvan!");
           router.push(`/profil/${result.profileId}`);
@@ -539,90 +513,6 @@ export function MusicianForm({
                 onChange={(e) => setEquipment(e.target.value)}
               />
             </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Section 6: Mediji */}
-      <div id="media" className="bg-card border border-border rounded-2xl p-6">
-        <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">🎧 Mediji</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-          <div>
-            <h3 className="font-medium text-sm mb-2">Audio snimci</h3>
-            <p className="text-xs text-muted-foreground mb-3">MP3, WAV, do 20MB</p>
-            <FileUpload
-              type="audio"
-              onUpload={(url, fileName) => {
-                setMediaFiles((prev) => [
-                  ...prev,
-                  { url, title: fileName, type: "AUDIO" as const },
-                ]);
-              }}
-            />
-            {mediaFiles.filter((m) => m.type === "AUDIO").length > 0 && (
-              <div className="space-y-2 mt-3">
-                {mediaFiles
-                  .filter((m) => m.type === "AUDIO")
-                  .map((m, i) => {
-                    const globalIndex = mediaFiles.indexOf(m);
-                    return (
-                      <div
-                        key={i}
-                        className="flex items-center gap-2 bg-secondary/50 rounded-lg p-2"
-                      >
-                        <div className="flex-1">
-                          <AudioPlayer src={m.url} title={m.title ?? undefined} compact />
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => removeMedia(globalIndex)}
-                          className="text-destructive hover:text-destructive/80 p-1"
-                          aria-label="Ukloni"
-                        >
-                          <X className="h-4 w-4" />
-                        </button>
-                      </div>
-                    );
-                  })}
-              </div>
-            )}
-          </div>
-          <div>
-            <h3 className="font-medium text-sm mb-2">Video snimci</h3>
-            <p className="text-xs text-muted-foreground mb-3">MP4, WebM, do 100MB</p>
-            <FileUpload
-              type="video"
-              onUpload={(url, fileName) => {
-                setMediaFiles((prev) => [
-                  ...prev,
-                  { url, title: fileName, type: "VIDEO" as const },
-                ]);
-              }}
-            />
-            {mediaFiles.filter((m) => m.type === "VIDEO").length > 0 && (
-              <div className="space-y-2 mt-3">
-                {mediaFiles
-                  .filter((m) => m.type === "VIDEO")
-                  .map((m) => {
-                    const globalIndex = mediaFiles.indexOf(m);
-                    return (
-                      <div
-                        key={globalIndex}
-                        className="flex items-center justify-between bg-secondary/50 rounded-lg p-2 text-sm"
-                      >
-                        <span className="truncate">{m.title}</span>
-                        <button
-                          type="button"
-                          onClick={() => removeMedia(globalIndex)}
-                          className="text-destructive text-xs"
-                        >
-                          Ukloni
-                        </button>
-                      </div>
-                    );
-                  })}
-              </div>
-            )}
           </div>
         </div>
       </div>
