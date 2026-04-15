@@ -19,12 +19,12 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { AlertCircle, Clock, GripVertical, ImageIcon, Loader2, Star, Trash2, Video } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { deleteMedia, reorderMedia, setFeaturedMedia } from "@/actions/media";
+import { Button } from "@/components/ui/button";
 import { useMediaRealtime } from "@/hooks/use-media-realtime";
 import { MEDIA_LIMITS } from "@/lib/validators";
-import { MediaUploadButton } from "./media-upload-button";
 
 interface MediaItem {
   id: string;
@@ -78,7 +78,10 @@ function Section({
   type: "video" | "image";
   maxItems: number;
 }) {
+  const router = useRouter();
   const [order, setOrder] = useState(items.map((i) => i.id));
+  const [uploading, setUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setOrder(items.map((i) => i.id));
@@ -109,24 +112,74 @@ function Section({
     });
   }
 
+  async function handleFile(file: File) {
+    setUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("type", type);
+      const res = await fetch("/api/upload", { method: "POST", body: formData });
+      const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.error ?? "Greška pri upload-u");
+        return;
+      }
+      if (type === "video" && data.status === "PROCESSING") {
+        toast.success("Video se obrađuje. Proces traje 1-2 minuta.");
+      } else {
+        toast.success("Upload uspešan");
+      }
+      router.refresh();
+    } catch {
+      toast.error("Greška pri upload-u");
+    } finally {
+      setUploading(false);
+    }
+  }
+
   const ordered = order
     .map((id) => items.find((i) => i.id === id))
     .filter((i): i is MediaItem => !!i);
 
   const canUpload = items.length < maxItems;
+  const accept =
+    type === "video"
+      ? "video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm,.mkv,.avi"
+      : "image/jpeg,image/png,image/webp,image/heic,.jpg,.jpeg,.png,.webp,.gif,.heic,.heif";
+
+  const triggerUpload = () => fileInputRef.current?.click();
+  const Icon = type === "video" ? Video : ImageIcon;
+  const label = type === "video" ? "Dodaj video" : "Dodaj sliku";
 
   return (
     <div className="space-y-3">
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept={accept}
+        className="sr-only"
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (file) handleFile(file);
+          e.target.value = "";
+        }}
+        disabled={!canUpload || uploading}
+      />
       <div className="flex items-center justify-between">
         <div>
           <h3 className="font-semibold text-lg">{title}</h3>
           <p className="text-xs text-muted-foreground">{subtitle}</p>
         </div>
-        <MediaUploadButton
-          type={type}
-          disabled={!canUpload}
-          disabledReason={`Dosegao si limit od ${maxItems}`}
-        />
+        <Button
+          type="button"
+          variant="outline"
+          disabled={!canUpload || uploading}
+          onClick={triggerUpload}
+          title={!canUpload ? `Dosegao si limit od ${maxItems}` : undefined}
+        >
+          <Icon className="h-4 w-4 mr-2" />
+          {uploading ? "Uploadovanje..." : label}
+        </Button>
       </div>
 
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
@@ -136,7 +189,12 @@ function Section({
               <SortableCard key={item.id} item={item} />
             ))}
             {Array.from({ length: Math.max(0, maxItems - ordered.length) }).map((_, i) => (
-              <EmptySlot key={`empty-${i}`} type={type} />
+              <EmptySlot
+                key={`empty-${i}`}
+                type={type}
+                onClick={canUpload && !uploading ? triggerUpload : undefined}
+                uploading={uploading}
+              />
             ))}
           </div>
         </SortableContext>
@@ -271,13 +329,38 @@ function SortableCard({ item }: { item: MediaItem }) {
   );
 }
 
-function EmptySlot({ type }: { type: "video" | "image" }) {
+function EmptySlot({
+  type,
+  onClick,
+  uploading,
+}: {
+  type: "video" | "image";
+  onClick?: () => void;
+  uploading?: boolean;
+}) {
   const Icon = type === "video" ? Video : ImageIcon;
   const label = type === "video" ? "Uploadaj video" : "Uploadaj sliku";
+  const interactive = !!onClick;
+
   return (
-    <div className="aspect-[9/16] rounded-xl border-2 border-dashed border-border bg-card/40 flex flex-col items-center justify-center gap-1 text-muted-foreground">
-      <Icon className="h-6 w-6 opacity-50" />
-      <span className="text-xs opacity-70">{label}</span>
-    </div>
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={!interactive}
+      className={`aspect-[9/16] rounded-xl border-2 border-dashed border-border bg-card/40 flex flex-col items-center justify-center gap-1 text-muted-foreground ${
+        interactive
+          ? "cursor-pointer hover:border-primary/60 hover:bg-card/60 transition-colors"
+          : "cursor-not-allowed"
+      }`}
+    >
+      {uploading ? (
+        <Loader2 className="h-6 w-6 animate-spin opacity-70" />
+      ) : (
+        <>
+          <Icon className="h-6 w-6 opacity-50" />
+          <span className="text-xs opacity-70">{label}</span>
+        </>
+      )}
+    </button>
   );
 }
