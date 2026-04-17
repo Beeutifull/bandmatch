@@ -1,0 +1,145 @@
+"use client";
+
+import {
+  LogOut,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Settings,
+  User,
+} from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { signOut, useSession } from "next-auth/react";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { useSidebar } from "@/hooks/use-sidebar";
+import { primaryNavItems } from "@/lib/nav-items";
+import { cn } from "@/lib/utils";
+
+const secondaryItems = [
+  { href: "__profile__", label: "Moj profil", icon: User },
+  { href: "/podesavanja", label: "Podešavanja", icon: Settings },
+];
+
+export function Sidebar() {
+  const { collapsed, toggle } = useSidebar();
+  const pathname = usePathname();
+  const { data: session } = useSession();
+
+  function resolveHref(href: string) {
+    if (href === "__profile__" && session?.user?.id) {
+      return `/profil/${session.user.id}`;
+    }
+    return href;
+  }
+
+  function isActive(href: string) {
+    const resolved = resolveHref(href);
+    return pathname === resolved || pathname.startsWith(resolved + "/");
+  }
+
+  return (
+    <aside
+      className={cn(
+        "hidden lg:flex flex-col fixed top-0 left-0 h-screen border-r border-border bg-card/50 backdrop-blur-sm z-40 transition-[width] duration-300 ease-in-out",
+        collapsed ? "w-16" : "w-60",
+      )}
+    >
+      {/* Logo */}
+      <div className="flex items-center h-14 px-4 border-b border-border shrink-0">
+        <Link href="/dashboard" className="flex items-center gap-2 overflow-hidden">
+          <svg viewBox="0 0 28 28" className="h-7 w-7 shrink-0" fill="none">
+            <rect width="28" height="28" rx="7" fill="url(#sidebar-logo)" />
+            <path
+              d="M9 20V13l5-3.5 5 3.5v7"
+              stroke="white"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <circle cx="14" cy="15" r="2.5" stroke="white" strokeWidth="1.8" />
+            <defs>
+              <linearGradient id="sidebar-logo" x1="0" y1="0" x2="28" y2="28">
+                <stop stopColor="#9d44cc" />
+                <stop offset="1" stopColor="#7c3aed" />
+              </linearGradient>
+            </defs>
+          </svg>
+          {!collapsed && <span className="text-lg font-bold whitespace-nowrap">BandMatch</span>}
+        </Link>
+      </div>
+
+      {/* Primary nav */}
+      <nav className="flex-1 py-4 space-y-1 px-2 overflow-y-auto">
+        {primaryNavItems.map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            className={cn(
+              "flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-colors",
+              isActive(item.href)
+                ? "bg-primary/10 text-primary"
+                : "text-muted-foreground hover:bg-muted/50 hover:text-foreground",
+            )}
+            title={collapsed ? item.label : undefined}
+          >
+            <item.icon className="h-5 w-5 shrink-0" />
+            {!collapsed && <span className="truncate">{item.label}</span>}
+          </Link>
+        ))}
+
+        <div className="my-3 border-t border-border" />
+
+        {secondaryItems.map((item) => {
+          const href = resolveHref(item.href);
+          return (
+            <Link
+              key={item.href}
+              href={href}
+              className={cn(
+                "flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-colors",
+                isActive(item.href)
+                  ? "bg-primary/10 text-primary"
+                  : "text-muted-foreground hover:bg-muted/50 hover:text-foreground",
+              )}
+              title={collapsed ? item.label : undefined}
+            >
+              <item.icon className="h-5 w-5 shrink-0" />
+              {!collapsed && <span className="truncate">{item.label}</span>}
+            </Link>
+          );
+        })}
+      </nav>
+
+      {/* Bottom */}
+      <div className="border-t border-border px-2 py-3 space-y-1">
+        <div className={cn("flex items-center px-3 py-1", collapsed ? "justify-center" : "")}>
+          <ThemeToggle />
+        </div>
+
+        <button
+          onClick={() => signOut({ callbackUrl: "/" })}
+          className="flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium text-destructive hover:bg-destructive/10 transition-colors w-full cursor-pointer"
+          title={collapsed ? "Odjavi se" : undefined}
+        >
+          <LogOut className="h-5 w-5 shrink-0" />
+          {!collapsed && <span>Odjavi se</span>}
+        </button>
+
+        <button
+          onClick={toggle}
+          className="flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium text-muted-foreground hover:bg-muted/50 hover:text-foreground transition-colors w-full cursor-pointer"
+          title={collapsed ? "Proširi" : "Skupi"}
+        >
+          {collapsed ? (
+            <PanelLeftOpen className="h-5 w-5 shrink-0" />
+          ) : (
+            <>
+              <PanelLeftClose className="h-5 w-5 shrink-0" />
+              <span>Skupi</span>
+            </>
+          )}
+        </button>
+      </div>
+    </aside>
+  );
+}
