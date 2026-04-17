@@ -44,8 +44,8 @@ export function Sidebar() {
         collapsed ? "w-16" : "w-60",
       )}
     >
-      {/* Logo */}
-      <div className="flex items-center h-14 px-4 border-b border-border shrink-0">
+      {/* Logo + collapse toggle */}
+      <div className="flex items-center justify-between h-14 px-3 border-b border-border shrink-0">
         <Link href="/dashboard" className="flex items-center gap-2 overflow-hidden">
           <svg viewBox="0 0 28 28" className="h-7 w-7 shrink-0" fill="none">
             <rect width="28" height="28" rx="7" fill="url(#sidebar-logo)" />
@@ -66,6 +66,17 @@ export function Sidebar() {
           </svg>
           {!collapsed && <span className="text-lg font-bold whitespace-nowrap">BandMatch</span>}
         </Link>
+        <button
+          onClick={toggle}
+          className="flex items-center justify-center h-8 w-8 rounded-md text-muted-foreground hover:bg-muted/50 hover:text-foreground transition-colors cursor-pointer"
+          title={collapsed ? "Proširi" : "Skupi"}
+        >
+          {collapsed ? (
+            <PanelLeftOpen className="h-4 w-4" />
+          ) : (
+            <PanelLeftClose className="h-4 w-4" />
+          )}
+        </button>
       </div>
 
       {/* Primary nav */}
@@ -125,20 +136,6 @@ export function Sidebar() {
           {!collapsed && <span>Odjavi se</span>}
         </button>
 
-        <button
-          onClick={toggle}
-          className="flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium text-muted-foreground hover:bg-muted/50 hover:text-foreground transition-colors w-full cursor-pointer"
-          title={collapsed ? "Proširi" : "Skupi"}
-        >
-          {collapsed ? (
-            <PanelLeftOpen className="h-5 w-5 shrink-0" />
-          ) : (
-            <>
-              <PanelLeftClose className="h-5 w-5 shrink-0" />
-              <span>Skupi</span>
-            </>
-          )}
-        </button>
       </div>
     </aside>
   );
