@@ -606,7 +606,7 @@ export function MusicianForm({
         </div>
       </div>
 
-      {afterBasicInfo}
+      {afterBasicInfo && <div key="after-basic-info">{afterBasicInfo}</div>}
 
       {/* Section 3: Instrumenti */}
       <div id="instruments" className="bg-card border border-border rounded-2xl p-6 md:p-8">
