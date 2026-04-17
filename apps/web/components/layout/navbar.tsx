@@ -1,6 +1,17 @@
 "use client";
 
-import { Calendar, LayoutDashboard, MessageCircle, Search } from "lucide-react";
+import {
+  Bookmark,
+  Calendar,
+  LayoutDashboard,
+  LogOut,
+  MessageCircle,
+  Pencil,
+  Search,
+  Settings,
+  User,
+  Users,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
@@ -84,25 +95,42 @@ export function Navbar() {
                     />
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
+                <DropdownMenuContent align="end" className="w-52">
+                  <div className="px-3 py-2 border-b border-border mb-1">
+                    <p className="text-sm font-medium truncate">{session.user.name}</p>
+                    <p className="text-xs text-muted-foreground truncate">{session.user.email}</p>
+                  </div>
                   <DropdownMenuItem asChild>
-                    <Link href={`/profil/${session.user.id}`}>Moj profil</Link>
+                    <Link href={`/profil/${session.user.id}`} className="flex items-center gap-2">
+                      <User className="h-4 w-4" /> Moj profil
+                    </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
-                    <Link href="/profil/izmeni">Izmeni profil</Link>
+                    <Link href="/profil/izmeni" className="flex items-center gap-2">
+                      <Pencil className="h-4 w-4" /> Izmeni profil
+                    </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
-                    <Link href="/bend">Moji bendovi</Link>
+                    <Link href="/bend" className="flex items-center gap-2">
+                      <Users className="h-4 w-4" /> Moji bendovi
+                    </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
-                    <Link href="/sacuvano">Sačuvano</Link>
+                    <Link href="/sacuvano" className="flex items-center gap-2">
+                      <Bookmark className="h-4 w-4" /> Sačuvano
+                    </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
-                    <Link href="/podesavanja">Podešavanja</Link>
+                    <Link href="/podesavanja" className="flex items-center gap-2">
+                      <Settings className="h-4 w-4" /> Podešavanja
+                    </Link>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={() => signOut({ callbackUrl: "/" })}>
-                    Odjavi se
+                  <DropdownMenuItem
+                    onClick={() => signOut({ callbackUrl: "/" })}
+                    className="flex items-center gap-2 text-destructive focus:text-destructive"
+                  >
+                    <LogOut className="h-4 w-4" /> Odjavi se
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
