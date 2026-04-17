@@ -3,7 +3,6 @@
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
 
 export function ThemeToggle() {
   const { theme, setTheme } = useTheme();
@@ -11,16 +10,30 @@ export function ThemeToggle() {
 
   useEffect(() => setMounted(true), []);
 
-  if (!mounted) return <Button variant="ghost" size="icon" className="h-9 w-9" />;
+  if (!mounted) return <div className="h-6 w-11" />;
+
+  const isDark = theme === "dark";
 
   return (
-    <Button
-      variant="ghost"
-      size="icon"
-      className="h-9 w-9"
-      onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+    <button
+      type="button"
+      role="switch"
+      aria-checked={isDark}
+      aria-label={isDark ? "Prebaci na svetlu temu" : "Prebaci na tamnu temu"}
+      onClick={() => setTheme(isDark ? "light" : "dark")}
+      className="relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border border-border bg-secondary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-    </Button>
+      <span
+        className={`pointer-events-none flex h-5 w-5 items-center justify-center rounded-full bg-foreground shadow-sm transition-transform ${
+          isDark ? "translate-x-5" : "translate-x-0.5"
+        }`}
+      >
+        {isDark ? (
+          <Moon className="h-3 w-3 text-background" />
+        ) : (
+          <Sun className="h-3 w-3 text-background" />
+        )}
+      </span>
+    </button>
   );
 }
