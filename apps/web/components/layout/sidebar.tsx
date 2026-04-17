@@ -50,7 +50,7 @@ export function Sidebar() {
         {collapsed ? (
           <button
             onClick={toggle}
-            className="flex items-center justify-center w-full h-full text-muted-foreground hover:bg-muted/50 hover:text-foreground transition-colors cursor-pointer"
+            className="flex items-center justify-center w-full h-full text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors cursor-pointer"
             title="Proširi sidebar"
           >
             <PanelLeftOpen className="h-5 w-5" />
@@ -79,7 +79,7 @@ export function Sidebar() {
             </Link>
             <button
               onClick={toggle}
-              className="flex items-center justify-center h-8 w-8 rounded-md text-muted-foreground hover:bg-muted/50 hover:text-foreground transition-colors cursor-pointer"
+              className="flex items-center justify-center h-8 w-8 rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors cursor-pointer"
               title="Skupi sidebar"
             >
               <PanelLeftClose className="h-4 w-4" />
@@ -98,7 +98,7 @@ export function Sidebar() {
               "flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-colors",
               isActive(item.href)
                 ? "bg-primary/10 text-primary"
-                : "text-muted-foreground hover:bg-muted/50 hover:text-foreground",
+                : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
             )}
             title={collapsed ? item.label : undefined}
           >
@@ -119,7 +119,7 @@ export function Sidebar() {
                 "flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-colors",
                 isActive(item.href)
                   ? "bg-primary/10 text-primary"
-                  : "text-muted-foreground hover:bg-muted/50 hover:text-foreground",
+                  : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
               )}
               title={collapsed ? item.label : undefined}
             >
