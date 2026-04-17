@@ -45,38 +45,46 @@ export function Sidebar() {
       )}
     >
       {/* Logo + collapse toggle */}
-      <div className="flex items-center justify-between h-14 px-3 border-b border-border shrink-0">
-        <Link href="/dashboard" className="flex items-center gap-2 overflow-hidden">
-          <svg viewBox="0 0 28 28" className="h-7 w-7 shrink-0" fill="none">
-            <rect width="28" height="28" rx="7" fill="url(#sidebar-logo)" />
-            <path
-              d="M9 20V13l5-3.5 5 3.5v7"
-              stroke="white"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <circle cx="14" cy="15" r="2.5" stroke="white" strokeWidth="1.8" />
-            <defs>
-              <linearGradient id="sidebar-logo" x1="0" y1="0" x2="28" y2="28">
-                <stop stopColor="#9d44cc" />
-                <stop offset="1" stopColor="#7c3aed" />
-              </linearGradient>
-            </defs>
-          </svg>
-          {!collapsed && <span className="text-lg font-bold whitespace-nowrap">BandMatch</span>}
-        </Link>
-        <button
-          onClick={toggle}
-          className="flex items-center justify-center h-8 w-8 rounded-md text-muted-foreground hover:bg-muted/50 hover:text-foreground transition-colors cursor-pointer"
-          title={collapsed ? "Proširi" : "Skupi"}
-        >
-          {collapsed ? (
-            <PanelLeftOpen className="h-4 w-4" />
-          ) : (
-            <PanelLeftClose className="h-4 w-4" />
-          )}
-        </button>
+      <div className="flex items-center h-14 border-b border-border shrink-0">
+        {collapsed ? (
+          <button
+            onClick={toggle}
+            className="flex items-center justify-center w-full h-full text-muted-foreground hover:bg-muted/50 hover:text-foreground transition-colors cursor-pointer"
+            title="Proširi sidebar"
+          >
+            <PanelLeftOpen className="h-5 w-5" />
+          </button>
+        ) : (
+          <div className="flex items-center justify-between w-full px-4">
+            <Link href="/dashboard" className="flex items-center gap-2">
+              <svg viewBox="0 0 28 28" className="h-7 w-7 shrink-0" fill="none">
+                <rect width="28" height="28" rx="7" fill="url(#sidebar-logo)" />
+                <path
+                  d="M9 20V13l5-3.5 5 3.5v7"
+                  stroke="white"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <circle cx="14" cy="15" r="2.5" stroke="white" strokeWidth="1.8" />
+                <defs>
+                  <linearGradient id="sidebar-logo" x1="0" y1="0" x2="28" y2="28">
+                    <stop stopColor="#9d44cc" />
+                    <stop offset="1" stopColor="#7c3aed" />
+                  </linearGradient>
+                </defs>
+              </svg>
+              <span className="text-lg font-bold whitespace-nowrap">BandMatch</span>
+            </Link>
+            <button
+              onClick={toggle}
+              className="flex items-center justify-center h-8 w-8 rounded-md text-muted-foreground hover:bg-muted/50 hover:text-foreground transition-colors cursor-pointer"
+              title="Skupi sidebar"
+            >
+              <PanelLeftClose className="h-4 w-4" />
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Primary nav */}
