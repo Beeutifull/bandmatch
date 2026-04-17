@@ -19,7 +19,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className={inter.className}>
         <Providers>
           <Navbar />
-          <main className="min-h-[calc(100vh-3.5rem)]">{children}</main>
+          <main>{children}</main>
         </Providers>
       </body>
     </html>
