@@ -10,6 +10,7 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
+import { NotificationBell } from "@/components/layout/notification-bell";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { useSidebar } from "@/hooks/use-sidebar";
 import { primaryNavItems } from "@/lib/nav-items";
@@ -131,9 +132,15 @@ export function Sidebar() {
 
       {/* Bottom */}
       <div className="border-t border-border px-2 py-3 space-y-1">
-        <div className={cn("flex items-center px-3 py-1", collapsed ? "justify-center" : "")}>
-          <ThemeToggle />
+        <div className={cn("flex items-center gap-2 px-3 py-1", collapsed ? "justify-center" : "")}>
+          <NotificationBell />
+          {!collapsed && <ThemeToggle />}
         </div>
+        {collapsed && (
+          <div className="flex items-center justify-center px-3 py-1">
+            <ThemeToggle />
+          </div>
+        )}
 
         <button
           onClick={() => signOut({ callbackUrl: "/" })}
