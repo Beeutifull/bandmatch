@@ -1,4 +1,9 @@
-import { ArrowLeft, Camera, MessageCircle, User } from "lucide-react";
+import { ArrowLeft, Camera, MessageCircle, Package, User } from "lucide-react";
+import {
+  getCategoryIcon,
+  getCategoryLabel,
+  parseEquipment,
+} from "@/lib/equipment";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPublicProfile } from "@/actions/profile";
@@ -167,6 +172,32 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
         </h2>
         <p className="whitespace-pre-wrap text-sm leading-relaxed">{profile.bio}</p>
       </div>
+
+      {/* Equipment */}
+      {(() => {
+        const items = parseEquipment(profile.equipment);
+        if (items.length === 0) return null;
+        return (
+          <div className="bg-card border border-border rounded-2xl p-6">
+            <h2 className="text-lg font-semibold mb-3 flex items-center gap-2">
+              <Package className="h-4 w-4" />
+              Oprema
+            </h2>
+            <div className="flex flex-wrap gap-2">
+              {items.map((item, i) => (
+                <span
+                  key={i}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-border bg-secondary/50 px-3 py-1.5 text-sm"
+                >
+                  {getCategoryIcon(item.category)}{" "}
+                  <span className="font-medium">{getCategoryLabel(item.category)}:</span>{" "}
+                  {item.description}
+                </span>
+              ))}
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Media showcase (video + image) */}
       {user.media.length === 0 && isOwnProfile && (

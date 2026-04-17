@@ -7,6 +7,8 @@ import { toast } from "sonner";
 import { updateAvatar, upsertMusicianProfile } from "@/actions/profile";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { EquipmentEditor } from "@/components/profile/equipment-editor";
+import { parseEquipment, serializeEquipment } from "@/lib/equipment";
 import { ImageCropDialog } from "@/components/ui/image-crop-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -193,7 +195,9 @@ export function MusicianForm({
   const [lookingFor, setLookingFor] = useState<string[]>(existing?.lookingFor ?? []);
   const [availableDays, setAvailableDays] = useState<number[]>(existing?.availableDays ?? []);
   const [influences, setInfluences] = useState(existing?.influences ?? "");
-  const [equipment, setEquipment] = useState(existing?.equipment ?? "");
+  const [equipmentItems, setEquipmentItems] = useState(() =>
+    parseEquipment(existing?.equipment),
+  );
 
   // Links
   const [websiteUrl, setWebsiteUrl] = useState(existing?.websiteUrl ?? "");
@@ -327,7 +331,7 @@ export function MusicianForm({
       lookingFor,
       availableDays,
       influences: influences || undefined,
-      equipment: equipment || undefined,
+      equipment: serializeEquipment(equipmentItems),
       phone: phone || undefined,
       websiteUrl: websiteUrl || undefined,
       instagramHandle: instagramHandle || undefined,
@@ -788,13 +792,8 @@ export function MusicianForm({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="equipment">Oprema</Label>
-              <Input
-                id="equipment"
-                placeholder="npr. Fender Stratocaster, Marshall JCM800"
-                value={equipment}
-                onChange={(e) => setEquipment(e.target.value)}
-              />
+              <Label>Oprema</Label>
+              <EquipmentEditor items={equipmentItems} onChange={setEquipmentItems} />
             </div>
           </div>
         </div>

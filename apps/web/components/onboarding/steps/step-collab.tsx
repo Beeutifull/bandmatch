@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { EquipmentEditor } from "@/components/profile/equipment-editor";
 import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { type EquipmentItem, parseEquipment, serializeEquipment } from "@/lib/equipment";
 
 type LookingForValue = "BAND" | "JAM_SESSION" | "STUDIO_RECORDING" | "TEACHING" | "GIG" | "COLLABORATION";
 
@@ -43,13 +44,15 @@ export function StepCollab({ defaultValues, errors, onChange }: Props) {
     defaultValues.lookingFor ?? [],
   );
   const [availableDays, setAvailableDays] = useState<number[]>(defaultValues.availableDays ?? []);
-  const [equipment, setEquipment] = useState(defaultValues.equipment ?? "");
+  const [equipmentItems, setEquipmentItems] = useState<EquipmentItem[]>(() =>
+    parseEquipment(defaultValues.equipment),
+  );
 
   const emit = (next: Partial<StepCollabData>) => {
     const merged: StepCollabData = {
       lookingFor,
       availableDays,
-      equipment,
+      equipment: serializeEquipment(equipmentItems) ?? "",
       ...next,
     };
     onChange(merged);
@@ -117,16 +120,14 @@ export function StepCollab({ defaultValues, errors, onChange }: Props) {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="equipment">Oprema</Label>
-        <p className="text-xs text-muted-foreground">Opciono. Npr. &bdquo;Fender Strat, Boss katana 100W&ldquo;.</p>
-        <Input
-          id="equipment"
-          value={equipment}
-          onChange={(e) => {
-            setEquipment(e.target.value);
-            emit({ equipment: e.target.value });
+        <Label>Oprema</Label>
+        <p className="text-xs text-muted-foreground">Opciono — izaberi kategoriju i unesi brand/model.</p>
+        <EquipmentEditor
+          items={equipmentItems}
+          onChange={(items) => {
+            setEquipmentItems(items);
+            emit({ equipment: serializeEquipment(items) ?? "" });
           }}
-          placeholder="Šta imaš od opreme"
         />
       </div>
     </div>
