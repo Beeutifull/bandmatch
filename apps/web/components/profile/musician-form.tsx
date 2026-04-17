@@ -780,21 +780,23 @@ export function MusicianForm({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="influences">Uticaji</Label>
-              <Textarea
-                id="influences"
-                placeholder="npr. Led Zeppelin, Smak, Riblja Čorba..."
-                value={influences}
-                onChange={(e) => setInfluences(e.target.value)}
-                rows={2}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label>Oprema</Label>
-              <EquipmentEditor items={equipmentItems} onChange={setEquipmentItems} />
-            </div>
+          <div className="space-y-2">
+            <Label htmlFor="influences">Uticaji</Label>
+            <Textarea
+              id="influences"
+              placeholder="npr. Led Zeppelin, Smak, Riblja Čorba..."
+              value={influences}
+              onChange={(e) => setInfluences(e.target.value)}
+              rows={2}
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label>Oprema</Label>
+            <p className="text-xs text-muted-foreground">
+              Izaberi kategoriju, unesi brand/model i klikni Dodaj.
+            </p>
+            <EquipmentEditor items={equipmentItems} onChange={setEquipmentItems} />
           </div>
         </div>
       </div>
