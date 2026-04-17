@@ -40,7 +40,7 @@ export function Sidebar() {
   return (
     <aside
       className={cn(
-        "hidden lg:flex flex-col fixed top-14 left-0 h-[calc(100vh-3.5rem)] border-r border-border bg-card/50 backdrop-blur-sm z-40 transition-[width] duration-300 ease-in-out",
+        "hidden lg:flex flex-col fixed top-0 left-0 h-screen border-r border-border bg-card/50 backdrop-blur-sm z-50 transition-[width] duration-300 ease-in-out",
         collapsed ? "w-16" : "w-60",
       )}
     >

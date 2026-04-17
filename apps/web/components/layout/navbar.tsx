@@ -10,7 +10,7 @@ export function Navbar() {
   const { data: session } = useSession();
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-card/80 backdrop-blur-xl">
+    <header className="sticky top-0 z-50 border-b border-border bg-card/80 backdrop-blur-xl lg:hidden">
       <div className="flex h-14 items-center px-4">
         {/* Logo — visible on mobile, hidden on desktop (sidebar has logo) */}
         <Link href="/dashboard" className="flex items-center gap-2 lg:hidden">
