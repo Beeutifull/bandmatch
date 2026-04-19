@@ -1,4 +1,22 @@
-import { ArrowLeft, Camera, MessageCircle, Package, User } from "lucide-react";
+import {
+  ArrowLeft,
+  AtSign,
+  Bookmark,
+  Briefcase,
+  Calendar,
+  Camera,
+  ExternalLink,
+  Globe,
+  GraduationCap,
+  MapPin,
+  MessageCircle,
+  Music,
+  Package,
+  Phone,
+  PlayCircle,
+  Star,
+  User,
+} from "lucide-react";
 import {
   getCategoryIcon,
   getCategoryLabel,
@@ -16,8 +34,61 @@ import { ReportButton } from "@/components/profile/report-button";
 import { ReviewForm } from "@/components/profile/review-form";
 import { SaveButton } from "@/components/profile/save-button";
 import { UserAvatar } from "@/components/shared/user-avatar";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { auth } from "@/lib/auth";
+
+const EXP_LABELS: Record<string, string> = {
+  BEGINNER: "Početnik",
+  INTERMEDIATE: "Srednji nivo",
+  ADVANCED: "Napredni",
+  PROFESSIONAL: "Profesionalac",
+};
+
+const LOOKING_FOR_LABELS: Record<string, string> = {
+  BAND: "Bend",
+  JAM_SESSION: "Jam Session",
+  STUDIO_RECORDING: "Studio",
+  TEACHING: "Nastava",
+  GIG: "Svirka",
+  COLLABORATION: "Saradnja",
+};
+
+const DAY_LABELS = ["Ned", "Pon", "Uto", "Sre", "Čet", "Pet", "Sub"];
+
+const EDUCATION_LABELS: Record<string, string> = {
+  SELF_TAUGHT: "Samouk",
+  MUSIC_SCHOOL: "Muzička škola",
+  UNIVERSITY: "Fakultet",
+  CONSERVATORY: "Konzervatorijum",
+  PRIVATE_LESSONS: "Privatni časovi",
+};
+
+const COMMITMENT_LABELS: Record<string, string> = {
+  HOBBY: "Hobi",
+  PART_TIME: "Part-time",
+  PROFESSIONAL: "Profesionalac",
+};
+
+const TRAVEL_LABELS: Record<string, string> = {
+  CITY_ONLY: "Samo grad",
+  REGIONAL: "±50 km",
+  COUNTRY: "Cela zemlja",
+  INTERNATIONAL: "Region / inostranstvo",
+};
+
+const GENDER_LABELS: Record<string, string> = {
+  MALE: "Muški",
+  FEMALE: "Ženski",
+  OTHER: "Drugo",
+  PREFER_NOT_TO_SAY: "Nije navedeno",
+};
+
+function calculateAge(birthYear: number | null): string | null {
+  if (!birthYear) return null;
+  const age = new Date().getFullYear() - birthYear;
+  return `${age} god`;
+}
 
 export default async function ProfilePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -30,187 +101,235 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
   if (!user) notFound();
 
   const isOwnProfile = session?.user?.id === id;
+  const isLoggedIn = !!session?.user;
 
   const profile = user.musicianProfile;
   if (!profile) notFound();
+
+  const age = calculateAge(user.birthYear);
+  const equipmentItems = parseEquipment(profile.equipment);
+
+  // Quick facts data
+  const quickFacts = [
+    profile.experienceLevel && {
+      icon: Star,
+      label: "Nivo",
+      value: EXP_LABELS[profile.experienceLevel] ?? profile.experienceLevel,
+    },
+    profile.musicEducation && {
+      icon: GraduationCap,
+      label: "Obrazovanje",
+      value: EDUCATION_LABELS[profile.musicEducation] ?? profile.musicEducation,
+    },
+    profile.commitment && {
+      icon: Briefcase,
+      label: "Status",
+      value: COMMITMENT_LABELS[profile.commitment] ?? profile.commitment,
+    },
+    profile.travelRadius && {
+      icon: Globe,
+      label: "Putovanje",
+      value: TRAVEL_LABELS[profile.travelRadius] ?? profile.travelRadius,
+    },
+  ].filter(Boolean) as { icon: typeof Star; label: string; value: string }[];
+
+  const hasContactInfo =
+    profile.phone || profile.instagramHandle || profile.youtubeUrl || profile.websiteUrl;
 
   return (
     <div className="space-y-6 pb-12">
       <Link
         href="/pretraga"
-        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary mb-4"
+        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary"
       >
         <ArrowLeft className="h-4 w-4" /> Nazad na pretragu
       </Link>
 
-      {/* Header with gradient banner */}
+      {/* ═══════════════ HERO HEADER ═══════════════ */}
       <div className="bg-card border border-border rounded-2xl overflow-hidden">
-        {/* Gradient banner */}
-        <div className="h-[120px] bg-gradient-to-br from-primary/80 via-primary to-primary/60 relative" />
+        <div className="h-[140px] bg-gradient-to-br from-primary/80 via-primary to-primary/60 relative" />
 
-        {/* Profile info overlapping banner */}
-        <div className="px-6 pb-6">
-          {/* Avatar overlapping bottom of banner */}
-          <div className="-mt-10 mb-4">
-            <div className="relative">
+        <div className="px-6 md:px-8 pb-6 md:pb-8">
+          {/* Avatar */}
+          <div className="-mt-16 mb-5">
+            <div className="relative inline-block">
               <UserAvatar
                 name={user.name}
                 image={user.image}
-                className="h-20 w-20 border-4 border-card rounded-full"
-                fallbackClassName="text-2xl rounded-full"
+                className="h-32 w-32 border-4 border-card rounded-full shadow-lg"
+                fallbackClassName="text-4xl rounded-full"
               />
               {isOwnProfile && (
                 <Link
                   href="/profil/izmeni#avatar"
-                  className="absolute -bottom-1 -right-1 w-7 h-7 bg-primary text-primary-foreground rounded-full flex items-center justify-center text-xs hover:bg-primary/90"
+                  className="absolute bottom-1 right-1 w-8 h-8 bg-primary text-primary-foreground rounded-full flex items-center justify-center hover:bg-primary/90 shadow-md"
                   title="Promeni sliku"
                 >
-                  <Camera className="h-3.5 w-3.5" />
+                  <Camera className="h-4 w-4" />
                 </Link>
               )}
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-            <div className="space-y-2">
-              {/* Name + verification badge */}
-              <div className="flex items-center gap-2">
-                <h1 className="font-bold text-xl">{user.name}</h1>
-                {user.schoolVerification && (
-                  <span
-                    className="bg-[#e7c021] text-white rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold shrink-0"
-                    title={user.schoolVerification.school.name}
-                  >
-                    &#10003;
+          <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6">
+            <div className="space-y-4">
+              {/* Name + meta line */}
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <h1 className="font-bold text-2xl">{user.name}</h1>
+                  {user.schoolVerification && (
+                    <span
+                      className="bg-[#e7c021] text-white rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold shrink-0"
+                      title={user.schoolVerification.school.name}
+                    >
+                      &#10003;
+                    </span>
+                  )}
+                </div>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground">
+                  <span className="inline-flex items-center gap-1">
+                    <MapPin className="h-3.5 w-3.5" /> {profile.city}
                   </span>
-                )}
+                  {age && <span>· {age}</span>}
+                  {profile.experienceLevel && (
+                    <span>
+                      ·{" "}
+                      <span className="text-primary font-medium">
+                        {EXP_LABELS[profile.experienceLevel]}
+                      </span>
+                    </span>
+                  )}
+                </div>
               </div>
 
-              {/* City */}
-              <p className="text-muted-foreground">{profile.city}</p>
-
-              {/* Instrument badges */}
-              <div className="flex flex-wrap gap-1.5 mt-1 items-center">
+              {/* Instruments */}
+              <div className="flex flex-wrap gap-2 items-center">
                 {profile.instruments.map((mi) => (
-                  <span
+                  <Badge
                     key={mi.id}
-                    className="inline-flex items-center gap-1 bg-primary/10 text-primary rounded-lg px-2.5 py-1 text-sm font-medium"
+                    variant={mi.isPrimary ? "default" : "secondary"}
+                    className="px-3 py-1.5 text-sm"
                   >
-                    {mi.isPrimary && <span className="text-xs">&#9733;</span>}
+                    {mi.isPrimary && <Star className="h-3 w-3 mr-1 fill-current" />}
                     {mi.instrument.name}
-                  </span>
+                  </Badge>
                 ))}
-                {isOwnProfile && (
-                  <Link
-                    href="/profil/izmeni#instruments"
-                    className="text-xs text-primary hover:underline"
-                  >
-                    Izmeni
-                  </Link>
-                )}
               </div>
 
-              {/* Genre tags */}
-              <div className="flex flex-wrap gap-1.5 mt-1 items-center">
+              {/* Genres */}
+              <div className="flex flex-wrap gap-2">
                 {profile.genres.map((g) => (
                   <span
                     key={g.genreId}
-                    className="bg-secondary text-secondary-foreground rounded-md px-2.5 py-1 text-sm"
+                    className="text-sm text-muted-foreground bg-secondary/50 rounded-md px-2.5 py-1"
                   >
                     {g.genre.name}
                   </span>
                 ))}
-                {isOwnProfile && (
-                  <Link
-                    href="/profil/izmeni#genres"
-                    className="text-xs text-primary hover:underline ml-2"
-                  >
-                    Izmeni
-                  </Link>
-                )}
               </div>
             </div>
 
             {/* Action buttons */}
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
               {isOwnProfile && (
-                <Link href="/profil/izmeni" className="text-xs text-primary hover:underline">
-                  Izmeni profil
-                </Link>
-              )}
-              {!isOwnProfile && <InviteButton userId={user.id} />}
-              {!isOwnProfile && <ReportButton reportedId={user.id} />}
-              {!isOwnProfile && <SaveButton userId={user.id} initialSaved={saved} />}
-              {!isOwnProfile && (
-                <Button
-                  asChild
-                  className="bg-accent text-accent-foreground font-semibold"
-                >
-                  <Link href={`/poruke?to=${user.id}`}>
-                    <MessageCircle className="h-4 w-4 mr-1.5 inline" />
-                    Pošalji poruku
-                  </Link>
+                <Button asChild variant="outline">
+                  <Link href="/profil/izmeni">Izmeni profil</Link>
                 </Button>
+              )}
+              {!isOwnProfile && (
+                <>
+                  <Button asChild>
+                    <Link href={`/poruke?to=${user.id}`}>
+                      <MessageCircle className="h-4 w-4 mr-1.5" />
+                      Pošalji poruku
+                    </Link>
+                  </Button>
+                  <SaveButton userId={user.id} initialSaved={saved} />
+                  <InviteButton userId={user.id} />
+                  <ReportButton reportedId={user.id} />
+                </>
               )}
             </div>
           </div>
         </div>
       </div>
 
-      {/* Bio */}
-      <div className="bg-card border border-border rounded-2xl p-6">
-        <h2 className="text-lg font-semibold mb-3 flex items-center gap-2">
-          <User className="h-4 w-4" />O meni
-          {isOwnProfile && (
-            <Link
-              href="/profil/izmeni#basic"
-              className="ml-auto text-xs text-primary hover:underline font-normal"
-            >
-              Izmeni
-            </Link>
-          )}
-        </h2>
-        <p className="whitespace-pre-wrap text-sm leading-relaxed">{profile.bio}</p>
-      </div>
-
-      {/* Equipment */}
-      {(() => {
-        const items = parseEquipment(profile.equipment);
-        if (items.length === 0) return null;
-        return (
-          <div className="bg-card border border-border rounded-2xl p-6">
-            <h2 className="text-lg font-semibold mb-3 flex items-center gap-2">
-              <Package className="h-4 w-4" />
-              Oprema
-            </h2>
-            <div className="flex flex-wrap gap-2">
-              {items.map((item, i) => (
-                <span
-                  key={i}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-border bg-secondary/50 px-3 py-1.5 text-sm"
-                >
-                  {getCategoryIcon(item.category)}{" "}
-                  <span className="font-medium">{getCategoryLabel(item.category)}:</span>{" "}
-                  {item.description}
-                </span>
+      {/* ═══════════════ QUICK FACTS ═══════════════ */}
+      {(quickFacts.length > 0 || profile.lookingFor.length > 0 || profile.availableDays.length > 0) && (
+        <div className="bg-card border border-border rounded-2xl p-6 md:p-8">
+          {/* Facts grid */}
+          {quickFacts.length > 0 && (
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+              {quickFacts.map((fact) => (
+                <div key={fact.label} className="flex items-center gap-3 p-3 rounded-lg bg-secondary/30">
+                  <fact.icon className="h-5 w-5 text-primary shrink-0" />
+                  <div>
+                    <p className="text-xs text-muted-foreground">{fact.label}</p>
+                    <p className="text-sm font-medium">{fact.value}</p>
+                  </div>
+                </div>
               ))}
             </div>
-          </div>
-        );
-      })()}
+          )}
 
-      {/* Media showcase (video + image) */}
+          {/* Looking for */}
+          {profile.lookingFor.length > 0 && (
+            <div className="mb-4">
+              <p className="text-xs text-muted-foreground uppercase tracking-wide mb-2">Tražim</p>
+              <div className="flex flex-wrap gap-2">
+                {profile.lookingFor.map((lf) => (
+                  <Badge key={lf} variant="outline" className="px-3 py-1.5">
+                    {LOOKING_FOR_LABELS[lf] ?? lf}
+                  </Badge>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Available days */}
+          {profile.availableDays.length > 0 && (
+            <div>
+              <p className="text-xs text-muted-foreground uppercase tracking-wide mb-2">Dostupan</p>
+              <div className="flex flex-wrap gap-2">
+                {profile.availableDays.map((d) => (
+                  <Badge key={d} variant="secondary" className="px-3 py-1.5">
+                    <Calendar className="h-3 w-3 mr-1" />
+                    {DAY_LABELS[d] ?? d}
+                  </Badge>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ═══════════════ O MENI + UTICAJI ═══════════════ */}
+      <div className="bg-card border border-border rounded-2xl p-6 md:p-8">
+        <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
+          <User className="h-5 w-5" /> O meni
+        </h2>
+        <p className="whitespace-pre-wrap text-sm leading-relaxed">{profile.bio}</p>
+
+        {profile.influences && (
+          <div className="mt-6 pt-4 border-t border-border">
+            <p className="text-xs text-muted-foreground uppercase tracking-wide mb-2">
+              <Music className="h-3 w-3 inline mr-1" />
+              Uticaji
+            </p>
+            <p className="text-sm text-muted-foreground italic">{profile.influences}</p>
+          </div>
+        )}
+      </div>
+
+      {/* ═══════════════ MEDIJI ═══════════════ */}
       {user.media.length === 0 && isOwnProfile && (
         <div className="bg-card border border-border rounded-2xl p-6 text-center">
           <p className="text-muted-foreground text-sm mb-3">
-            Nemas snimke. Dodaj audio ili video da pokazes sta znas.
+            Nemaš snimke. Dodaj video ili sliku da pokažeš šta znaš.
           </p>
-          <Link
-            href="/profil/izmeni#media"
-            className="text-sm text-primary hover:underline font-medium"
-          >
-            Dodaj snimak &rarr;
-          </Link>
+          <Button asChild variant="outline">
+            <Link href="/profil/izmeni">Dodaj snimak</Link>
+          </Button>
         </div>
       )}
 
@@ -219,15 +338,10 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
       {/* Audio snimci */}
       {user.media.some((m) => m.type === "AUDIO") && (
         <div className="bg-card border border-border rounded-2xl overflow-hidden">
-          <div className="p-6 pb-0 flex items-center justify-between">
-            <h2 className="text-lg font-semibold">Snimci</h2>
-            {isOwnProfile && (
-              <Link href="/profil/izmeni#media" className="text-xs text-primary hover:underline">
-                Dodaj snimak
-              </Link>
-            )}
+          <div className="p-6 md:p-8 pb-0 flex items-center justify-between">
+            <h2 className="text-lg font-semibold">Audio snimci</h2>
           </div>
-          <div className="p-6 pt-0 space-y-2">
+          <div className="p-6 md:p-8 pt-4 space-y-2">
             {user.media
               .filter((m) => m.type === "AUDIO")
               .map((m) => (
@@ -237,18 +351,107 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
         </div>
       )}
 
-      {/* Reviews */}
+      {/* ═══════════════ OPREMA ═══════════════ */}
+      {equipmentItems.length > 0 && (
+        <div className="bg-card border border-border rounded-2xl p-6 md:p-8">
+          <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
+            <Package className="h-5 w-5" /> Oprema
+          </h2>
+          <div className="flex flex-wrap gap-3">
+            {equipmentItems.map((item, i) => (
+              <div
+                key={i}
+                className="inline-flex items-center gap-2 rounded-md border border-border bg-secondary/30 px-4 py-2.5 text-sm"
+              >
+                <span className="text-lg">{getCategoryIcon(item.category)}</span>
+                <div>
+                  <span className="font-medium">{getCategoryLabel(item.category)}</span>
+                  <span className="text-muted-foreground"> · {item.description}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* ═══════════════ KONTAKT I LINKOVI ═══════════════ */}
+      {isLoggedIn && hasContactInfo && (
+        <div className="bg-card border border-border rounded-2xl p-6 md:p-8">
+          <h2 className="text-lg font-semibold mb-4">Kontakt i linkovi</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {profile.phone && (
+              <a
+                href={`tel:${profile.phone}`}
+                className="flex items-center gap-3 p-3 rounded-lg bg-secondary/30 hover:bg-secondary/50 transition-colors"
+              >
+                <Phone className="h-5 w-5 text-primary shrink-0" />
+                <span className="text-sm">{profile.phone}</span>
+              </a>
+            )}
+            {profile.instagramHandle && (
+              <a
+                href={`https://instagram.com/${profile.instagramHandle.replace("@", "")}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-3 p-3 rounded-lg bg-secondary/30 hover:bg-secondary/50 transition-colors"
+              >
+                <AtSign className="h-5 w-5 text-primary shrink-0" />
+                <span className="text-sm">{profile.instagramHandle}</span>
+                <ExternalLink className="h-3 w-3 text-muted-foreground ml-auto" />
+              </a>
+            )}
+            {profile.youtubeUrl && (
+              <a
+                href={profile.youtubeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-3 p-3 rounded-lg bg-secondary/30 hover:bg-secondary/50 transition-colors"
+              >
+                <PlayCircle className="h-5 w-5 text-primary shrink-0" />
+                <span className="text-sm truncate">{profile.youtubeUrl}</span>
+                <ExternalLink className="h-3 w-3 text-muted-foreground ml-auto" />
+              </a>
+            )}
+            {profile.websiteUrl && (
+              <a
+                href={profile.websiteUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-3 p-3 rounded-lg bg-secondary/30 hover:bg-secondary/50 transition-colors"
+              >
+                <Globe className="h-5 w-5 text-primary shrink-0" />
+                <span className="text-sm truncate">{profile.websiteUrl}</span>
+                <ExternalLink className="h-3 w-3 text-muted-foreground ml-auto" />
+              </a>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* ═══════════════ RECENZIJE ═══════════════ */}
       {user.reviewsReceived.length > 0 && (
-        <div className="bg-card border border-border rounded-2xl p-6">
-          <h2 className="text-lg font-semibold mb-4">Recenzije</h2>
+        <div className="bg-card border border-border rounded-2xl p-6 md:p-8">
+          <h2 className="text-lg font-semibold mb-4">
+            Recenzije ({user.reviewsReceived.length})
+          </h2>
           <div className="space-y-4">
             {user.reviewsReceived.map((review) => (
               <div key={review.id} className="border-b border-border pb-4 last:border-0 last:pb-0">
-                <div className="flex items-center gap-2">
-                  <span className="font-bold">{review.reviewer.name}</span>
-                  <span className="text-[#e7c021]">{"\u2605".repeat(review.rating)}</span>
+                <div className="flex items-center gap-2 mb-1">
+                  <UserAvatar
+                    name={review.reviewer.name}
+                    image={review.reviewer.image}
+                    className="h-8 w-8"
+                  />
+                  <span className="font-medium text-sm">{review.reviewer.name}</span>
+                  <span className="text-[#e7c021] text-sm">
+                    {"\u2605".repeat(review.rating)}
+                    {"\u2606".repeat(5 - review.rating)}
+                  </span>
                 </div>
-                {review.text && <p className="text-sm mt-1 text-muted-foreground">{review.text}</p>}
+                {review.text && (
+                  <p className="text-sm text-muted-foreground ml-10">{review.text}</p>
+                )}
               </div>
             ))}
           </div>
