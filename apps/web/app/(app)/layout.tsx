@@ -11,7 +11,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <>
       <Sidebar />
       <div className="lg:pl-16 min-h-screen transition-[padding] duration-300">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-4 pb-20 lg:pb-6">
+        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-20 lg:pb-6">
           {children}
         </div>
       </div>
