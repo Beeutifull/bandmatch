@@ -256,48 +256,60 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
 
       {/* ═══════════════ QUICK FACTS ═══════════════ */}
       {(quickFacts.length > 0 || profile.lookingFor.length > 0 || profile.availableDays.length > 0) && (
-        <div className="bg-card border border-border rounded-2xl p-6 md:p-8">
+        <div className="bg-card border border-border rounded-2xl p-6 md:p-8 space-y-6">
           {/* Facts grid */}
           {quickFacts.length > 0 && (
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
               {quickFacts.map((fact) => (
-                <div key={fact.label} className="flex items-center gap-3 p-3 rounded-lg bg-secondary/30">
-                  <fact.icon className="h-5 w-5 text-primary shrink-0" />
+                <div
+                  key={fact.label}
+                  className="flex items-center gap-3 p-4 rounded-xl border border-border bg-gradient-to-br from-primary/5 to-transparent"
+                >
+                  <div className="flex items-center justify-center h-10 w-10 rounded-full bg-primary/10 shrink-0">
+                    <fact.icon className="h-5 w-5 text-primary" />
+                  </div>
                   <div>
-                    <p className="text-xs text-muted-foreground">{fact.label}</p>
-                    <p className="text-sm font-medium">{fact.value}</p>
+                    <p className="text-[11px] text-muted-foreground uppercase tracking-wider">{fact.label}</p>
+                    <p className="text-sm font-semibold">{fact.value}</p>
                   </div>
                 </div>
               ))}
             </div>
           )}
 
-          {/* Looking for */}
-          {profile.lookingFor.length > 0 && (
-            <div className="mb-4">
-              <p className="text-xs text-muted-foreground uppercase tracking-wide mb-2">Tražim</p>
-              <div className="flex flex-wrap gap-2">
-                {profile.lookingFor.map((lf) => (
-                  <Badge key={lf} variant="outline" className="px-3 py-1.5">
-                    {LOOKING_FOR_LABELS[lf] ?? lf}
-                  </Badge>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Available days */}
-          {profile.availableDays.length > 0 && (
-            <div>
-              <p className="text-xs text-muted-foreground uppercase tracking-wide mb-2">Dostupan</p>
-              <div className="flex flex-wrap gap-2">
-                {profile.availableDays.map((d) => (
-                  <Badge key={d} variant="secondary" className="px-3 py-1.5">
-                    <Calendar className="h-3 w-3 mr-1" />
-                    {DAY_LABELS[d] ?? d}
-                  </Badge>
-                ))}
-              </div>
+          {/* Looking for + Available days — side by side on desktop */}
+          {(profile.lookingFor.length > 0 || profile.availableDays.length > 0) && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {profile.lookingFor.length > 0 && (
+                <div>
+                  <p className="text-sm font-medium mb-3">Tražim</p>
+                  <div className="flex flex-wrap gap-2">
+                    {profile.lookingFor.map((lf) => (
+                      <span
+                        key={lf}
+                        className="inline-flex items-center px-3 py-1.5 rounded-md text-sm font-medium bg-primary/10 text-primary border border-primary/20"
+                      >
+                        {LOOKING_FOR_LABELS[lf] ?? lf}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {profile.availableDays.length > 0 && (
+                <div>
+                  <p className="text-sm font-medium mb-3">Dostupan</p>
+                  <div className="flex flex-wrap gap-2">
+                    {profile.availableDays.map((d) => (
+                      <span
+                        key={d}
+                        className="inline-flex items-center px-3 py-1.5 rounded-md text-sm font-medium bg-accent/10 text-accent-foreground border border-accent/20"
+                      >
+                        {DAY_LABELS[d] ?? d}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -308,15 +320,15 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
         <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
           <User className="h-5 w-5" /> O meni
         </h2>
-        <p className="whitespace-pre-wrap text-sm leading-relaxed">{profile.bio}</p>
+        <p className="whitespace-pre-wrap leading-relaxed">{profile.bio}</p>
 
         {profile.influences && (
-          <div className="mt-6 pt-4 border-t border-border">
-            <p className="text-xs text-muted-foreground uppercase tracking-wide mb-2">
-              <Music className="h-3 w-3 inline mr-1" />
+          <div className="mt-6 pt-5 border-t border-border">
+            <p className="text-sm font-medium mb-2 flex items-center gap-1.5">
+              <Music className="h-4 w-4 text-primary" />
               Uticaji
             </p>
-            <p className="text-sm text-muted-foreground italic">{profile.influences}</p>
+            <p className="text-muted-foreground leading-relaxed">{profile.influences}</p>
           </div>
         )}
       </div>
