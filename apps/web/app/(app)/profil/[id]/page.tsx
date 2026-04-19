@@ -256,60 +256,84 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
 
       {/* ═══════════════ QUICK FACTS ═══════════════ */}
       {(quickFacts.length > 0 || profile.lookingFor.length > 0 || profile.availableDays.length > 0) && (
-        <div className="bg-card border border-border rounded-2xl p-6 md:p-8 space-y-6">
-          {/* Facts grid */}
+        <div className="space-y-4">
+          {/* Facts grid — each card with unique accent */}
           {quickFacts.length > 0 && (
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              {quickFacts.map((fact) => (
-                <div
-                  key={fact.label}
-                  className="flex items-center gap-3 p-4 rounded-xl border border-border bg-gradient-to-br from-primary/5 to-transparent"
-                >
-                  <div className="flex items-center justify-center h-10 w-10 rounded-full bg-primary/10 shrink-0">
-                    <fact.icon className="h-5 w-5 text-primary" />
+              {quickFacts.map((fact, i) => {
+                const colors = [
+                  "from-purple-500/15 to-purple-500/5 border-purple-500/20",
+                  "from-blue-500/15 to-blue-500/5 border-blue-500/20",
+                  "from-emerald-500/15 to-emerald-500/5 border-emerald-500/20",
+                  "from-amber-500/15 to-amber-500/5 border-amber-500/20",
+                ];
+                const iconColors = [
+                  "bg-purple-500/20 text-purple-400",
+                  "bg-blue-500/20 text-blue-400",
+                  "bg-emerald-500/20 text-emerald-400",
+                  "bg-amber-500/20 text-amber-400",
+                ];
+                return (
+                  <div
+                    key={fact.label}
+                    className={`flex items-center gap-3 p-4 rounded-xl border bg-gradient-to-br ${colors[i % colors.length]}`}
+                  >
+                    <div className={`flex items-center justify-center h-11 w-11 rounded-lg shrink-0 ${iconColors[i % iconColors.length]}`}>
+                      <fact.icon className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <p className="text-[11px] text-muted-foreground uppercase tracking-wider">{fact.label}</p>
+                      <p className="text-sm font-bold">{fact.value}</p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-[11px] text-muted-foreground uppercase tracking-wider">{fact.label}</p>
-                    <p className="text-sm font-semibold">{fact.value}</p>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
 
-          {/* Looking for + Available days — side by side on desktop */}
+          {/* Tražim + Dostupan */}
           {(profile.lookingFor.length > 0 || profile.availableDays.length > 0) && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {profile.lookingFor.length > 0 && (
+            <div className="bg-card border border-border rounded-2xl p-6 md:p-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                {/* Looking for */}
+                {profile.lookingFor.length > 0 && (
+                  <div>
+                    <p className="text-sm font-semibold mb-3">Tražim</p>
+                    <div className="flex flex-wrap gap-2">
+                      {profile.lookingFor.map((lf) => (
+                        <span
+                          key={lf}
+                          className="inline-flex items-center px-4 py-2 rounded-lg text-sm font-medium bg-primary text-primary-foreground"
+                        >
+                          {LOOKING_FOR_LABELS[lf] ?? lf}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Weekly availability — all 7 days, active highlighted */}
                 <div>
-                  <p className="text-sm font-medium mb-3">Tražim</p>
-                  <div className="flex flex-wrap gap-2">
-                    {profile.lookingFor.map((lf) => (
-                      <span
-                        key={lf}
-                        className="inline-flex items-center px-3 py-1.5 rounded-md text-sm font-medium bg-primary/10 text-primary border border-primary/20"
-                      >
-                        {LOOKING_FOR_LABELS[lf] ?? lf}
-                      </span>
-                    ))}
+                  <p className="text-sm font-semibold mb-3">Dostupnost</p>
+                  <div className="flex gap-1.5">
+                    {[1, 2, 3, 4, 5, 6, 0].map((d) => {
+                      const isActive = profile.availableDays.includes(d);
+                      return (
+                        <div
+                          key={d}
+                          className={`flex-1 flex flex-col items-center py-2.5 rounded-lg text-xs font-medium transition-colors ${
+                            isActive
+                              ? "bg-primary text-primary-foreground"
+                              : "bg-secondary/30 text-muted-foreground/50"
+                          }`}
+                        >
+                          {DAY_LABELS[d]}
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
-              )}
-              {profile.availableDays.length > 0 && (
-                <div>
-                  <p className="text-sm font-medium mb-3">Dostupan</p>
-                  <div className="flex flex-wrap gap-2">
-                    {profile.availableDays.map((d) => (
-                      <span
-                        key={d}
-                        className="inline-flex items-center px-3 py-1.5 rounded-md text-sm font-medium bg-accent/10 text-accent-foreground border border-accent/20"
-                      >
-                        {DAY_LABELS[d] ?? d}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
+              </div>
             </div>
           )}
         </div>
