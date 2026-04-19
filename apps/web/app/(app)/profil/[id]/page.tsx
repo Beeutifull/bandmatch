@@ -15,7 +15,6 @@ import { ProfileTabs } from "@/components/profile/profile-tabs";
 import { ReportButton } from "@/components/profile/report-button";
 import { SaveButton } from "@/components/profile/save-button";
 import { UserAvatar } from "@/components/shared/user-avatar";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { auth } from "@/lib/auth";
 
@@ -24,6 +23,12 @@ const EXP_LABELS: Record<string, string> = {
   INTERMEDIATE: "Srednji nivo",
   ADVANCED: "Napredni",
   PROFESSIONAL: "Profesionalac",
+};
+
+const GENDER_LABELS: Record<string, string> = {
+  MALE: "Muški",
+  FEMALE: "Ženski",
+  OTHER: "Drugo",
 };
 
 function calculateAge(birthYear: number | null): string | null {
@@ -105,8 +110,14 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
                   <span>{profile.city}</span>
                   {age && (
                     <>
-                      <span className="text-white/20">·</span>
+                      <span className="text-muted-foreground/20">·</span>
                       <span>{age} god</span>
+                    </>
+                  )}
+                  {user.gender && user.gender !== "PREFER_NOT_TO_SAY" && (
+                    <>
+                      <span className="text-muted-foreground/20">·</span>
+                      <span>{GENDER_LABELS[user.gender]}</span>
                     </>
                   )}
                 </div>

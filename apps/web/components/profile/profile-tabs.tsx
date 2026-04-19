@@ -3,7 +3,6 @@
 import {
   AtSign,
   Briefcase,
-  Calendar,
   ExternalLink,
   Globe,
   GraduationCap,
@@ -13,7 +12,6 @@ import {
   Phone,
   PlayCircle,
   Star,
-  User,
 } from "lucide-react";
 import { AudioPlayer } from "@/components/profile/audio-player";
 import { MediaShowcase } from "@/components/profile/media-showcase";

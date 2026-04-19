@@ -2,7 +2,7 @@
 
 import { Search } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback } from "react";
+import { useCallback, useRef } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -42,6 +42,8 @@ export function FilterBar({ genres, instruments }: FilterBarProps) {
   const level = searchParams.get("level") ?? "";
   const sort = searchParams.get("sort") ?? "relevance";
 
+  const debounceRef = useRef<NodeJS.Timeout>(null);
+
   const updateParams = useCallback(
     (updates: Record<string, string | null>) => {
       const params = new URLSearchParams(searchParams.toString());
@@ -57,6 +59,16 @@ export function FilterBar({ genres, instruments }: FilterBarProps) {
       router.push(`${pathname}?${params.toString()}`);
     },
     [router, pathname, searchParams],
+  );
+
+  const debouncedUpdate = useCallback(
+    (updates: Record<string, string | null>) => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+      debounceRef.current = setTimeout(() => {
+        updateParams(updates);
+      }, 300);
+    },
+    [updateParams],
   );
 
   function toggleGenre(genreId: string) {
@@ -75,15 +87,14 @@ export function FilterBar({ genres, instruments }: FilterBarProps) {
           id="search-q"
           placeholder="Ime, instrument, bio..."
           defaultValue={query}
-          className="h-10 pl-11 rounded-xl border-border bg-secondary/50 focus-visible:ring-primary/30 focus-visible:ring-2"
+          className="h-10 pl-11 rounded-md border-border bg-secondary/50 focus-visible:ring-primary/30 focus-visible:ring-2"
+          onChange={(e) => {
+            debouncedUpdate({ q: e.target.value || null });
+          }}
           onKeyDown={(e) => {
             if (e.key === "Enter") {
+              if (debounceRef.current) clearTimeout(debounceRef.current);
               updateParams({ q: e.currentTarget.value || null });
-            }
-          }}
-          onBlur={(e) => {
-            if (e.target.value !== query) {
-              updateParams({ q: e.target.value || null });
             }
           }}
         />
@@ -102,15 +113,14 @@ export function FilterBar({ genres, instruments }: FilterBarProps) {
             id="search-city"
             placeholder="npr. Beograd"
             defaultValue={city}
-            className="rounded-xl border-border bg-secondary/50 focus-visible:ring-primary/30 focus-visible:ring-2"
+            className="rounded-md border-border bg-secondary/50 focus-visible:ring-primary/30 focus-visible:ring-2"
+            onChange={(e) => {
+              debouncedUpdate({ city: e.target.value || null });
+            }}
             onKeyDown={(e) => {
               if (e.key === "Enter") {
+                if (debounceRef.current) clearTimeout(debounceRef.current);
                 updateParams({ city: e.currentTarget.value || null });
-              }
-            }}
-            onBlur={(e) => {
-              if (e.target.value !== city) {
-                updateParams({ city: e.target.value || null });
               }
             }}
           />
@@ -124,10 +134,10 @@ export function FilterBar({ genres, instruments }: FilterBarProps) {
             value={selectedInstrument}
             onValueChange={(val) => updateParams({ instruments: val === "all" ? null : val })}
           >
-            <SelectTrigger className="rounded-xl border-border bg-secondary/50 focus:ring-primary/30 focus:ring-2">
+            <SelectTrigger className="rounded-md border-border bg-secondary/50 focus:ring-primary/30 focus:ring-2">
               <SelectValue placeholder="Svi instrumenti" />
             </SelectTrigger>
-            <SelectContent className="rounded-xl">
+            <SelectContent className="rounded-md">
               <SelectItem value="all">Svi instrumenti</SelectItem>
               {instruments.map((inst) => (
                 <SelectItem key={inst.id} value={inst.id}>
@@ -147,10 +157,10 @@ export function FilterBar({ genres, instruments }: FilterBarProps) {
             value={level}
             onValueChange={(val) => updateParams({ level: val === "all" ? null : val })}
           >
-            <SelectTrigger className="rounded-xl border-border bg-secondary/50 focus:ring-primary/30 focus:ring-2">
+            <SelectTrigger className="rounded-md border-border bg-secondary/50 focus:ring-primary/30 focus:ring-2">
               <SelectValue placeholder="Svi nivoi" />
             </SelectTrigger>
-            <SelectContent className="rounded-xl">
+            <SelectContent className="rounded-md">
               <SelectItem value="all">Svi nivoi</SelectItem>
               {EXP_LEVELS.map((l) => (
                 <SelectItem key={l.value} value={l.value}>
@@ -166,10 +176,10 @@ export function FilterBar({ genres, instruments }: FilterBarProps) {
             Sortiranje
           </Label>
           <Select value={sort} onValueChange={(val) => updateParams({ sort: val })}>
-            <SelectTrigger className="rounded-xl border-border bg-secondary/50 focus:ring-primary/30 focus:ring-2">
+            <SelectTrigger className="rounded-md border-border bg-secondary/50 focus:ring-primary/30 focus:ring-2">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="rounded-xl">
+            <SelectContent className="rounded-md">
               <SelectItem value="relevance">Relevantnost</SelectItem>
               <SelectItem value="newest">Najnoviji</SelectItem>
             </SelectContent>

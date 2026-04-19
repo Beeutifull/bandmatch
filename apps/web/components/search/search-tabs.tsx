@@ -10,9 +10,10 @@ interface SearchTabsProps {
   musicianResults: MusicianSearchResult | null;
   bandResults: BandSearchResult | null;
   matchScores?: Record<string, number>;
+  savedIds?: string[];
 }
 
-export function SearchTabs({ tab, musicianResults, bandResults, matchScores }: SearchTabsProps) {
+export function SearchTabs({ tab, musicianResults, bandResults, matchScores, savedIds }: SearchTabsProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -42,7 +43,7 @@ export function SearchTabs({ tab, musicianResults, bandResults, matchScores }: S
       </TabsList>
       <TabsContent value="musicians">
         {musicianResults && (
-          <ResultsGrid type="musician" data={musicianResults} matchScores={matchScores} />
+          <ResultsGrid type="musician" data={musicianResults} matchScores={matchScores} savedIds={savedIds} />
         )}
       </TabsContent>
       <TabsContent value="bands">

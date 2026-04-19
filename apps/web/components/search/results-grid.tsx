@@ -8,7 +8,7 @@ import { MusicianCard } from "@/components/profile/musician-card";
 import { Button } from "@/components/ui/button";
 
 type ResultsGridProps =
-  | { type: "musician"; data: MusicianSearchResult; matchScores?: Record<string, number> }
+  | { type: "musician"; data: MusicianSearchResult; matchScores?: Record<string, number>; savedIds?: string[] }
   | { type: "band"; data: BandSearchResult };
 
 export function ResultsGrid(props: ResultsGridProps) {
@@ -60,6 +60,7 @@ export function ResultsGrid(props: ResultsGridProps) {
                 instruments={item.instruments}
                 genres={item.genres}
                 matchScore={props.matchScores?.[item.user?.id]}
+                initialSaved={props.savedIds?.includes(item.user?.id) ?? false}
               />
             ))}
       </div>
