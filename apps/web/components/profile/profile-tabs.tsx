@@ -212,7 +212,7 @@ export function ProfileTabs({
               {facts.map((f) => (
                 <div
                   key={f.label}
-                  className="relative overflow-hidden rounded-xl bg-white/[0.03] border border-white/[0.06] p-4"
+                  className="relative overflow-hidden rounded-xl bg-card border border-border p-4"
                 >
                   {/* Left accent bar */}
                   <div className={`absolute left-0 top-3 bottom-3 w-[3px] rounded-full ${f.bar}`} />
@@ -234,7 +234,7 @@ export function ProfileTabs({
 
           {/* Tražim + Dostupnost */}
           {(profile.lookingFor.length > 0 || profile.availableDays.length > 0) && (
-            <div className="rounded-xl bg-white/[0.03] border border-white/[0.06] p-6">
+            <div className="rounded-xl bg-card border border-border p-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 {profile.lookingFor.length > 0 && (
                   <div>
@@ -266,7 +266,7 @@ export function ProfileTabs({
                           className={`relative flex items-center justify-center py-2.5 rounded-lg text-xs font-semibold transition-all ${
                             active
                               ? "bg-primary text-primary-foreground shadow-[0_0_12px_rgba(157,68,204,0.3)]"
-                              : "bg-white/[0.04] text-muted-foreground/40"
+                              : "bg-secondary/30 text-muted-foreground/40"
                           }`}
                         >
                           {DAY_LABELS[d]}
@@ -281,7 +281,7 @@ export function ProfileTabs({
 
           {/* Uticaji */}
           {profile.influences && (
-            <div className="rounded-xl bg-white/[0.03] border border-white/[0.06] p-6">
+            <div className="rounded-xl bg-card border border-border p-6">
               <div className="flex items-center gap-2 mb-3">
                 <Headphones className="h-4 w-4 text-primary" />
                 <p className="text-sm uppercase tracking-[0.15em] text-muted-foreground/70">
@@ -292,7 +292,7 @@ export function ProfileTabs({
                 {profile.influences.split(",").map((inf, i) => (
                   <span
                     key={i}
-                    className="px-3 py-1 rounded-full text-[13px] bg-white/[0.05] text-foreground/70 border border-white/[0.06]"
+                    className="px-3 py-1 rounded-full text-[13px] bg-secondary/50 text-foreground/70 border border-border"
                   >
                     {inf.trim()}
                   </span>
@@ -306,7 +306,7 @@ export function ProfileTabs({
       {activeTab === "mediji" && (
         <div className="space-y-6">
           {media.length === 0 ? (
-            <div className="rounded-xl bg-white/[0.03] border border-white/[0.06] p-16 text-center">
+            <div className="rounded-xl bg-card border border-border p-16 text-center">
               <Music className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
               <p className="text-muted-foreground">Nema snimaka za prikaz.</p>
             </div>
@@ -314,7 +314,7 @@ export function ProfileTabs({
             <>
               <MediaShowcase media={media} />
               {media.some((m) => m.type === "AUDIO") && (
-                <div className="rounded-xl bg-white/[0.03] border border-white/[0.06] p-6">
+                <div className="rounded-xl bg-card border border-border p-6">
                   <h2 className="text-sm uppercase tracking-[0.15em] text-muted-foreground/70 mb-4">
                     Audio snimci
                   </h2>
@@ -335,7 +335,7 @@ export function ProfileTabs({
       {activeTab === "oprema" && hasEquipmentOrContact && (
         <div className="space-y-5">
           {equipmentItems.length > 0 && (
-            <div className="rounded-xl bg-white/[0.03] border border-white/[0.06] p-6">
+            <div className="rounded-xl bg-card border border-border p-6">
               <div className="flex items-center gap-2 mb-5">
                 <Package className="h-4 w-4 text-primary" />
                 <h2 className="text-sm uppercase tracking-[0.15em] text-muted-foreground/70">
@@ -346,7 +346,7 @@ export function ProfileTabs({
                 {equipmentItems.map((item: EquipmentItem, i: number) => (
                   <div
                     key={i}
-                    className="flex items-center gap-3 p-3.5 rounded-lg bg-white/[0.03] border border-white/[0.06]"
+                    className="flex items-center gap-3 p-3.5 rounded-lg bg-card border border-border"
                   >
                     <span className="text-xl shrink-0">{getCategoryIcon(item.category)}</span>
                     <div className="min-w-0">
@@ -362,7 +362,7 @@ export function ProfileTabs({
           )}
 
           {isLoggedIn && hasContactInfo && (
-            <div className="rounded-xl bg-white/[0.03] border border-white/[0.06] p-6">
+            <div className="rounded-xl bg-card border border-border p-6">
               <h2 className="text-sm uppercase tracking-[0.15em] text-muted-foreground/70 mb-5">
                 Kontakt i linkovi
               </h2>
@@ -370,7 +370,7 @@ export function ProfileTabs({
                 {profile.phone && (
                   <a
                     href={`tel:${profile.phone}`}
-                    className="flex items-center gap-3 p-4 rounded-lg bg-white/[0.03] border border-white/[0.06] hover:bg-white/[0.06] transition-colors group"
+                    className="flex items-center gap-3 p-4 rounded-lg bg-card border border-border hover:bg-secondary/50 transition-colors group"
                   >
                     <div className="flex items-center justify-center h-10 w-10 rounded-lg bg-emerald-400/10">
                       <Phone className="h-4 w-4 text-emerald-400" />
@@ -386,7 +386,7 @@ export function ProfileTabs({
                     href={`https://instagram.com/${profile.instagramHandle.replace("@", "")}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-3 p-4 rounded-lg bg-white/[0.03] border border-white/[0.06] hover:bg-white/[0.06] transition-colors group"
+                    className="flex items-center gap-3 p-4 rounded-lg bg-card border border-border hover:bg-secondary/50 transition-colors group"
                   >
                     <div className="flex items-center justify-center h-10 w-10 rounded-lg bg-pink-400/10">
                       <AtSign className="h-4 w-4 text-pink-400" />
@@ -403,7 +403,7 @@ export function ProfileTabs({
                     href={profile.youtubeUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-3 p-4 rounded-lg bg-white/[0.03] border border-white/[0.06] hover:bg-white/[0.06] transition-colors group"
+                    className="flex items-center gap-3 p-4 rounded-lg bg-card border border-border hover:bg-secondary/50 transition-colors group"
                   >
                     <div className="flex items-center justify-center h-10 w-10 rounded-lg bg-red-400/10">
                       <PlayCircle className="h-4 w-4 text-red-400" />
@@ -420,7 +420,7 @@ export function ProfileTabs({
                     href={profile.websiteUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-3 p-4 rounded-lg bg-white/[0.03] border border-white/[0.06] hover:bg-white/[0.06] transition-colors group"
+                    className="flex items-center gap-3 p-4 rounded-lg bg-card border border-border hover:bg-secondary/50 transition-colors group"
                   >
                     <div className="flex items-center justify-center h-10 w-10 rounded-lg bg-blue-400/10">
                       <Globe className="h-4 w-4 text-blue-400" />
@@ -441,13 +441,13 @@ export function ProfileTabs({
       {activeTab === "recenzije" && hasReviewContent && (
         <div className="space-y-5">
           {reviews.length > 0 && (
-            <div className="rounded-xl bg-white/[0.03] border border-white/[0.06] p-6">
+            <div className="rounded-xl bg-card border border-border p-6">
               <h2 className="text-sm uppercase tracking-[0.15em] text-muted-foreground/70 mb-6">
                 Recenzije ({reviews.length})
               </h2>
               <div className="space-y-5">
                 {reviews.map((review) => (
-                  <div key={review.id} className="flex gap-4 pb-5 border-b border-white/[0.06] last:border-0 last:pb-0">
+                  <div key={review.id} className="flex gap-4 pb-5 border-b border-border last:border-0 last:pb-0">
                     <UserAvatar
                       name={review.reviewer.name}
                       image={review.reviewer.image}
@@ -458,7 +458,7 @@ export function ProfileTabs({
                         <span className="font-medium text-sm">{review.reviewer.name}</span>
                         <span className="text-sm">
                           <span className="text-[#e7c021]">{"\u2605".repeat(review.rating)}</span>
-                          <span className="text-white/10">{"\u2605".repeat(5 - review.rating)}</span>
+                          <span className="text-muted-foreground/30">{"\u2605".repeat(5 - review.rating)}</span>
                         </span>
                       </div>
                       {review.text && (

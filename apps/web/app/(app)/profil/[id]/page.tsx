@@ -58,7 +58,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
       </Link>
 
       {/* ═══════════════ HERO ═══════════════ */}
-      <div className="rounded-2xl bg-white/[0.03] border border-white/[0.06] p-6 md:p-8">
+      <div className="rounded-2xl bg-card border border-border p-6 md:p-8">
         <div className="flex flex-col sm:flex-row gap-6">
           {/* Avatar */}
           <div className="relative shrink-0">
@@ -119,7 +119,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
                       className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-[13px] font-medium ${
                         mi.isPrimary
                           ? "bg-primary text-primary-foreground shadow-sm shadow-primary/20"
-                          : "bg-white/[0.06] text-foreground/80"
+                          : "bg-card text-foreground/80"
                       }`}
                     >
                       {mi.isPrimary && <Star className="h-3 w-3 fill-current" />}
@@ -133,7 +133,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
                   {profile.genres.map((g) => (
                     <span
                       key={g.genreId}
-                      className="text-xs text-foreground/50 bg-white/[0.04] rounded-md px-2 py-0.5"
+                      className="text-xs text-foreground/50 bg-secondary/30 rounded-md px-2 py-0.5"
                     >
                       {g.genre.name}
                     </span>
@@ -188,7 +188,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
         </div>
 
         {/* Bio — full width below avatar row */}
-        <div className="mt-5 pt-5 border-t border-white/[0.06]">
+        <div className="mt-5 pt-5 border-t border-border">
           <p className="text-sm leading-[1.7] text-foreground/70">{profile.bio}</p>
         </div>
       </div>
