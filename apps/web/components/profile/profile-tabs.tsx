@@ -7,6 +7,7 @@ import {
   ExternalLink,
   Globe,
   GraduationCap,
+  Headphones,
   Music,
   Package,
   Phone,
@@ -18,20 +19,12 @@ import { AudioPlayer } from "@/components/profile/audio-player";
 import { MediaShowcase } from "@/components/profile/media-showcase";
 import { ReviewForm } from "@/components/profile/review-form";
 import { UserAvatar } from "@/components/shared/user-avatar";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   getCategoryIcon,
   getCategoryLabel,
-  parseEquipment,
   type EquipmentItem,
+  parseEquipment,
 } from "@/lib/equipment";
-
-const EXP_LABELS: Record<string, string> = {
-  BEGINNER: "Početnik",
-  INTERMEDIATE: "Srednji nivo",
-  ADVANCED: "Napredni",
-  PROFESSIONAL: "Profesionalac",
-};
 
 const LOOKING_FOR_LABELS: Record<string, string> = {
   BAND: "Bend",
@@ -43,6 +36,7 @@ const LOOKING_FOR_LABELS: Record<string, string> = {
 };
 
 const DAY_LABELS = ["Ned", "Pon", "Uto", "Sre", "Čet", "Pet", "Sub"];
+const FULL_WEEK = [1, 2, 3, 4, 5, 6, 0]; // Pon-Ned
 
 const EDUCATION_LABELS: Record<string, string> = {
   SELF_TAUGHT: "Samouk",
@@ -62,16 +56,15 @@ const TRAVEL_LABELS: Record<string, string> = {
   CITY_ONLY: "Samo grad",
   REGIONAL: "±50 km",
   COUNTRY: "Cela zemlja",
-  INTERNATIONAL: "Region / inostranstvo",
+  INTERNATIONAL: "Internacionalno",
 };
 
-interface QuickFact {
-  icon: typeof Star;
-  label: string;
-  value: string;
-  color: string;
-  iconColor: string;
-}
+const EXP_LABELS: Record<string, string> = {
+  BEGINNER: "Početnik",
+  INTERMEDIATE: "Srednji nivo",
+  ADVANCED: "Napredni",
+  PROFESSIONAL: "Profesionalac",
+};
 
 interface ProfileTabsProps {
   profile: {
@@ -111,24 +104,9 @@ interface ProfileTabsProps {
   alreadyReviewed: boolean;
 }
 
-const FACT_STYLES = [
-  {
-    color: "from-purple-500/15 to-purple-500/5 border-purple-500/20",
-    iconColor: "bg-purple-500/20 text-purple-400",
-  },
-  {
-    color: "from-blue-500/15 to-blue-500/5 border-blue-500/20",
-    iconColor: "bg-blue-500/20 text-blue-400",
-  },
-  {
-    color: "from-emerald-500/15 to-emerald-500/5 border-emerald-500/20",
-    iconColor: "bg-emerald-500/20 text-emerald-400",
-  },
-  {
-    color: "from-amber-500/15 to-amber-500/5 border-amber-500/20",
-    iconColor: "bg-amber-500/20 text-amber-400",
-  },
-];
+type TabId = "pregled" | "mediji" | "oprema" | "recenzije";
+
+import { useState } from "react";
 
 export function ProfileTabs({
   profile,
@@ -139,116 +117,156 @@ export function ProfileTabs({
   isLoggedIn,
   alreadyReviewed,
 }: ProfileTabsProps) {
+  const [activeTab, setActiveTab] = useState<TabId>("pregled");
   const equipmentItems = parseEquipment(profile.equipment);
   const hasContactInfo =
     profile.phone || profile.instagramHandle || profile.youtubeUrl || profile.websiteUrl;
+  const hasEquipmentOrContact = equipmentItems.length > 0 || (isLoggedIn && hasContactInfo);
+  const hasReviewContent = reviews.length > 0 || (!isOwnProfile && !alreadyReviewed);
 
-  const quickFacts: QuickFact[] = [
+  const tabs: { id: TabId; label: string; count?: number; show: boolean }[] = [
+    { id: "pregled", label: "Pregled", show: true },
+    { id: "mediji", label: "Mediji", count: media.length || undefined, show: true },
+    { id: "oprema", label: "Oprema & Kontakt", show: !!hasEquipmentOrContact },
+    { id: "recenzije", label: "Recenzije", count: reviews.length || undefined, show: !!hasReviewContent },
+  ];
+
+  const facts = [
     profile.experienceLevel && {
       icon: Star,
       label: "Nivo",
-      value: EXP_LABELS[profile.experienceLevel] ?? profile.experienceLevel,
-      ...FACT_STYLES[0],
+      value: EXP_LABELS[profile.experienceLevel],
+      accent: "text-purple-400",
+      bg: "bg-purple-400/10",
+      bar: "bg-purple-400",
     },
     profile.musicEducation && {
       icon: GraduationCap,
       label: "Obrazovanje",
-      value: EDUCATION_LABELS[profile.musicEducation] ?? profile.musicEducation,
-      ...FACT_STYLES[1],
+      value: EDUCATION_LABELS[profile.musicEducation],
+      accent: "text-blue-400",
+      bg: "bg-blue-400/10",
+      bar: "bg-blue-400",
     },
     profile.commitment && {
       icon: Briefcase,
       label: "Status",
-      value: COMMITMENT_LABELS[profile.commitment] ?? profile.commitment,
-      ...FACT_STYLES[2],
+      value: COMMITMENT_LABELS[profile.commitment],
+      accent: "text-emerald-400",
+      bg: "bg-emerald-400/10",
+      bar: "bg-emerald-400",
     },
     profile.travelRadius && {
       icon: Globe,
       label: "Putovanje",
-      value: TRAVEL_LABELS[profile.travelRadius] ?? profile.travelRadius,
-      ...FACT_STYLES[3],
+      value: TRAVEL_LABELS[profile.travelRadius],
+      accent: "text-amber-400",
+      bg: "bg-amber-400/10",
+      bar: "bg-amber-400",
     },
-  ].filter(Boolean) as QuickFact[];
-
-  const hasMedia = media.length > 0;
-  const hasEquipmentOrContact = equipmentItems.length > 0 || (isLoggedIn && hasContactInfo);
-  const hasReviews = reviews.length > 0 || (!isOwnProfile && !alreadyReviewed);
+  ].filter(Boolean) as {
+    icon: typeof Star;
+    label: string;
+    value: string;
+    accent: string;
+    bg: string;
+    bar: string;
+  }[];
 
   return (
-    <Tabs defaultValue="pregled" className="space-y-0">
-      <TabsList className="w-full h-12 bg-card border border-border rounded-2xl p-1.5 gap-1">
-        <TabsTrigger value="pregled" className="flex-1 h-full rounded-xl text-sm">
-          Pregled
-        </TabsTrigger>
-        <TabsTrigger value="mediji" className="flex-1 h-full rounded-xl text-sm">
-          Mediji{hasMedia ? ` (${media.length})` : ""}
-        </TabsTrigger>
-        {hasEquipmentOrContact && (
-          <TabsTrigger value="oprema" className="flex-1 h-full rounded-xl text-sm">
-            Oprema & Kontakt
-          </TabsTrigger>
-        )}
-        {hasReviews && (
-          <TabsTrigger value="recenzije" className="flex-1 h-full rounded-xl text-sm">
-            Recenzije{reviews.length > 0 ? ` (${reviews.length})` : ""}
-          </TabsTrigger>
-        )}
-      </TabsList>
+    <div>
+      {/* ═══ TAB BAR — underline style ═══ */}
+      <div className="flex gap-1 border-b border-white/10 mb-6 overflow-x-auto scrollbar-none">
+        {tabs
+          .filter((t) => t.show)
+          .map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`relative px-5 py-3.5 text-sm font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                activeTab === tab.id
+                  ? "text-foreground"
+                  : "text-muted-foreground hover:text-foreground/70"
+              }`}
+            >
+              {tab.label}
+              {tab.count != null && (
+                <span className="ml-1.5 text-xs text-muted-foreground">
+                  {tab.count}
+                </span>
+              )}
+              {activeTab === tab.id && (
+                <span className="absolute bottom-0 left-2 right-2 h-0.5 bg-primary rounded-full" />
+              )}
+            </button>
+          ))}
+      </div>
 
-      {/* ═══ TAB 1: PREGLED ═══ */}
-      <TabsContent value="pregled" className="space-y-4 pt-4">
-        {/* Quick Facts */}
-        {quickFacts.length > 0 && (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            {quickFacts.map((fact) => (
-              <div
-                key={fact.label}
-                className={`flex items-center gap-3 p-4 rounded-xl border bg-gradient-to-br ${fact.color}`}
-              >
-                <div className={`flex items-center justify-center h-11 w-11 rounded-lg shrink-0 ${fact.iconColor}`}>
-                  <fact.icon className="h-5 w-5" />
-                </div>
-                <div>
-                  <p className="text-[11px] text-muted-foreground uppercase tracking-wider">{fact.label}</p>
-                  <p className="text-sm font-bold">{fact.value}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+      {/* ═══ TAB CONTENT ═══ */}
 
-        {/* Tražim + Dostupnost */}
-        {(profile.lookingFor.length > 0 || profile.availableDays.length > 0) && (
-          <div className="bg-card border border-border rounded-2xl p-6 md:p-8">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              {profile.lookingFor.length > 0 && (
-                <div>
-                  <p className="text-sm font-semibold mb-3">Tražim</p>
-                  <div className="flex flex-wrap gap-2">
-                    {profile.lookingFor.map((lf) => (
-                      <span
-                        key={lf}
-                        className="inline-flex items-center px-4 py-2 rounded-lg text-sm font-medium bg-primary text-primary-foreground"
-                      >
-                        {LOOKING_FOR_LABELS[lf] ?? lf}
-                      </span>
-                    ))}
+      {activeTab === "pregled" && (
+        <div className="space-y-5">
+          {/* Quick Facts — accent bar cards */}
+          {facts.length > 0 && (
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              {facts.map((f) => (
+                <div
+                  key={f.label}
+                  className="relative overflow-hidden rounded-xl bg-white/[0.03] border border-white/[0.06] p-4"
+                >
+                  {/* Left accent bar */}
+                  <div className={`absolute left-0 top-3 bottom-3 w-[3px] rounded-full ${f.bar}`} />
+                  <div className="pl-3 flex items-center gap-3">
+                    <div className={`flex items-center justify-center h-10 w-10 rounded-lg ${f.bg}`}>
+                      <f.icon className={`h-[18px] w-[18px] ${f.accent}`} />
+                    </div>
+                    <div>
+                      <p className="text-[10px] uppercase tracking-[0.15em] text-muted-foreground/70">
+                        {f.label}
+                      </p>
+                      <p className="text-[13px] font-semibold mt-0.5">{f.value}</p>
+                    </div>
                   </div>
                 </div>
-              )}
-              {profile.availableDays.length > 0 && (
+              ))}
+            </div>
+          )}
+
+          {/* Tražim + Dostupnost */}
+          {(profile.lookingFor.length > 0 || profile.availableDays.length > 0) && (
+            <div className="rounded-xl bg-white/[0.03] border border-white/[0.06] p-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                {profile.lookingFor.length > 0 && (
+                  <div>
+                    <p className="text-xs uppercase tracking-[0.15em] text-muted-foreground/70 mb-3">
+                      Tražim
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {profile.lookingFor.map((lf) => (
+                        <span
+                          key={lf}
+                          className="px-3.5 py-1.5 rounded-full text-[13px] font-medium bg-primary/15 text-primary border border-primary/20"
+                        >
+                          {LOOKING_FOR_LABELS[lf] ?? lf}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
                 <div>
-                  <p className="text-sm font-semibold mb-3">Dostupnost</p>
-                  <div className="flex gap-1.5">
-                    {[1, 2, 3, 4, 5, 6, 0].map((d) => {
-                      const isActive = profile.availableDays.includes(d);
+                  <p className="text-xs uppercase tracking-[0.15em] text-muted-foreground/70 mb-3">
+                    Dostupnost
+                  </p>
+                  <div className="grid grid-cols-7 gap-1.5">
+                    {FULL_WEEK.map((d) => {
+                      const active = profile.availableDays.includes(d);
                       return (
                         <div
                           key={d}
-                          className={`flex-1 flex flex-col items-center py-2.5 rounded-lg text-xs font-medium ${
-                            isActive
-                              ? "bg-primary text-primary-foreground"
-                              : "bg-secondary/30 text-muted-foreground/50"
+                          className={`relative flex items-center justify-center py-2.5 rounded-lg text-xs font-semibold transition-all ${
+                            active
+                              ? "bg-primary text-primary-foreground shadow-[0_0_12px_rgba(157,68,204,0.3)]"
+                              : "bg-white/[0.04] text-muted-foreground/40"
                           }`}
                         >
                           {DAY_LABELS[d]}
@@ -257,74 +275,95 @@ export function ProfileTabs({
                     })}
                   </div>
                 </div>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* O meni + Uticaji */}
-        <div className="bg-card border border-border rounded-2xl p-6 md:p-8">
-          <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-            <User className="h-5 w-5" /> O meni
-          </h2>
-          <p className="whitespace-pre-wrap leading-relaxed">{profile.bio}</p>
-
-          {profile.influences && (
-            <div className="mt-6 pt-5 border-t border-border">
-              <p className="text-sm font-medium mb-2 flex items-center gap-1.5">
-                <Music className="h-4 w-4 text-primary" />
-                Uticaji
-              </p>
-              <p className="text-muted-foreground leading-relaxed">{profile.influences}</p>
+              </div>
             </div>
           )}
-        </div>
-      </TabsContent>
 
-      {/* ═══ TAB 2: MEDIJI ═══ */}
-      <TabsContent value="mediji" className="space-y-6 pt-4">
-        {media.length === 0 ? (
-          <div className="bg-card border border-border rounded-2xl p-12 text-center">
-            <p className="text-muted-foreground">Nema snimaka za prikaz.</p>
-          </div>
-        ) : (
-          <>
-            <MediaShowcase media={media} />
-            {media.some((m) => m.type === "AUDIO") && (
-              <div className="bg-card border border-border rounded-2xl p-6 md:p-8">
-                <h2 className="text-lg font-semibold mb-4">Audio snimci</h2>
-                <div className="space-y-2">
-                  {media
-                    .filter((m) => m.type === "AUDIO")
-                    .map((m) => (
-                      <AudioPlayer key={m.id} src={m.url} title={m.title ?? undefined} />
-                    ))}
+          {/* O meni */}
+          <div className="rounded-xl bg-white/[0.03] border border-white/[0.06] p-6">
+            <div className="flex items-center gap-2 mb-4">
+              <User className="h-4 w-4 text-primary" />
+              <h2 className="text-sm uppercase tracking-[0.15em] text-muted-foreground/70">
+                O meni
+              </h2>
+            </div>
+            <p className="leading-[1.8] text-[15px] text-foreground/90">{profile.bio}</p>
+
+            {profile.influences && (
+              <div className="mt-6 pt-5 border-t border-white/[0.06]">
+                <div className="flex items-center gap-2 mb-3">
+                  <Headphones className="h-4 w-4 text-primary" />
+                  <p className="text-sm uppercase tracking-[0.15em] text-muted-foreground/70">
+                    Uticaji
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {profile.influences.split(",").map((inf, i) => (
+                    <span
+                      key={i}
+                      className="px-3 py-1 rounded-full text-[13px] bg-white/[0.05] text-foreground/70 border border-white/[0.06]"
+                    >
+                      {inf.trim()}
+                    </span>
+                  ))}
                 </div>
               </div>
             )}
-          </>
-        )}
-      </TabsContent>
+          </div>
+        </div>
+      )}
 
-      {/* ═══ TAB 3: OPREMA & KONTAKT ═══ */}
-      {hasEquipmentOrContact && (
-        <TabsContent value="oprema" className="space-y-6 pt-4">
-          {/* Oprema */}
+      {activeTab === "mediji" && (
+        <div className="space-y-6">
+          {media.length === 0 ? (
+            <div className="rounded-xl bg-white/[0.03] border border-white/[0.06] p-16 text-center">
+              <Music className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
+              <p className="text-muted-foreground">Nema snimaka za prikaz.</p>
+            </div>
+          ) : (
+            <>
+              <MediaShowcase media={media} />
+              {media.some((m) => m.type === "AUDIO") && (
+                <div className="rounded-xl bg-white/[0.03] border border-white/[0.06] p-6">
+                  <h2 className="text-sm uppercase tracking-[0.15em] text-muted-foreground/70 mb-4">
+                    Audio snimci
+                  </h2>
+                  <div className="space-y-2">
+                    {media
+                      .filter((m) => m.type === "AUDIO")
+                      .map((m) => (
+                        <AudioPlayer key={m.id} src={m.url} title={m.title ?? undefined} />
+                      ))}
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      )}
+
+      {activeTab === "oprema" && hasEquipmentOrContact && (
+        <div className="space-y-5">
           {equipmentItems.length > 0 && (
-            <div className="bg-card border border-border rounded-2xl p-6 md:p-8">
-              <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-                <Package className="h-5 w-5" /> Oprema
-              </h2>
-              <div className="flex flex-wrap gap-3">
+            <div className="rounded-xl bg-white/[0.03] border border-white/[0.06] p-6">
+              <div className="flex items-center gap-2 mb-5">
+                <Package className="h-4 w-4 text-primary" />
+                <h2 className="text-sm uppercase tracking-[0.15em] text-muted-foreground/70">
+                  Oprema
+                </h2>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {equipmentItems.map((item: EquipmentItem, i: number) => (
                   <div
                     key={i}
-                    className="inline-flex items-center gap-2 rounded-md border border-border bg-secondary/30 px-4 py-2.5 text-sm"
+                    className="flex items-center gap-3 p-3.5 rounded-lg bg-white/[0.03] border border-white/[0.06]"
                   >
-                    <span className="text-lg">{getCategoryIcon(item.category)}</span>
-                    <div>
-                      <span className="font-medium">{getCategoryLabel(item.category)}</span>
-                      <span className="text-muted-foreground"> · {item.description}</span>
+                    <span className="text-xl shrink-0">{getCategoryIcon(item.category)}</span>
+                    <div className="min-w-0">
+                      <p className="text-[10px] uppercase tracking-wider text-muted-foreground/60">
+                        {getCategoryLabel(item.category)}
+                      </p>
+                      <p className="text-sm font-medium truncate">{item.description}</p>
                     </div>
                   </div>
                 ))}
@@ -332,18 +371,24 @@ export function ProfileTabs({
             </div>
           )}
 
-          {/* Kontakt */}
           {isLoggedIn && hasContactInfo && (
-            <div className="bg-card border border-border rounded-2xl p-6 md:p-8">
-              <h2 className="text-lg font-semibold mb-4">Kontakt i linkovi</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="rounded-xl bg-white/[0.03] border border-white/[0.06] p-6">
+              <h2 className="text-sm uppercase tracking-[0.15em] text-muted-foreground/70 mb-5">
+                Kontakt i linkovi
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {profile.phone && (
                   <a
                     href={`tel:${profile.phone}`}
-                    className="flex items-center gap-3 p-4 rounded-xl bg-secondary/30 hover:bg-secondary/50 transition-colors border border-border"
+                    className="flex items-center gap-3 p-4 rounded-lg bg-white/[0.03] border border-white/[0.06] hover:bg-white/[0.06] transition-colors group"
                   >
-                    <Phone className="h-5 w-5 text-primary shrink-0" />
-                    <span className="text-sm font-medium">{profile.phone}</span>
+                    <div className="flex items-center justify-center h-10 w-10 rounded-lg bg-emerald-400/10">
+                      <Phone className="h-4 w-4 text-emerald-400" />
+                    </div>
+                    <div>
+                      <p className="text-[10px] uppercase tracking-wider text-muted-foreground/60">Telefon</p>
+                      <p className="text-sm font-medium">{profile.phone}</p>
+                    </div>
                   </a>
                 )}
                 {profile.instagramHandle && (
@@ -351,11 +396,16 @@ export function ProfileTabs({
                     href={`https://instagram.com/${profile.instagramHandle.replace("@", "")}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-3 p-4 rounded-xl bg-secondary/30 hover:bg-secondary/50 transition-colors border border-border"
+                    className="flex items-center gap-3 p-4 rounded-lg bg-white/[0.03] border border-white/[0.06] hover:bg-white/[0.06] transition-colors group"
                   >
-                    <AtSign className="h-5 w-5 text-primary shrink-0" />
-                    <span className="text-sm font-medium">{profile.instagramHandle}</span>
-                    <ExternalLink className="h-3 w-3 text-muted-foreground ml-auto" />
+                    <div className="flex items-center justify-center h-10 w-10 rounded-lg bg-pink-400/10">
+                      <AtSign className="h-4 w-4 text-pink-400" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[10px] uppercase tracking-wider text-muted-foreground/60">Instagram</p>
+                      <p className="text-sm font-medium truncate">{profile.instagramHandle}</p>
+                    </div>
+                    <ExternalLink className="h-3.5 w-3.5 text-muted-foreground/30 group-hover:text-muted-foreground/60 transition-colors shrink-0" />
                   </a>
                 )}
                 {profile.youtubeUrl && (
@@ -363,11 +413,16 @@ export function ProfileTabs({
                     href={profile.youtubeUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-3 p-4 rounded-xl bg-secondary/30 hover:bg-secondary/50 transition-colors border border-border"
+                    className="flex items-center gap-3 p-4 rounded-lg bg-white/[0.03] border border-white/[0.06] hover:bg-white/[0.06] transition-colors group"
                   >
-                    <PlayCircle className="h-5 w-5 text-primary shrink-0" />
-                    <span className="text-sm font-medium truncate">{profile.youtubeUrl}</span>
-                    <ExternalLink className="h-3 w-3 text-muted-foreground ml-auto" />
+                    <div className="flex items-center justify-center h-10 w-10 rounded-lg bg-red-400/10">
+                      <PlayCircle className="h-4 w-4 text-red-400" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[10px] uppercase tracking-wider text-muted-foreground/60">YouTube</p>
+                      <p className="text-sm font-medium truncate">{profile.youtubeUrl}</p>
+                    </div>
+                    <ExternalLink className="h-3.5 w-3.5 text-muted-foreground/30 group-hover:text-muted-foreground/60 transition-colors shrink-0" />
                   </a>
                 )}
                 {profile.websiteUrl && (
@@ -375,60 +430,59 @@ export function ProfileTabs({
                     href={profile.websiteUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-3 p-4 rounded-xl bg-secondary/30 hover:bg-secondary/50 transition-colors border border-border"
+                    className="flex items-center gap-3 p-4 rounded-lg bg-white/[0.03] border border-white/[0.06] hover:bg-white/[0.06] transition-colors group"
                   >
-                    <Globe className="h-5 w-5 text-primary shrink-0" />
-                    <span className="text-sm font-medium truncate">{profile.websiteUrl}</span>
-                    <ExternalLink className="h-3 w-3 text-muted-foreground ml-auto" />
+                    <div className="flex items-center justify-center h-10 w-10 rounded-lg bg-blue-400/10">
+                      <Globe className="h-4 w-4 text-blue-400" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[10px] uppercase tracking-wider text-muted-foreground/60">Website</p>
+                      <p className="text-sm font-medium truncate">{profile.websiteUrl}</p>
+                    </div>
+                    <ExternalLink className="h-3.5 w-3.5 text-muted-foreground/30 group-hover:text-muted-foreground/60 transition-colors shrink-0" />
                   </a>
                 )}
               </div>
             </div>
           )}
-        </TabsContent>
+        </div>
       )}
 
-      {/* ═══ TAB 4: RECENZIJE ═══ */}
-      {hasReviews && (
-        <TabsContent value="recenzije" className="space-y-6 pt-4">
+      {activeTab === "recenzije" && hasReviewContent && (
+        <div className="space-y-5">
           {reviews.length > 0 && (
-            <div className="bg-card border border-border rounded-2xl p-6 md:p-8">
-              <h2 className="text-lg font-semibold mb-6">
+            <div className="rounded-xl bg-white/[0.03] border border-white/[0.06] p-6">
+              <h2 className="text-sm uppercase tracking-[0.15em] text-muted-foreground/70 mb-6">
                 Recenzije ({reviews.length})
               </h2>
               <div className="space-y-5">
                 {reviews.map((review) => (
-                  <div key={review.id} className="border-b border-border pb-5 last:border-0 last:pb-0">
-                    <div className="flex items-center gap-3 mb-2">
-                      <UserAvatar
-                        name={review.reviewer.name}
-                        image={review.reviewer.image}
-                        className="h-9 w-9"
-                      />
-                      <div>
+                  <div key={review.id} className="flex gap-4 pb-5 border-b border-white/[0.06] last:border-0 last:pb-0">
+                    <UserAvatar
+                      name={review.reviewer.name}
+                      image={review.reviewer.image}
+                      className="h-10 w-10 shrink-0"
+                    />
+                    <div>
+                      <div className="flex items-center gap-2 mb-1">
                         <span className="font-medium text-sm">{review.reviewer.name}</span>
-                        <div className="text-sm">
-                          <span className="text-[#e7c021]">
-                            {"\u2605".repeat(review.rating)}
-                          </span>
-                          <span className="text-muted-foreground/30">
-                            {"\u2605".repeat(5 - review.rating)}
-                          </span>
-                        </div>
+                        <span className="text-sm">
+                          <span className="text-[#e7c021]">{"\u2605".repeat(review.rating)}</span>
+                          <span className="text-white/10">{"\u2605".repeat(5 - review.rating)}</span>
+                        </span>
                       </div>
+                      {review.text && (
+                        <p className="text-sm text-foreground/60 leading-relaxed">{review.text}</p>
+                      )}
                     </div>
-                    {review.text && (
-                      <p className="text-sm text-muted-foreground ml-12">{review.text}</p>
-                    )}
                   </div>
                 ))}
               </div>
             </div>
           )}
-
           {!isOwnProfile && !alreadyReviewed && <ReviewForm reviewedId={userId} />}
-        </TabsContent>
+        </div>
       )}
-    </Tabs>
+    </div>
   );
 }
