@@ -58,48 +58,122 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
       </Link>
 
       {/* ═══════════════ HERO ═══════════════ */}
-      <div className="relative rounded-2xl overflow-hidden">
-        {/* Banner with mesh gradient */}
-        <div className="h-[180px] relative">
-          <div className="absolute inset-0 bg-gradient-to-br from-primary via-purple-600 to-violet-800" />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_50%,rgba(255,255,255,0.15),transparent_70%)]" />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_20%,rgba(168,85,247,0.4),transparent_60%)]" />
-        </div>
+      <div className="rounded-2xl bg-white/[0.03] border border-white/[0.06] p-6 md:p-8">
+        <div className="flex flex-col sm:flex-row gap-6">
+          {/* Avatar */}
+          <div className="relative shrink-0">
+            <UserAvatar
+              name={user.name}
+              image={user.image}
+              className="h-28 w-28 rounded-2xl shadow-lg"
+              fallbackClassName="text-3xl rounded-2xl"
+            />
+            {isOwnProfile && (
+              <Link
+                href="/profil/izmeni#avatar"
+                className="absolute -bottom-2 -right-2 w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center hover:bg-primary/90 shadow-lg shadow-primary/30 transition-transform hover:scale-110"
+                title="Promeni sliku"
+              >
+                <Camera className="h-4 w-4" />
+              </Link>
+            )}
+          </div>
 
-        {/* Content below banner */}
-        <div className="bg-card/80 backdrop-blur-xl border border-white/[0.06] border-t-0 rounded-b-2xl px-6 md:px-8 pb-8">
-          {/* Avatar — overlapping banner */}
-          <div className="-mt-16 mb-5 flex items-end justify-between">
-            <div className="relative">
-              <div className="rounded-full p-1 bg-card shadow-xl shadow-black/30">
-                <UserAvatar
-                  name={user.name}
-                  image={user.image}
-                  className="h-28 w-28 rounded-full"
-                  fallbackClassName="text-3xl rounded-full"
-                />
+          {/* Identity + actions */}
+          <div className="flex-1 min-w-0">
+            <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+              <div className="space-y-2.5">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <h1 className="font-bold text-2xl tracking-tight">{user.name}</h1>
+                  {user.schoolVerification && (
+                    <span
+                      className="bg-[#e7c021] text-black rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold"
+                      title={user.schoolVerification.school.name}
+                    >
+                      &#10003;
+                    </span>
+                  )}
+                  {profile.experienceLevel && (
+                    <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary/15 text-primary border border-primary/20">
+                      {EXP_LABELS[profile.experienceLevel]}
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <MapPin className="h-3.5 w-3.5" />
+                  <span>{profile.city}</span>
+                  {age && (
+                    <>
+                      <span className="text-white/20">·</span>
+                      <span>{age} god</span>
+                    </>
+                  )}
+                </div>
+
+                {/* Instruments */}
+                <div className="flex flex-wrap gap-1.5">
+                  {profile.instruments.map((mi) => (
+                    <span
+                      key={mi.id}
+                      className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-[13px] font-medium ${
+                        mi.isPrimary
+                          ? "bg-primary text-primary-foreground shadow-sm shadow-primary/20"
+                          : "bg-white/[0.06] text-foreground/80"
+                      }`}
+                    >
+                      {mi.isPrimary && <Star className="h-3 w-3 fill-current" />}
+                      {mi.instrument.name}
+                    </span>
+                  ))}
+                </div>
+
+                {/* Genres */}
+                <div className="flex flex-wrap gap-1.5">
+                  {profile.genres.map((g) => (
+                    <span
+                      key={g.genreId}
+                      className="text-xs text-foreground/50 bg-white/[0.04] rounded-md px-2 py-0.5"
+                    >
+                      {g.genre.name}
+                    </span>
+                  ))}
+                </div>
               </div>
-              {isOwnProfile && (
-                <Link
-                  href="/profil/izmeni#avatar"
-                  className="absolute bottom-0 right-0 w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center hover:bg-primary/90 shadow-lg shadow-primary/30 transition-transform hover:scale-110"
-                  title="Promeni sliku"
-                >
-                  <Camera className="h-4 w-4" />
-                </Link>
-              )}
+
+              {/* Actions — desktop */}
+              <div className="hidden sm:flex items-center gap-2 shrink-0">
+                {isOwnProfile && (
+                  <Button asChild variant="outline" className="border-white/10 hover:bg-white/5">
+                    <Link href="/profil/izmeni">Izmeni profil</Link>
+                  </Button>
+                )}
+                {!isOwnProfile && (
+                  <>
+                    <Button asChild className="shadow-lg shadow-primary/20">
+                      <Link href={`/poruke?to=${user.id}`}>
+                        <MessageCircle className="h-4 w-4 mr-1.5" />
+                        Poruka
+                      </Link>
+                    </Button>
+                    <SaveButton userId={user.id} initialSaved={saved} />
+                    <InviteButton userId={user.id} />
+                    <ReportButton reportedId={user.id} />
+                  </>
+                )}
+              </div>
             </div>
 
-            {/* Actions — desktop */}
-            <div className="hidden sm:flex items-center gap-2">
+            {/* Mobile actions */}
+            <div className="flex sm:hidden items-center gap-2 mt-4">
               {isOwnProfile && (
-                <Button asChild variant="outline" className="border-white/10 hover:bg-white/5">
+                <Button asChild variant="outline" className="flex-1 border-white/10">
                   <Link href="/profil/izmeni">Izmeni profil</Link>
                 </Button>
               )}
               {!isOwnProfile && (
                 <>
-                  <Button asChild className="shadow-lg shadow-primary/20">
+                  <Button asChild className="flex-1">
                     <Link href={`/poruke?to=${user.id}`}>
                       <MessageCircle className="h-4 w-4 mr-1.5" />
                       Poruka
@@ -107,92 +181,9 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
                   </Button>
                   <SaveButton userId={user.id} initialSaved={saved} />
                   <InviteButton userId={user.id} />
-                  <ReportButton reportedId={user.id} />
                 </>
               )}
             </div>
-          </div>
-
-          {/* Identity */}
-          <div className="space-y-3">
-            <div>
-              <div className="flex items-center gap-2.5">
-                <h1 className="font-bold text-2xl tracking-tight">{user.name}</h1>
-                {user.schoolVerification && (
-                  <span
-                    className="bg-[#e7c021] text-black rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold"
-                    title={user.schoolVerification.school.name}
-                  >
-                    &#10003;
-                  </span>
-                )}
-                {profile.experienceLevel && (
-                  <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary/15 text-primary border border-primary/20">
-                    {EXP_LABELS[profile.experienceLevel]}
-                  </span>
-                )}
-              </div>
-              <div className="flex items-center gap-2 mt-1 text-sm text-muted-foreground">
-                <MapPin className="h-3.5 w-3.5" />
-                <span>{profile.city}</span>
-                {age && (
-                  <>
-                    <span className="text-white/20">·</span>
-                    <span>{age} god</span>
-                  </>
-                )}
-              </div>
-            </div>
-
-            {/* Instruments */}
-            <div className="flex flex-wrap gap-1.5">
-              {profile.instruments.map((mi) => (
-                <span
-                  key={mi.id}
-                  className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-[13px] font-medium ${
-                    mi.isPrimary
-                      ? "bg-primary text-primary-foreground shadow-md shadow-primary/20"
-                      : "bg-white/[0.06] text-foreground/80"
-                  }`}
-                >
-                  {mi.isPrimary && <Star className="h-3 w-3 fill-current" />}
-                  {mi.instrument.name}
-                </span>
-              ))}
-            </div>
-
-            {/* Genres */}
-            <div className="flex flex-wrap gap-1.5">
-              {profile.genres.map((g) => (
-                <span
-                  key={g.genreId}
-                  className="text-xs text-foreground/50 bg-white/[0.04] rounded-md px-2 py-0.5"
-                >
-                  {g.genre.name}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          {/* Mobile actions */}
-          <div className="flex sm:hidden items-center gap-2 mt-5">
-            {isOwnProfile && (
-              <Button asChild variant="outline" className="flex-1 border-white/10">
-                <Link href="/profil/izmeni">Izmeni profil</Link>
-              </Button>
-            )}
-            {!isOwnProfile && (
-              <>
-                <Button asChild className="flex-1">
-                  <Link href={`/poruke?to=${user.id}`}>
-                    <MessageCircle className="h-4 w-4 mr-1.5" />
-                    Poruka
-                  </Link>
-                </Button>
-                <SaveButton userId={user.id} initialSaved={saved} />
-                <InviteButton userId={user.id} />
-              </>
-            )}
           </div>
         </div>
       </div>
