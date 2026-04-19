@@ -71,7 +71,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
             {isOwnProfile && (
               <Link
                 href="/profil/izmeni#avatar"
-                className="absolute -bottom-2 -right-2 w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center hover:bg-primary/90 shadow-lg shadow-primary/30 transition-transform hover:scale-110"
+                className="absolute bottom-1 right-1 w-7 h-7 bg-primary text-white rounded-full flex items-center justify-center hover:bg-primary/90 shadow-lg shadow-primary/30 transition-transform hover:scale-110"
                 title="Promeni sliku"
               >
                 <Camera className="h-4 w-4" />
