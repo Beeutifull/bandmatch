@@ -1,3 +1,5 @@
+import { mkdir, writeFile } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
 import path from "node:path";
 import dotenv from "dotenv";
 
@@ -8,6 +10,19 @@ dotenv.config({ path: path.resolve(__dirname, "../.env.local"), override: true }
 import { PrismaNeon } from "@prisma/adapter-neon";
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
+
+/** Download avatar from randomuser.me, save to uploads/avatars, return local URL */
+async function downloadAvatar(gender: "men" | "women", index: number): Promise<string> {
+  const url = `https://randomuser.me/api/portraits/${gender}/${index}.jpg`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Failed to download avatar: ${url}`);
+  const buffer = Buffer.from(await res.arrayBuffer());
+  const fileName = `${randomUUID()}.jpg`;
+  const dir = path.join(process.cwd(), "uploads", "avatars");
+  await mkdir(dir, { recursive: true });
+  await writeFile(path.join(dir, fileName), buffer);
+  return `/api/uploads/avatars/${fileName}`;
+}
 
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString) {
@@ -335,14 +350,75 @@ async function main() {
     },
   ];
 
+  // Extra data per demo user (gender, avatar, birthYear, education etc.)
+  const extraData: Array<{
+    gender: "MALE" | "FEMALE";
+    avatarGender: "men" | "women";
+    avatarIndex: number;
+    birthYear: number;
+    musicEducation: "SELF_TAUGHT" | "MUSIC_SCHOOL" | "UNIVERSITY" | "CONSERVATORY" | "PRIVATE_LESSONS";
+    commitment: "HOBBY" | "PART_TIME" | "PROFESSIONAL";
+    travelRadius: "CITY_ONLY" | "REGIONAL" | "COUNTRY" | "INTERNATIONAL";
+  }> = [
+    { gender: "FEMALE", avatarGender: "women", avatarIndex: 1, birthYear: 1996, musicEducation: "MUSIC_SCHOOL", commitment: "PART_TIME", travelRadius: "REGIONAL" },
+    { gender: "MALE", avatarGender: "men", avatarIndex: 2, birthYear: 1994, musicEducation: "SELF_TAUGHT", commitment: "HOBBY", travelRadius: "CITY_ONLY" },
+    { gender: "FEMALE", avatarGender: "women", avatarIndex: 3, birthYear: 1990, musicEducation: "CONSERVATORY", commitment: "PROFESSIONAL", travelRadius: "COUNTRY" },
+    { gender: "MALE", avatarGender: "men", avatarIndex: 4, birthYear: 1998, musicEducation: "SELF_TAUGHT", commitment: "PART_TIME", travelRadius: "REGIONAL" },
+    { gender: "MALE", avatarGender: "men", avatarIndex: 5, birthYear: 1985, musicEducation: "MUSIC_SCHOOL", commitment: "PROFESSIONAL", travelRadius: "INTERNATIONAL" },
+    { gender: "MALE", avatarGender: "men", avatarIndex: 6, birthYear: 2000, musicEducation: "PRIVATE_LESSONS", commitment: "HOBBY", travelRadius: "CITY_ONLY" },
+    { gender: "FEMALE", avatarGender: "women", avatarIndex: 7, birthYear: 1992, musicEducation: "UNIVERSITY", commitment: "PROFESSIONAL", travelRadius: "COUNTRY" },
+    { gender: "MALE", avatarGender: "men", avatarIndex: 8, birthYear: 1988, musicEducation: "SELF_TAUGHT", commitment: "PART_TIME", travelRadius: "REGIONAL" },
+    { gender: "FEMALE", avatarGender: "women", avatarIndex: 9, birthYear: 1997, musicEducation: "MUSIC_SCHOOL", commitment: "HOBBY", travelRadius: "REGIONAL" },
+    { gender: "MALE", avatarGender: "men", avatarIndex: 10, birthYear: 1993, musicEducation: "SELF_TAUGHT", commitment: "PART_TIME", travelRadius: "CITY_ONLY" },
+    { gender: "MALE", avatarGender: "men", avatarIndex: 11, birthYear: 1991, musicEducation: "CONSERVATORY", commitment: "PROFESSIONAL", travelRadius: "INTERNATIONAL" },
+    { gender: "FEMALE", avatarGender: "women", avatarIndex: 12, birthYear: 1999, musicEducation: "PRIVATE_LESSONS", commitment: "HOBBY", travelRadius: "REGIONAL" },
+    { gender: "FEMALE", avatarGender: "women", avatarIndex: 13, birthYear: 1995, musicEducation: "MUSIC_SCHOOL", commitment: "PART_TIME", travelRadius: "COUNTRY" },
+    { gender: "MALE", avatarGender: "men", avatarIndex: 14, birthYear: 1996, musicEducation: "SELF_TAUGHT", commitment: "PART_TIME", travelRadius: "REGIONAL" },
+    { gender: "MALE", avatarGender: "men", avatarIndex: 15, birthYear: 1993, musicEducation: "UNIVERSITY", commitment: "PROFESSIONAL", travelRadius: "COUNTRY" },
+  ];
+
   for (let i = 0; i < musicians.length; i++) {
     const m = musicians[i];
     const cityCoords = cities[m.city];
+    const extra = extraData[i];
 
     // Check if user already exists
     const existingUser = await prisma.user.findUnique({ where: { email: m.email } });
     if (existingUser) {
+      // Update avatar + new fields if missing
+      if (!existingUser.image && extra) {
+        try {
+          const avatarUrl = await downloadAvatar(extra.avatarGender, extra.avatarIndex);
+          await prisma.user.update({
+            where: { id: existingUser.id },
+            data: { image: avatarUrl, gender: extra.gender, birthYear: extra.birthYear },
+          });
+          await prisma.musicianProfile.updateMany({
+            where: { userId: existingUser.id },
+            data: {
+              musicEducation: extra.musicEducation,
+              commitment: extra.commitment,
+              travelRadius: extra.travelRadius,
+              onboardingCompletedAt: new Date(),
+            },
+          });
+          console.log(`  ↻ updated ${m.name} with avatar + extra fields`);
+        } catch (err) {
+          console.warn(`  ⚠ avatar download failed for ${m.name}:`, err);
+        }
+      }
       continue;
+    }
+
+    // Download avatar
+    let avatarUrl: string | null = null;
+    if (extra) {
+      try {
+        avatarUrl = await downloadAvatar(extra.avatarGender, extra.avatarIndex);
+        console.log(`  ✓ avatar for ${m.name}`);
+      } catch (err) {
+        console.warn(`  ⚠ avatar failed for ${m.name}:`, err);
+      }
     }
 
     const user = await prisma.user.create({
@@ -351,6 +427,9 @@ async function main() {
         name: m.name,
         passwordHash: demoHash,
         emailVerified: new Date(),
+        image: avatarUrl,
+        gender: extra?.gender,
+        birthYear: extra?.birthYear,
       },
     });
 
@@ -364,6 +443,10 @@ async function main() {
         longitude: cityCoords.lng,
         lookingFor: m.lookingFor,
         availableDays: m.availableDays,
+        musicEducation: extra?.musicEducation,
+        commitment: extra?.commitment,
+        travelRadius: extra?.travelRadius,
+        onboardingCompletedAt: new Date(),
       },
     });
 
