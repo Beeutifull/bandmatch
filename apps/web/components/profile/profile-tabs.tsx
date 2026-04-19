@@ -279,37 +279,27 @@ export function ProfileTabs({
             </div>
           )}
 
-          {/* O meni */}
-          <div className="rounded-xl bg-white/[0.03] border border-white/[0.06] p-6">
-            <div className="flex items-center gap-2 mb-4">
-              <User className="h-4 w-4 text-primary" />
-              <h2 className="text-sm uppercase tracking-[0.15em] text-muted-foreground/70">
-                O meni
-              </h2>
-            </div>
-            <p className="leading-[1.8] text-[15px] text-foreground/90">{profile.bio}</p>
-
-            {profile.influences && (
-              <div className="mt-6 pt-5 border-t border-white/[0.06]">
-                <div className="flex items-center gap-2 mb-3">
-                  <Headphones className="h-4 w-4 text-primary" />
-                  <p className="text-sm uppercase tracking-[0.15em] text-muted-foreground/70">
-                    Uticaji
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {profile.influences.split(",").map((inf, i) => (
-                    <span
-                      key={i}
-                      className="px-3 py-1 rounded-full text-[13px] bg-white/[0.05] text-foreground/70 border border-white/[0.06]"
-                    >
-                      {inf.trim()}
-                    </span>
-                  ))}
-                </div>
+          {/* Uticaji */}
+          {profile.influences && (
+            <div className="rounded-xl bg-white/[0.03] border border-white/[0.06] p-6">
+              <div className="flex items-center gap-2 mb-3">
+                <Headphones className="h-4 w-4 text-primary" />
+                <p className="text-sm uppercase tracking-[0.15em] text-muted-foreground/70">
+                  Uticaji
+                </p>
               </div>
-            )}
-          </div>
+              <div className="flex flex-wrap gap-2">
+                {profile.influences.split(",").map((inf, i) => (
+                  <span
+                    key={i}
+                    className="px-3 py-1 rounded-full text-[13px] bg-white/[0.05] text-foreground/70 border border-white/[0.06]"
+                  >
+                    {inf.trim()}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
 

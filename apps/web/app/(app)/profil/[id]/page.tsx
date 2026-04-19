@@ -139,6 +139,11 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
                     </span>
                   ))}
                 </div>
+
+                {/* Bio — inline like Instagram */}
+                <p className="text-sm leading-relaxed text-foreground/75 max-w-2xl">
+                  {profile.bio}
+                </p>
               </div>
 
               {/* Actions — desktop */}
