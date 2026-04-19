@@ -49,7 +49,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
   const age = calculateAge(user.birthYear);
 
   return (
-    <div className="space-y-4 pb-12 max-w-5xl mx-auto">
+    <div className="space-y-4 pb-12">
       <Link
         href="/pretraga"
         className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
