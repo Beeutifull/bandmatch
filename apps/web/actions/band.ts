@@ -192,3 +192,39 @@ export async function getMyBands() {
     orderBy: { createdAt: "desc" },
   });
 }
+
+/**
+ * Bands in `city` (case-insensitive) that have at least one open instrument
+ * need. If `userInstrumentIds` is provided, bands matching at least one of
+ * those instruments are returned first.
+ */
+export async function getBandOpeningsInCity(
+  city: string | undefined,
+  userInstrumentIds: string[] = [],
+  limit = 4,
+) {
+  if (!city?.trim()) return [];
+
+  const bands = await db.band.findMany({
+    where: {
+      city: { contains: city.trim(), mode: "insensitive" as const },
+      instrumentNeeds: { some: {} },
+    },
+    include: {
+      genres: { include: { genre: true } },
+      instrumentNeeds: { include: { instrument: true } },
+      _count: { select: { members: true } },
+    },
+    take: limit * 3, // over-fetch so we can re-rank before slicing
+  });
+
+  const userSet = new Set(userInstrumentIds);
+  const ranked = bands
+    .map((b) => ({
+      band: b,
+      matchingNeeds: b.instrumentNeeds.filter((n) => userSet.has(n.instrumentId)).length,
+    }))
+    .sort((a, b) => b.matchingNeeds - a.matchingNeeds);
+
+  return ranked.slice(0, limit);
+}
