@@ -303,13 +303,16 @@ export function scoreMusicianPair(
  * profiles, then score each candidate against the viewer.
  *
  * Returns a Map keyed by candidate userId. Entries are omitted for candidates
- * that have no musician profile or no onboarding data.
+ * that have no musician profile. Returns an empty Map if the viewer has no
+ * musician profile (e.g., not yet onboarded). Duplicate ids in
+ * `candidateUserIds` are deduplicated in the returned Map.
  */
 export async function getMusicianMatchesBatch(
   viewerUserId: string,
   candidateUserIds: string[],
 ): Promise<Map<string, MusicianMatchScore>> {
-  if (candidateUserIds.length === 0) return new Map();
+  const uniqueIds = Array.from(new Set(candidateUserIds));
+  if (uniqueIds.length === 0) return new Map();
 
   const [viewerUser, candidates] = await Promise.all([
     db.user.findUnique({
@@ -321,7 +324,7 @@ export async function getMusicianMatchesBatch(
       },
     }),
     db.user.findMany({
-      where: { id: { in: candidateUserIds } },
+      where: { id: { in: uniqueIds } },
       include: {
         musicianProfile: {
           include: { instruments: true, genres: true },
