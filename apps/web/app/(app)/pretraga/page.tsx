@@ -5,6 +5,7 @@ import { FilterBar } from "@/components/search/filter-bar";
 import { SearchTabs } from "@/components/search/search-tabs";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { getMusicianMatchesBatch } from "@/lib/matching";
 export default async function SearchPage({
   searchParams,
 }: {
@@ -40,13 +41,33 @@ export default async function SearchPage({
   const musicianResults = tab === "musicians" ? await searchMusicians(searchInput) : null;
   const bandResults = tab === "bands" ? await searchBands(searchInput) : null;
 
+  let matchScores: Record<string, number> | undefined;
+  if (tab === "musicians" && session?.user && musicianResults?.results?.length) {
+    const viewerId = session.user.id;
+    const candidateIds = musicianResults.results
+      .map((r) => r.user?.id)
+      .filter((id): id is string => Boolean(id) && id !== viewerId);
+    if (candidateIds.length > 0) {
+      const scoreMap = await getMusicianMatchesBatch(viewerId, candidateIds);
+      matchScores = Object.fromEntries(
+        Array.from(scoreMap.entries()).map(([id, s]) => [id, Math.round(s.score)]),
+      );
+    }
+  }
+
   return (
     <div className="space-y-6">
       <Suspense>
         <FilterBar genres={genres} instruments={instruments} />
       </Suspense>
       <Suspense>
-        <SearchTabs tab={tab} musicianResults={musicianResults} bandResults={bandResults} savedIds={Array.from(savedIds)} />
+        <SearchTabs
+          tab={tab}
+          musicianResults={musicianResults}
+          bandResults={bandResults}
+          matchScores={matchScores}
+          savedIds={Array.from(savedIds)}
+        />
       </Suspense>
     </div>
   );
