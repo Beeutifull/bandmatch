@@ -2,6 +2,11 @@ import type { ExpLevel, LookingFor, TravelRadius } from "@prisma/client";
 import { haversine } from "@/lib/utils/geo";
 import { db } from "./db";
 
+// Public APIs:
+//   - getMatchesForMusician(musicianProfileId, limit?)   musician → band[]
+//   - scoreMusicianPair(viewer, candidate)               musician ↔ musician
+//   (plus types: MatchScore, MatchBreakdown, MusicianMatchScore, MusicianBreakdown, MusicianForScoring)
+
 // ── Types ──────────────────────────────────────────────────────────────
 
 export interface MatchBreakdown {
@@ -205,8 +210,13 @@ function scoreLocation(a: MusicianForScoring, b: MusicianForScoring): number {
 function scoreInstrument(a: MusicianForScoring, b: MusicianForScoring): number {
   const aIns = new Set(a.instrumentIds);
   const bIns = new Set(b.instrumentIds);
-  const overlap = jaccard(aIns, bIns);
 
+  // Missing instrument data on either side → neutral. (Also load-bearing for
+  // the `bothBandish` branch below: without this, `1 - jaccard(∅, …) = 1`
+  // would score empty-vs-any as a perfect complementary match.)
+  if (aIns.size === 0 || bIns.size === 0) return 0.5;
+
+  const overlap = jaccard(aIns, bIns);
   const aLF = new Set(a.lookingFor);
   const bLF = new Set(b.lookingFor);
   const bothBandish =
@@ -215,8 +225,7 @@ function scoreInstrument(a: MusicianForScoring, b: MusicianForScoring): number {
   const eitherTeaching = aLF.has("TEACHING") || bLF.has("TEACHING");
 
   if (bothBandish) {
-    // Reward complementary instruments (both have picks, no overlap → 1.0).
-    if (aIns.size === 0 || bIns.size === 0) return 0.5;
+    // Reward complementary instruments (no overlap → 1.0).
     return 1 - overlap;
   }
   if (eitherTeaching) {
@@ -260,7 +269,7 @@ export function scoreMusicianPair(
   const intentA = new Set(viewer.lookingFor);
   const intentB = new Set(candidate.lookingFor);
   const intent =
-    intentA.size === 0 && intentB.size === 0 ? 0.5 : jaccard(intentA, intentB);
+    intentA.size === 0 || intentB.size === 0 ? 0.5 : jaccard(intentA, intentB);
 
   const location = scoreLocation(viewer, candidate);
   const instrument = scoreInstrument(viewer, candidate);
