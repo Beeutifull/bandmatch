@@ -30,7 +30,7 @@ export function ConversationList({ conversations, currentUserId }: ConversationL
           const lastMsg = conv.messages[0];
           const isActive = pathname === `/poruke/${conv.id}`;
           const time = lastMsg
-            ? new Date(lastMsg.createdAt).toLocaleTimeString("sr", {
+            ? new Date(lastMsg.createdAt).toLocaleTimeString("sr-Latn", {
                 hour: "2-digit",
                 minute: "2-digit",
               })

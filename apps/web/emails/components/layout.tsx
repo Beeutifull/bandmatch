@@ -8,7 +8,7 @@ interface EmailLayoutProps {
 
 export function EmailLayout({ preview, children }: EmailLayoutProps) {
   return (
-    <Html lang="sr">
+    <Html lang="sr-Latn">
       <Head />
       <Preview>{preview}</Preview>
       <Body style={body}>

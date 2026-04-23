@@ -127,8 +127,12 @@ export function StepMusic({ defaultValues, instruments, genres, errors, onChange
             return (
               <Badge
                 key={ins.id}
-                variant={pick ? "default" : "outline"}
-                className="cursor-pointer select-none"
+                variant={pick ? "default" : "secondary"}
+                className={`cursor-pointer px-3 py-1.5 text-sm transition-all ${
+                  pick
+                    ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                    : "bg-secondary/50 text-muted-foreground hover:bg-secondary border border-border"
+                }`}
                 onClick={() => toggleInstrument(ins.id)}
               >
                 {ins.name}
@@ -164,8 +168,12 @@ export function StepMusic({ defaultValues, instruments, genres, errors, onChange
             return (
               <Badge
                 key={g.id}
-                variant={on ? "default" : "outline"}
-                className="cursor-pointer select-none"
+                variant={on ? "default" : "secondary"}
+                className={`cursor-pointer px-3 py-1.5 text-sm transition-all ${
+                  on
+                    ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                    : "bg-secondary/50 text-muted-foreground hover:bg-secondary border border-border"
+                }`}
                 onClick={() => toggleGenre(g.id)}
               >
                 {g.name}

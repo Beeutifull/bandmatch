@@ -35,7 +35,7 @@ const EVENT_TYPE_BADGE_COLORS: Record<string, string> = {
 };
 
 function formatDate(date: Date) {
-  return new Date(date).toLocaleDateString("sr", {
+  return new Date(date).toLocaleDateString("sr-Latn", {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -44,7 +44,7 @@ function formatDate(date: Date) {
 }
 
 function formatTime(date: Date) {
-  return new Date(date).toLocaleTimeString("sr", {
+  return new Date(date).toLocaleTimeString("sr-Latn", {
     hour: "2-digit",
     minute: "2-digit",
   });

@@ -3,6 +3,7 @@ import {
   Camera,
   MapPin,
   MessageCircle,
+  Pencil,
   Star,
 } from "lucide-react";
 import Link from "next/link";
@@ -156,7 +157,10 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
               <div className="hidden sm:flex items-center gap-2 shrink-0">
                 {isOwnProfile && (
                   <Button asChild variant="outline" className="border-white/10 hover:bg-white/5">
-                    <Link href="/profil/izmeni">Izmeni profil</Link>
+                    <Link href="/profil/izmeni">
+                      <Pencil className="h-4 w-4 mr-1.5" />
+                      Izmeni profil
+                    </Link>
                   </Button>
                 )}
                 {!isOwnProfile && (
@@ -179,7 +183,10 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
             <div className="flex sm:hidden items-center gap-2 mt-4">
               {isOwnProfile && (
                 <Button asChild variant="outline" className="flex-1 border-white/10">
-                  <Link href="/profil/izmeni">Izmeni profil</Link>
+                  <Link href="/profil/izmeni">
+                    <Pencil className="h-4 w-4 mr-1.5" />
+                    Izmeni profil
+                  </Link>
                 </Button>
               )}
               {!isOwnProfile && (

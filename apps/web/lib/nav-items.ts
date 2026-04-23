@@ -1,10 +1,10 @@
 import {
   Bookmark,
   Calendar,
+  Guitar,
   LayoutDashboard,
   MessageCircle,
   Search,
-  Users,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -21,7 +21,7 @@ export const primaryNavItems: NavItem[] = [
   { href: "/poruke", label: "Poruke", icon: MessageCircle, badge: true },
   { href: "/dogadjaji", label: "Događaji", icon: Calendar },
   { href: "/sacuvano", label: "Sačuvano", icon: Bookmark },
-  { href: "/bend", label: "Moji bendovi", icon: Users },
+  { href: "/bend", label: "Moji bendovi", icon: Guitar },
 ];
 
 export const bottomTabItems: NavItem[] = [

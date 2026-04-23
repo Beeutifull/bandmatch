@@ -2,11 +2,11 @@
 
 import {
   Bookmark,
+  Guitar,
   LogOut,
   Menu,
   Settings,
   User,
-  Users,
 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -16,7 +16,7 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/s
 
 const moreItems = [
   { href: "__profile__", label: "Moj profil", icon: User },
-  { href: "/bend", label: "Moji bendovi", icon: Users },
+  { href: "/bend", label: "Moji bendovi", icon: Guitar },
   { href: "/sacuvano", label: "Sačuvano", icon: Bookmark },
   { href: "/podesavanja", label: "Podešavanja", icon: Settings },
 ];

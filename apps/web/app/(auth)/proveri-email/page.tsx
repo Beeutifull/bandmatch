@@ -8,24 +8,19 @@ import { toast } from "sonner";
 import { resendVerificationEmail } from "@/actions/verify-email";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 
 function ProveriEmailContent() {
   const searchParams = useSearchParams();
-  const initialEmail = searchParams.get("email") ?? "";
-  const [email, setEmail] = useState(initialEmail);
+  const email = searchParams.get("email") ?? "";
   const [isPending, startTransition] = useTransition();
   const [sent, setSent] = useState(false);
 
-  function handleResend(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  function handleResend() {
     if (!email) return;
-
     startTransition(async () => {
       await resendVerificationEmail(email);
       setSent(true);
-      toast.success("Ako nalog postoji i nije potvrđen, link je ponovo poslat na tvoj email.");
+      toast.success(`Link je ponovo poslat na ${email}.`);
     });
   }
 
@@ -37,28 +32,31 @@ function ProveriEmailContent() {
         </div>
         <CardTitle className="text-2xl">Proveri svoj email</CardTitle>
         <CardDescription>
-          {initialEmail
-            ? `Poslali smo link za potvrdu na ${initialEmail}. Klikni na link u poruci da aktiviraš nalog.`
+          {email
+            ? `Poslali smo link za potvrdu na ${email}. Klikni na link u poruci da aktiviraš nalog.`
             : "Poslali smo ti link za potvrdu emaila. Klikni na link u poruci da aktiviraš nalog."}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <form onSubmit={handleResend} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="email">Nije stigao? Unesi email i pošalji ponovo:</Label>
-            <Input
-              id="email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              disabled={isPending || sent}
-            />
-          </div>
-          <Button type="submit" className="w-full" disabled={isPending || sent || !email}>
+        {email && (
+          <Button
+            type="button"
+            onClick={handleResend}
+            className="w-full"
+            disabled={isPending || sent}
+          >
             {isPending ? "Slanje..." : sent ? "Link poslat" : "Pošalji ponovo"}
           </Button>
-        </form>
+        )}
+        <p className="text-center text-sm text-muted-foreground">
+          Pogrešan email?{" "}
+          <Link
+            href="/registracija"
+            className="text-primary underline underline-offset-4 hover:text-primary/80"
+          >
+            Registruj se ponovo
+          </Link>
+        </p>
         <p className="text-center text-sm text-muted-foreground">
           <Link
             href="/prijava"

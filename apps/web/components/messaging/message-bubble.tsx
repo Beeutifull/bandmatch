@@ -9,7 +9,7 @@ interface MessageBubbleProps {
 }
 
 export function MessageBubble({ content, senderName, timestamp, isOwn }: MessageBubbleProps) {
-  const time = new Date(timestamp).toLocaleTimeString("sr", { hour: "2-digit", minute: "2-digit" });
+  const time = new Date(timestamp).toLocaleTimeString("sr-Latn", { hour: "2-digit", minute: "2-digit" });
 
   return (
     <div className={`flex ${isOwn ? "justify-end" : "justify-start"} mb-3`}>

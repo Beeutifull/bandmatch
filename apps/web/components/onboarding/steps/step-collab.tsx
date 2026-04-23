@@ -87,8 +87,12 @@ export function StepCollab({ defaultValues, errors, onChange }: Props) {
             return (
               <Badge
                 key={o.value}
-                variant={on ? "default" : "outline"}
-                className="cursor-pointer select-none"
+                variant={on ? "default" : "secondary"}
+                className={`cursor-pointer px-3 py-1.5 text-sm transition-all ${
+                  on
+                    ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                    : "bg-secondary/50 text-muted-foreground hover:bg-secondary border border-border"
+                }`}
                 onClick={() => toggleLF(o.value)}
               >
                 {o.label}
@@ -108,8 +112,12 @@ export function StepCollab({ defaultValues, errors, onChange }: Props) {
             return (
               <Badge
                 key={d.value}
-                variant={on ? "default" : "outline"}
-                className="cursor-pointer select-none"
+                variant={on ? "default" : "secondary"}
+                className={`cursor-pointer px-3 py-1.5 text-sm transition-all ${
+                  on
+                    ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                    : "bg-secondary/50 text-muted-foreground hover:bg-secondary border border-border"
+                }`}
                 onClick={() => toggleDay(d.value)}
               >
                 {d.label}
