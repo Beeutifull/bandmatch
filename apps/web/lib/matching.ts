@@ -1,4 +1,4 @@
-import type { ExpLevel } from "@prisma/client";
+import type { ExpLevel, LookingFor, TravelRadius } from "@prisma/client";
 import { haversine } from "@/lib/utils/geo";
 import { db } from "./db";
 
@@ -122,5 +122,170 @@ export async function getMatchesForMusician(
   });
 
   return scores.sort((a, b) => b.score - a.score).slice(0, limit);
+}
+
+// ── Matching for Musicians (musician ↔ musician) ───────────────────────
+
+export interface MusicianBreakdown {
+  /** 0..1 — Jaccard over genreIds */
+  genre: number;
+  /** 0..1 — Jaccard over lookingFor enum values */
+  intent: number;
+  /** 0..1 — city-match or radius-modulated haversine */
+  location: number;
+  /** 0..1 — intent-aware: complementary for BAND/JAM, same for TEACHING, else Jaccard */
+  instrument: number;
+  /** 0..1 — intent-aware: similar for BAND, different for TEACHING, else similar */
+  experience: number;
+  /** 0..1 — Jaccard over availableDays */
+  availability: number;
+}
+
+export interface MusicianMatchScore {
+  userId: string;
+  /** 0..100, rounded to 1 decimal */
+  score: number;
+  breakdown: MusicianBreakdown;
+}
+
+const MUSICIAN_WEIGHTS = {
+  genre: 25,
+  intent: 20,
+  location: 20,
+  instrument: 15,
+  experience: 12,
+  availability: 8,
+} as const;
+
+/** Max allowed distance (km) implied by a user's travel radius. */
+const TRAVEL_RADIUS_KM: Record<TravelRadius, number> = {
+  CITY_ONLY: 25,
+  REGIONAL: 100,
+  COUNTRY: 500,
+  INTERNATIONAL: 5000,
+};
+
+/** Shape needed to score a musician. Prisma relations must be pre-loaded. */
+export interface MusicianForScoring {
+  userId: string;
+  city: string;
+  latitude: number | null;
+  longitude: number | null;
+  experienceLevel: ExpLevel;
+  lookingFor: LookingFor[];
+  availableDays: number[];
+  travelRadius: TravelRadius | null;
+  instrumentIds: string[];
+  genreIds: string[];
+}
+
+function scoreLocation(a: MusicianForScoring, b: MusicianForScoring): number {
+  const aCity = a.city.trim().toLowerCase();
+  const bCity = b.city.trim().toLowerCase();
+  const citiesMatch = aCity.length > 0 && aCity === bCity;
+
+  const aHasGeo = a.latitude != null && a.longitude != null;
+  const bHasGeo = b.latitude != null && b.longitude != null;
+
+  if (aHasGeo && bHasGeo) {
+    const dist = haversine(a.latitude!, a.longitude!, b.latitude!, b.longitude!);
+    const maxRadiusKm = Math.max(
+      TRAVEL_RADIUS_KM[a.travelRadius ?? "REGIONAL"],
+      TRAVEL_RADIUS_KM[b.travelRadius ?? "REGIONAL"],
+    );
+    return Math.max(0, 1 - dist / maxRadiusKm);
+  }
+
+  // Fallback to city string when one or both lack coordinates.
+  if (citiesMatch) return 1;
+  if (aCity.length > 0 && bCity.length > 0) return 0;
+  return 0.5; // not enough info
+}
+
+function scoreInstrument(a: MusicianForScoring, b: MusicianForScoring): number {
+  const aIns = new Set(a.instrumentIds);
+  const bIns = new Set(b.instrumentIds);
+  const overlap = jaccard(aIns, bIns);
+
+  const aLF = new Set(a.lookingFor);
+  const bLF = new Set(b.lookingFor);
+  const bothBandish =
+    (aLF.has("BAND") || aLF.has("JAM_SESSION")) &&
+    (bLF.has("BAND") || bLF.has("JAM_SESSION"));
+  const eitherTeaching = aLF.has("TEACHING") || bLF.has("TEACHING");
+
+  if (bothBandish) {
+    // Reward complementary instruments (both have picks, no overlap → 1.0).
+    if (aIns.size === 0 || bIns.size === 0) return 0.5;
+    return 1 - overlap;
+  }
+  if (eitherTeaching) {
+    // Reward shared instrument (teacher/student want the same tool).
+    return overlap;
+  }
+  return overlap;
+}
+
+function scoreExperience(a: MusicianForScoring, b: MusicianForScoring): number {
+  const aLevel = EXP_LEVEL_MAP[a.experienceLevel];
+  const bLevel = EXP_LEVEL_MAP[b.experienceLevel];
+  const diff = Math.abs(aLevel - bLevel); // 0..3
+
+  const aLF = new Set(a.lookingFor);
+  const bLF = new Set(b.lookingFor);
+  const eitherTeaching = aLF.has("TEACHING") || bLF.has("TEACHING");
+
+  if (eitherTeaching) return diff / 3; // bigger gap = better match
+  return 1 - diff / 3; // similar = better match
+}
+
+function scoreAvailability(a: MusicianForScoring, b: MusicianForScoring): number {
+  if (a.availableDays.length === 0 || b.availableDays.length === 0) return 0.5;
+  const aDays = new Set(a.availableDays.map(String));
+  const bDays = new Set(b.availableDays.map(String));
+  return jaccard(aDays, bDays);
+}
+
+/**
+ * Pure, synchronous scoring between two musicians. Both inputs must be
+ * pre-loaded (no DB calls here). Returns score on 0..100 scale and a breakdown
+ * on 0..1 for each factor (ready to be surfaced in tooltips).
+ */
+export function scoreMusicianPair(
+  viewer: MusicianForScoring,
+  candidate: MusicianForScoring,
+): MusicianMatchScore {
+  const genre = jaccard(new Set(viewer.genreIds), new Set(candidate.genreIds));
+
+  const intentA = new Set(viewer.lookingFor);
+  const intentB = new Set(candidate.lookingFor);
+  const intent =
+    intentA.size === 0 && intentB.size === 0 ? 0.5 : jaccard(intentA, intentB);
+
+  const location = scoreLocation(viewer, candidate);
+  const instrument = scoreInstrument(viewer, candidate);
+  const experience = scoreExperience(viewer, candidate);
+  const availability = scoreAvailability(viewer, candidate);
+
+  const raw =
+    genre * MUSICIAN_WEIGHTS.genre +
+    intent * MUSICIAN_WEIGHTS.intent +
+    location * MUSICIAN_WEIGHTS.location +
+    instrument * MUSICIAN_WEIGHTS.instrument +
+    experience * MUSICIAN_WEIGHTS.experience +
+    availability * MUSICIAN_WEIGHTS.availability;
+
+  return {
+    userId: candidate.userId,
+    score: Math.round(raw * 10) / 10,
+    breakdown: {
+      genre: Math.round(genre * 100) / 100,
+      intent: Math.round(intent * 100) / 100,
+      location: Math.round(location * 100) / 100,
+      instrument: Math.round(instrument * 100) / 100,
+      experience: Math.round(experience * 100) / 100,
+      availability: Math.round(availability * 100) / 100,
+    },
+  };
 }
 
