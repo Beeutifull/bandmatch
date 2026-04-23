@@ -5,6 +5,7 @@ interface InboxStripProps {
   pendingInvitesCount: number;
   unreadMessagesCount: number;
   newReviewsCount: number;
+  currentUserId: string;
 }
 
 interface InboxItem {
@@ -21,13 +22,14 @@ export function InboxStrip({
   pendingInvitesCount,
   unreadMessagesCount,
   newReviewsCount,
+  currentUserId,
 }: InboxStripProps) {
   const items: InboxItem[] = [
     {
       count: pendingInvitesCount,
       label: "pozivnica u bend",
       labelPlural: "pozivnica u bendove",
-      href: "/pozivnice",
+      href: "/bend/pozivnice",
       icon: UserPlus,
       accent: "text-primary",
       border: "border-primary/30 hover:border-primary/60",
@@ -45,7 +47,7 @@ export function InboxStrip({
       count: newReviewsCount,
       label: "nova recenzija",
       labelPlural: "novih recenzija",
-      href: "/profil/me",
+      href: `/profil/${currentUserId}`,
       icon: Star,
       accent: "text-amber-400",
       border: "border-amber-500/30 hover:border-amber-500/60",
