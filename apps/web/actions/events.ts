@@ -189,7 +189,9 @@ export async function getUpcomingEventsInCity(
   return db.event.findMany({
     where: {
       startsAt: { gte: now, lt: until },
-      ...(city ? { city: { contains: city, mode: "insensitive" as const } } : {}),
+      ...(city?.trim()
+        ? { city: { contains: city.trim(), mode: "insensitive" as const } }
+        : {}),
     },
     orderBy: { startsAt: "asc" },
     take: limit,
