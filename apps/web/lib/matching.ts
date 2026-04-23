@@ -401,6 +401,9 @@ export async function getRecommendedMusicians(
       id: { not: viewerUserId },
       musicianProfile: { isNot: null },
     },
+    // Deterministic pool ordering — bias toward recent users when the user
+    // base exceeds `candidatePoolSize`.
+    orderBy: { createdAt: "desc" },
     take: candidatePoolSize,
     include: {
       musicianProfile: {
