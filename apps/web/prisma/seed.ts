@@ -610,6 +610,72 @@ async function main() {
       },
     });
   }
+
+  // ── Events — za testiranje filtera (grad + tip) ────────────────────
+  const demoUserIds = demoMusicians.map((u) => u.id);
+  await prisma.event.deleteMany({ where: { creatorId: { in: demoUserIds } } });
+
+  const now = new Date();
+  const daysFromNow = (d: number, h = 20, m = 0) => {
+    const dt = new Date(now);
+    dt.setDate(dt.getDate() + d);
+    dt.setHours(h, m, 0, 0);
+    return dt;
+  };
+
+  const eventsData = [
+    // Beograd — 6 događaja, svi tipovi
+    { title: "Nedeljni jam u Kvaki", type: "JAM_SESSION" as const, city: "Beograd", venue: "KC Grad", startsAt: daysFromNow(3, 20), description: "Otvoreni jam — donesi instrument. Dobrodošli svi nivoi.", creatorIdx: 0, rsvpIdxs: [1, 2, 5, 7] },
+    { title: "Rokenrol noć: Stakleni Zid + gosti", type: "GIG" as const, city: "Beograd", venue: "Dorćol Platz", startsAt: daysFromNow(10, 21), description: "Double bill — dva beogradska alternativna benda.", creatorIdx: 1, rsvpIdxs: [0, 3, 4, 8, 11] },
+    { title: "Audicija za vokalistu", type: "AUDITION" as const, city: "Beograd", venue: "Studio Terazije 9", startsAt: daysFromNow(6, 18), description: "Tražimo vokala/vokalistkinju za alternativni rok bend. Pripremite dve pesme.", creatorIdx: 2, rsvpIdxs: [9, 12] },
+    { title: "Radionica produkcije (Ableton)", type: "WORKSHOP" as const, city: "Beograd", venue: "Magacin u Kraljevića Marka", startsAt: daysFromNow(14, 18), description: "Intro u Ableton Live — routing, workflow, tips. Potrebno je poneti laptop.", creatorIdx: 3, rsvpIdxs: [6, 10, 13, 14] },
+    { title: "Probe pre turneje", type: "REHEARSAL" as const, city: "Beograd", venue: "Proba Studio Vračar", startsAt: daysFromNow(8, 19), description: "Zatvorena proba — samo pozvani članovi.", creatorIdx: 1, rsvpIdxs: [] },
+    { title: "Bluz veče u Hali 4", type: "GIG" as const, city: "Beograd", venue: "Hala 4", startsAt: daysFromNow(21, 22), description: "Povratak bluz veselja. 3 benda, jedna scena.", creatorIdx: 4, rsvpIdxs: [0, 2, 5, 7, 12] },
+
+    // Novi Sad — 4 događaja
+    { title: "Open stage @ SKC", type: "JAM_SESSION" as const, city: "Novi Sad", venue: "SKC Fabrika", startsAt: daysFromNow(5, 20, 30), description: "Otvoreni mikrofon — 15 min po izvodjaču. Prijave na licu mesta.", creatorIdx: 5, rsvpIdxs: [6, 8, 11] },
+    { title: "Jazz & vino", type: "GIG" as const, city: "Novi Sad", venue: "Klub Trag", startsAt: daysFromNow(12, 20), description: "Akustični jazz duo — vino po specijalnoj ceni.", creatorIdx: 6, rsvpIdxs: [1, 9, 13] },
+    { title: "Audicija za bas gitaru", type: "AUDITION" as const, city: "Novi Sad", venue: "Kod Bade", startsAt: daysFromNow(18, 19), description: "Funk/pop projekat traži basistu. Potreban je dobar timing i osećaj za groove.", creatorIdx: 7, rsvpIdxs: [2, 4] },
+    { title: "Radionica: pevanje kao band", type: "WORKSHOP" as const, city: "Novi Sad", venue: "Music House NS", startsAt: daysFromNow(25, 11), description: "Harmonije, dinamika, mikrofonska tehnika za grupno pevanje.", creatorIdx: 8, rsvpIdxs: [3, 10, 14] },
+
+    // Niš — 3 događaja
+    { title: "Nišvil posebno izdanje", type: "GIG" as const, city: "Niš", venue: "Tvrđava, letnja scena", startsAt: daysFromNow(30, 21), description: "Pre-festival loša svirka sa 4 domaća benda. Pijte pivo.", creatorIdx: 9, rsvpIdxs: [0, 5, 7, 13] },
+    { title: "Metalci na okupu", type: "JAM_SESSION" as const, city: "Niš", venue: "Apash Rock Bar", startsAt: daysFromNow(16, 21), description: "Metal/hard rock jam. Bring your axe, amps provided.", creatorIdx: 10, rsvpIdxs: [2, 11] },
+    { title: "Radionica: ritam sekcija", type: "WORKSHOP" as const, city: "Niš", venue: "Akademija Umetnosti", startsAt: daysFromNow(40, 17), description: "Bas + bubanj — kako graditi čvrstu osnovu. Za srednji nivo.", creatorIdx: 11, rsvpIdxs: [1, 4, 8, 12] },
+
+    // Kragujevac — 2 događaja
+    { title: "Akustični nastup u Libero Art", type: "GIG" as const, city: "Kragujevac", venue: "Libero Art", startsAt: daysFromNow(20, 20), description: "Akustično veče sa lokalnim kantautorima.", creatorIdx: 12, rsvpIdxs: [5, 9] },
+    { title: "Probe za nastup", type: "REHEARSAL" as const, city: "Kragujevac", venue: "Music Factory KG", startsAt: daysFromNow(15, 18), description: "Poslednje probe pre nastupa u Beogradu.", creatorIdx: 13, rsvpIdxs: [] },
+
+    // Subotica — 2 događaja
+    { title: "Jam session u Lifki", type: "JAM_SESSION" as const, city: "Subotica", venue: "Restoran Lifka", startsAt: daysFromNow(9, 21), description: "Prijateljski jam — svi žanrovi dobrodošli.", creatorIdx: 14, rsvpIdxs: [3, 6] },
+    { title: "Audicija za klavijature", type: "AUDITION" as const, city: "Subotica", venue: "Klub Elektronika", startsAt: daysFromNow(28, 19), description: "Pop-rock projekat traži klavijaturistu. Obavezno znanje analognih sintisajzera.", creatorIdx: 0, rsvpIdxs: [8] },
+
+    // Čačak — 1 događaj
+    { title: "Proba + druženje", type: "REHEARSAL" as const, city: "Čačak", venue: "DOM Kulture", startsAt: daysFromNow(22, 19), description: "Otvorena proba kluba — posle druženja.", creatorIdx: 2, rsvpIdxs: [10, 14] },
+  ];
+
+  for (const e of eventsData) {
+    const creator = demoMusicians[e.creatorIdx];
+    if (!creator) continue;
+    await prisma.event.create({
+      data: {
+        title: e.title,
+        description: e.description,
+        type: e.type,
+        city: e.city,
+        venue: e.venue,
+        startsAt: e.startsAt,
+        creatorId: creator.id,
+        rsvps: {
+          create: e.rsvpIdxs
+            .filter((i) => demoMusicians[i] && demoMusicians[i].id !== creator.id)
+            .map((i) => ({ userId: demoMusicians[i].id, status: "GOING" as const })),
+        },
+      },
+    });
+  }
+  console.log(`📅 seeded ${eventsData.length} events across multiple cities`);
 }
 
 main()

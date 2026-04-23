@@ -10,7 +10,8 @@
     "check": "biome check --write .",
     "lint": "eslint",
     "type-check": "tsc --noEmit",
-    "knip": "knip"
+    "knip": "knip",
+    "seed": "tsx --env-file=.env --env-file-if-exists=.env.local prisma/seed.ts"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.1",
