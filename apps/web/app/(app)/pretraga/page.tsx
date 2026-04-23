@@ -6,6 +6,7 @@ import { SearchTabs } from "@/components/search/search-tabs";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getMusicianMatchesBatch } from "@/lib/matching";
+
 export default async function SearchPage({
   searchParams,
 }: {

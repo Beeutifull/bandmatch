@@ -41,19 +41,18 @@ function calculateAge(birthYear: number | null): string | null {
 
 export default async function ProfilePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [user, saved, alreadyReviewed, session] = await Promise.all([
+  const session = await auth();
+  const [user, saved, alreadyReviewed, matchMap] = await Promise.all([
     getPublicProfile(id),
     isProfileSaved(id),
     hasReviewed(id),
-    auth(),
+    session?.user?.id && session.user.id !== id
+      ? getMusicianMatchesBatch(session.user.id, [id])
+      : Promise.resolve(new Map<string, MusicianMatchScore>()),
   ]);
   if (!user) notFound();
 
-  let matchScore: MusicianMatchScore | null = null;
-  if (session?.user?.id && session.user.id !== id) {
-    const map = await getMusicianMatchesBatch(session.user.id, [id]);
-    matchScore = map.get(id) ?? null;
-  }
+  const matchScore: MusicianMatchScore | null = matchMap.get(id) ?? null;
 
   const isOwnProfile = session?.user?.id === id;
   const isLoggedIn = !!session?.user;
