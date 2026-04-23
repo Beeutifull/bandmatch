@@ -162,7 +162,7 @@ export default async function DashboardPage() {
       {recommendations.length > 0 && (
         <section className="space-y-5">
           <div className="flex items-center justify-between">
-            <h2 className="text-xl font-semibold text-primary">Preporučeni muzičari</h2>
+            <h2 className="text-xl font-semibold text-foreground">Preporučeni muzičari</h2>
             <Link
               href="/pretraga"
               className="text-sm font-medium text-primary hover:text-primary/80 transition-colors"
@@ -195,7 +195,7 @@ export default async function DashboardPage() {
       {upcomingEvents.length > 0 && (
         <section className="space-y-5">
           <div className="flex items-center justify-between">
-            <h2 className="text-xl font-semibold text-primary">
+            <h2 className="text-xl font-semibold text-foreground">
               Događaji ove nedelje{myCity ? ` u ${myCity}` : ""}
             </h2>
             <Link
@@ -238,7 +238,7 @@ export default async function DashboardPage() {
       {/* Moji bendovi */}
       <section className="space-y-5">
         <div className="flex items-center justify-between">
-          <h2 className="text-xl font-semibold text-primary">Moji bendovi</h2>
+          <h2 className="text-xl font-semibold text-foreground">Moji bendovi</h2>
           <Link
             href="/bend"
             className="text-sm font-medium text-primary hover:text-primary/80 transition-colors"
@@ -293,7 +293,7 @@ export default async function DashboardPage() {
       {/* Band openings in my city */}
       {bandOpenings.length > 0 && (
         <section className="space-y-5">
-          <h2 className="text-xl font-semibold text-primary">
+          <h2 className="text-xl font-semibold text-foreground">
             Otvoreni poslovi u bendovima{myCity ? ` u ${myCity}` : ""}
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
