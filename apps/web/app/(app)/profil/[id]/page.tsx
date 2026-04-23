@@ -12,12 +12,14 @@ import { getPublicProfile } from "@/actions/profile";
 import { hasReviewed } from "@/actions/reviews";
 import { isProfileSaved } from "@/actions/saved";
 import { InviteButton } from "@/components/band/invite-button";
+import { MatchCard } from "@/components/profile/match-card";
 import { ProfileTabs } from "@/components/profile/profile-tabs";
 import { ReportButton } from "@/components/profile/report-button";
 import { SaveButton } from "@/components/profile/save-button";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { Button } from "@/components/ui/button";
 import { auth } from "@/lib/auth";
+import { getMusicianMatchesBatch, type MusicianMatchScore } from "@/lib/matching";
 
 const EXP_LABELS: Record<string, string> = {
   BEGINNER: "Početnik",
@@ -46,6 +48,12 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
     auth(),
   ]);
   if (!user) notFound();
+
+  let matchScore: MusicianMatchScore | null = null;
+  if (session?.user?.id && session.user.id !== id) {
+    const map = await getMusicianMatchesBatch(session.user.id, [id]);
+    matchScore = map.get(id) ?? null;
+  }
 
   const isOwnProfile = session?.user?.id === id;
   const isLoggedIn = !!session?.user;
@@ -210,6 +218,10 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
           <p className="text-sm leading-[1.7] text-foreground/70">{profile.bio}</p>
         </div>
       </div>
+
+      {matchScore && !isOwnProfile && (
+        <MatchCard score={matchScore.score} breakdown={matchScore.breakdown} />
+      )}
 
       {/* ═══════════════ TABS ═══════════════ */}
       <ProfileTabs
