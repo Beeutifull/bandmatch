@@ -298,3 +298,72 @@ export function scoreMusicianPair(
   };
 }
 
+/**
+ * Fetch the viewer's musician profile + the requested candidates' musician
+ * profiles, then score each candidate against the viewer.
+ *
+ * Returns a Map keyed by candidate userId. Entries are omitted for candidates
+ * that have no musician profile or no onboarding data.
+ */
+export async function getMusicianMatchesBatch(
+  viewerUserId: string,
+  candidateUserIds: string[],
+): Promise<Map<string, MusicianMatchScore>> {
+  if (candidateUserIds.length === 0) return new Map();
+
+  const [viewerUser, candidates] = await Promise.all([
+    db.user.findUnique({
+      where: { id: viewerUserId },
+      include: {
+        musicianProfile: {
+          include: { instruments: true, genres: true },
+        },
+      },
+    }),
+    db.user.findMany({
+      where: { id: { in: candidateUserIds } },
+      include: {
+        musicianProfile: {
+          include: { instruments: true, genres: true },
+        },
+      },
+    }),
+  ]);
+
+  const viewerProfile = viewerUser?.musicianProfile;
+  if (!viewerProfile) return new Map();
+
+  const viewer: MusicianForScoring = {
+    userId: viewerUserId,
+    city: viewerProfile.city,
+    latitude: viewerProfile.latitude,
+    longitude: viewerProfile.longitude,
+    experienceLevel: viewerProfile.experienceLevel,
+    lookingFor: viewerProfile.lookingFor,
+    availableDays: viewerProfile.availableDays,
+    travelRadius: viewerProfile.travelRadius,
+    instrumentIds: viewerProfile.instruments.map((i) => i.instrumentId),
+    genreIds: viewerProfile.genres.map((g) => g.genreId),
+  };
+
+  const result = new Map<string, MusicianMatchScore>();
+  for (const c of candidates) {
+    const p = c.musicianProfile;
+    if (!p) continue;
+    const candidate: MusicianForScoring = {
+      userId: c.id,
+      city: p.city,
+      latitude: p.latitude,
+      longitude: p.longitude,
+      experienceLevel: p.experienceLevel,
+      lookingFor: p.lookingFor,
+      availableDays: p.availableDays,
+      travelRadius: p.travelRadius,
+      instrumentIds: p.instruments.map((i) => i.instrumentId),
+      genreIds: p.genres.map((g) => g.genreId),
+    };
+    result.set(c.id, scoreMusicianPair(viewer, candidate));
+  }
+  return result;
+}
+
