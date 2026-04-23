@@ -171,3 +171,31 @@ export async function deleteEvent(eventId: string) {
   revalidatePath("/dogadjaji");
   return { success: true };
 }
+
+/**
+ * Events starting within the next `daysAhead` days, optionally filtered by
+ * city (case-insensitive substring match). Returns up to `limit` events with
+ * creator + GOING rsvp count included.
+ */
+export async function getUpcomingEventsInCity(
+  city: string | undefined,
+  daysAhead = 7,
+  limit = 4,
+) {
+  const now = new Date();
+  const until = new Date(now);
+  until.setDate(until.getDate() + daysAhead);
+
+  return db.event.findMany({
+    where: {
+      startsAt: { gte: now, lt: until },
+      ...(city ? { city: { contains: city, mode: "insensitive" as const } } : {}),
+    },
+    orderBy: { startsAt: "asc" },
+    take: limit,
+    include: {
+      creator: { select: { id: true, name: true, image: true } },
+      _count: { select: { rsvps: { where: { status: "GOING" } } } },
+    },
+  });
+}
