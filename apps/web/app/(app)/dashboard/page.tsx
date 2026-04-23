@@ -1,11 +1,30 @@
-import { Eye, MapPin, MessageCircle, Star, Users } from "lucide-react";
+import { Calendar, MapPin, Users } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getMyBands } from "@/actions/band";
+import { getBandOpeningsInCity, getMyBands } from "@/actions/band";
+import { getPendingInvites } from "@/actions/band-invite";
+import { getUpcomingEventsInCity } from "@/actions/events";
+import { InboxStrip } from "@/components/dashboard/inbox-strip";
 import { MusicianCard } from "@/components/profile/musician-card";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { getMatchesForMusician } from "@/lib/matching";
+import { getRecommendedMusicians } from "@/lib/matching";
+
+const EVENT_TYPE_LABELS: Record<string, string> = {
+  JAM_SESSION: "Jam Session",
+  REHEARSAL: "Proba",
+  GIG: "Svirka",
+  AUDITION: "Audicija",
+  WORKSHOP: "Radionica",
+};
+
+const EVENT_TYPE_BADGE: Record<string, string> = {
+  JAM_SESSION: "bg-accent/20 text-accent",
+  GIG: "bg-primary/20 text-primary",
+  REHEARSAL: "bg-blue-500/20 text-blue-500",
+  AUDITION: "bg-[#e7c021]/20 text-[#e7c021]",
+  WORKSHOP: "bg-orange-500/20 text-orange-500",
+};
 
 const GENRE_COLORS: string[] = [
   "bg-purple-500/20 text-purple-300",
@@ -20,6 +39,21 @@ function genreColor(index: number): string {
   return GENRE_COLORS[index % GENRE_COLORS.length];
 }
 
+function formatEventDate(date: Date) {
+  return new Date(date).toLocaleDateString("sr-Latn", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  });
+}
+
+function formatEventTime(date: Date) {
+  return new Date(date).toLocaleTimeString("sr-Latn", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
 export default async function DashboardPage() {
   const session = await auth();
   if (!session?.user) redirect("/prijava");
@@ -27,151 +61,81 @@ export default async function DashboardPage() {
   const user = await db.user.findUnique({
     where: { id: session.user.id },
     include: {
-      musicianProfile: true,
+      musicianProfile: {
+        include: { instruments: true },
+      },
       media: { select: { id: true }, take: 1 },
     },
   });
 
   if (!user) redirect("/prijava");
+  if (!user.musicianProfile) redirect("/onboarding");
 
-  if (!user.musicianProfile) {
-    // Ne bi trebalo da se dogodi — middleware garantuje onboarding završen.
-    redirect("/onboarding");
-  }
-
-  // Parallel: 4 nezavisna chain-a nakon user fetch-a
+  const userId = user.id;
   const myCity = user.musicianProfile.city;
-  const userId = session.user.id;
-  const profileId = user.musicianProfile.id;
+  const myInstrumentIds = user.musicianProfile.instruments.map((i) => i.instrumentId);
+  const twoWeeksAgo = new Date();
+  twoWeeksAgo.setDate(twoWeeksAgo.getDate() - 14);
 
-  const [{ matches, matchProfiles }, { unreadCount }, newInCity, myBands] = await Promise.all([
-    // Chain A: matches → match profiles
+  const [
+    recommendations,
+    upcomingEvents,
+    bandOpenings,
+    myBands,
+    pendingInvites,
+    unreadMessagesCount,
+    newReviewsCount,
+  ] = await Promise.all([
+    getRecommendedMusicians(userId, 6),
+    getUpcomingEventsInCity(myCity, 7, 4),
+    getBandOpeningsInCity(myCity, myInstrumentIds, 4),
+    getMyBands(),
+    getPendingInvites(),
     (async () => {
-      const matches = await getMatchesForMusician(profileId, 6);
-      const matchUserIds = matches.map((m) => m.userId);
-      const matchProfiles =
-        matchUserIds.length > 0
-          ? await db.user.findMany({
-              where: { id: { in: matchUserIds } },
-              include: {
-                musicianProfile: {
-                  include: {
-                    instruments: { include: { instrument: true } },
-                    genres: { include: { genre: true } },
-                  },
-                },
-              },
-            })
-          : [];
-      return { matches, matchProfiles };
-    })(),
-
-    // Chain B: conversations → per-conversation unread counts → sum
-    (async () => {
-      const userConversations = await db.conversationParticipant.findMany({
+      const userConvs = await db.conversationParticipant.findMany({
         where: { userId },
         select: { conversationId: true, lastReadAt: true },
       });
-      if (userConversations.length === 0) return { unreadCount: 0 };
+      if (userConvs.length === 0) return 0;
       const counts = await Promise.all(
-        userConversations.map((conv) =>
+        userConvs.map((c) =>
           db.message.count({
             where: {
-              conversationId: conv.conversationId,
+              conversationId: c.conversationId,
               senderId: { not: userId },
-              createdAt: { gt: conv.lastReadAt ?? new Date(0) },
+              createdAt: { gt: c.lastReadAt ?? new Date(0) },
             },
           }),
         ),
       );
-      return { unreadCount: counts.reduce((sum, c) => sum + c, 0) };
+      return counts.reduce((sum, x) => sum + x, 0);
     })(),
-
-    // Chain C: new in city
-    (async () =>
-      myCity
-        ? db.user.findMany({
-            where: {
-              id: { not: userId },
-              musicianProfile: {
-                city: { equals: myCity, mode: "insensitive" },
-              },
-            },
-            include: {
-              musicianProfile: {
-                include: { genres: { include: { genre: true } } },
-              },
-            },
-            orderBy: { createdAt: "desc" },
-            take: 4,
-          })
-        : [])(),
-
-    // Chain D: my bands
-    getMyBands(),
+    db.review.count({
+      where: { reviewedId: userId, createdAt: { gte: twoWeeksAgo } },
+    }),
   ]);
-
-  // Build lookup + sort (unchanged logic, moved outside Promise.all)
-  const profileMap = new Map(matchProfiles.map((p) => [p.id, p]));
-  const sortedMatchProfiles = matches
-    .map((m) => ({ ...m, profile: profileMap.get(m.userId) }))
-    .filter((m) => m.profile);
 
   const hasMedia = user.media.length > 0;
 
   return (
     <div className="space-y-10 pb-12">
-      {/* Welcome header */}
+      {/* Welcome */}
       <div>
         <h1 className="text-3xl sm:text-4xl font-bold text-foreground">
           Dobrodošao, <span className="text-accent">{user.name}</span>! 👋
         </h1>
         <p className="text-muted-foreground mt-1 text-sm">
-          Imaš <span className="font-medium text-primary">{matches.length} novih match-ova</span> i{" "}
-          <span className="font-medium text-primary">{unreadCount} nepročitanih poruka</span>
+          Pogledaj šta te čeka — nove prilike, događaji u tvom gradu i tvoji bendovi.
         </p>
       </div>
 
-      {/* Stats cards - 4 column grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Recommendations */}
-        <div className="rounded-2xl border border-border bg-card p-5 transition-colors hover:border-primary/40">
-          <Star className="h-4 w-4 text-muted-foreground mb-1" />
-          <p className="text-sm text-muted-foreground mb-1">Preporuke</p>
-          <p className="text-3xl font-bold text-purple-400">{matches.length}</p>
-          {matches.length > 0 && (
-            <p className="text-xs text-purple-400/70 mt-1">+{matches.length} novih</p>
-          )}
-        </div>
-
-        {/* Messages */}
-        <div className="rounded-2xl border border-border bg-card p-5 transition-colors hover:border-primary/40">
-          <MessageCircle className="h-4 w-4 text-muted-foreground mb-1" />
-          <p className="text-sm text-muted-foreground mb-1">Poruke</p>
-          <p className="text-3xl font-bold text-green-400">{unreadCount}</p>
-          {unreadCount > 0 && (
-            <p className="text-xs text-green-400/70 mt-1">+{unreadCount} novih</p>
-          )}
-        </div>
-
-        {/* Profile views (placeholder) */}
-        <div className="rounded-2xl border border-border bg-card p-5 transition-colors hover:border-primary/40">
-          <Eye className="h-4 w-4 text-muted-foreground mb-1" />
-          <p className="text-sm text-muted-foreground mb-1">Pregledi profila</p>
-          <p className="text-3xl font-bold text-amber-400">--</p>
-          <p className="text-xs text-amber-400/70 mt-1">uskoro</p>
-        </div>
-
-        {/* City */}
-        <div className="rounded-2xl border border-border bg-card p-5 transition-colors hover:border-primary/40">
-          <MapPin className="h-4 w-4 text-muted-foreground mb-1" />
-          <p className="text-sm text-muted-foreground mb-1">U tvom gradu</p>
-          <p className="text-3xl font-bold text-primary">{newInCity.length}</p>
-          {newInCity.length > 0 && (
-            <p className="text-xs text-primary/70 mt-1">+{newInCity.length} novih</p>
-          )}
-        </div>
-      </div>
+      {/* Inbox strip (conditional) */}
+      <InboxStrip
+        pendingInvitesCount={pendingInvites.length}
+        unreadMessagesCount={unreadMessagesCount}
+        newReviewsCount={newReviewsCount}
+        currentUserId={userId}
+      />
 
       {/* Profile completeness hint */}
       {!hasMedia && (
@@ -194,11 +158,11 @@ export default async function DashboardPage() {
         </div>
       )}
 
-      {/* Recommendations */}
-      {sortedMatchProfiles.length > 0 && (
+      {/* Recommended musicians (peer match) */}
+      {recommendations.length > 0 && (
         <section className="space-y-5">
           <div className="flex items-center justify-between">
-            <h2 className="text-xl font-semibold text-primary">Preporučeno za tebe</h2>
+            <h2 className="text-xl font-semibold text-primary">Preporučeni muzičari</h2>
             <Link
               href="/pretraga"
               className="text-sm font-medium text-primary hover:text-primary/80 transition-colors"
@@ -207,29 +171,66 @@ export default async function DashboardPage() {
             </Link>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {sortedMatchProfiles.map(({ profile, score }) => {
-              if (!profile?.musicianProfile) return null;
-              const mp = profile.musicianProfile;
-              return (
-                <MusicianCard
-                  key={profile.id}
-                  user={{
-                    id: profile.id,
-                    name: profile.name,
-                    image: profile.image,
-                    createdAt: profile.createdAt,
-                  }}
-                  city={mp.city}
-                  experienceLevel={mp.experienceLevel}
-                  instruments={mp.instruments.map((i) => ({
-                    instrument: i.instrument,
-                    isPrimary: i.isPrimary,
-                  }))}
-                  genres={mp.genres.map((g) => ({ genre: g.genre }))}
-                  matchScore={Math.round(score)}
-                />
-              );
-            })}
+            {recommendations.map((r) => (
+              <MusicianCard
+                key={r.userId}
+                user={{
+                  id: r.userId,
+                  name: r.name,
+                  image: r.image,
+                  createdAt: r.createdAt,
+                }}
+                city={r.city}
+                experienceLevel={r.experienceLevel}
+                instruments={r.instruments}
+                genres={r.genres}
+                matchScore={Math.round(r.score)}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Events this week in my city */}
+      {upcomingEvents.length > 0 && (
+        <section className="space-y-5">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xl font-semibold text-primary">
+              Događaji ove nedelje{myCity ? ` u ${myCity}` : ""}
+            </h2>
+            <Link
+              href="/dogadjaji"
+              className="text-sm font-medium text-primary hover:text-primary/80 transition-colors"
+            >
+              Vidi sve &rarr;
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {upcomingEvents.map((e) => (
+              <Link key={e.id} href={`/dogadjaji/${e.id}`}>
+                <div className="group rounded-2xl border border-border bg-card p-4 transition-colors hover:border-primary/40 h-full space-y-2">
+                  <span
+                    className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ${EVENT_TYPE_BADGE[e.type] ?? ""}`}
+                  >
+                    {EVENT_TYPE_LABELS[e.type] ?? e.type}
+                  </span>
+                  <p className="font-semibold text-sm leading-snug line-clamp-2">{e.title}</p>
+                  <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <Calendar className="h-3 w-3" />
+                    <span>
+                      {formatEventDate(e.startsAt)} · {formatEventTime(e.startsAt)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-xs text-muted-foreground">
+                    <span className="flex items-center gap-1">
+                      <MapPin className="h-3 w-3" />
+                      {e.city}
+                    </span>
+                    <span>{e._count.rsvps} dolazi</span>
+                  </div>
+                </div>
+              </Link>
+            ))}
           </div>
         </section>
       )}
@@ -289,57 +290,36 @@ export default async function DashboardPage() {
         )}
       </section>
 
-      {/* New in your city */}
-      {newInCity.length > 0 && (
+      {/* Band openings in my city */}
+      {bandOpenings.length > 0 && (
         <section className="space-y-5">
           <h2 className="text-xl font-semibold text-primary">
-            Novo u tvom gradu {myCity && `(${myCity})`}
+            Otvoreni poslovi u bendovima{myCity ? ` u ${myCity}` : ""}
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {newInCity.map((person) => {
-              const mp = person.musicianProfile;
-              const displayName = person.name;
-              const genres = (mp?.genres?.map((g) => g.genre.name) ?? []).slice(0, 2);
-              const initials = displayName
-                .split(" ")
-                .map((w) => w[0])
-                .join("")
-                .slice(0, 2)
-                .toUpperCase();
-
-              return (
-                <Link key={person.id} href={`/profil/${person.id}`}>
-                  <div className="group rounded-2xl border border-border bg-card p-4 transition-colors hover:border-primary/40 h-full">
-                    <div className="flex items-center gap-3">
-                      {person.image ? (
-                        <img
-                          src={person.image}
-                          alt={displayName}
-                          className="w-11 h-11 rounded-full object-cover"
-                        />
-                      ) : (
-                        <div className="w-11 h-11 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold text-xs">
-                          {initials}
-                        </div>
-                      )}
-                      <div className="min-w-0 flex-1">
-                        <p className="font-medium text-primary truncate text-sm">{displayName}</p>
-                        <div className="flex flex-wrap gap-1 mt-1.5">
-                          {genres.map((g, i) => (
-                            <span
-                              key={g}
-                              className={`text-[11px] font-medium px-2 py-0.5 rounded-full ${genreColor(i)}`}
-                            >
-                              {g}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {bandOpenings.map(({ band }) => (
+              <Link key={band.id} href={`/bend/${band.id}`}>
+                <div className="group rounded-2xl border border-border bg-card p-4 transition-colors hover:border-primary/40 h-full space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="font-semibold truncate">{band.name}</p>
+                    <span className="text-xs text-muted-foreground whitespace-nowrap">
+                      {band._count.members} članova
+                    </span>
                   </div>
-                </Link>
-              );
-            })}
+                  <p className="text-xs text-muted-foreground">{band.city}</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {band.instrumentNeeds.slice(0, 4).map((n) => (
+                      <span
+                        key={n.id}
+                        className="text-xs font-medium bg-primary/15 text-primary rounded-full px-2.5 py-0.5"
+                      >
+                        Traži: {n.instrument.name}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </Link>
+            ))}
           </div>
         </section>
       )}
