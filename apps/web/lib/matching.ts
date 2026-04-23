@@ -370,3 +370,79 @@ export async function getMusicianMatchesBatch(
   return result;
 }
 
+/**
+ * Return the top N musicians that match the viewer, sorted by score desc.
+ * Candidate pool: up to `candidatePoolSize` onboarded users other than the
+ * viewer. Each returned entry bundles the candidate's user record + their
+ * musician profile + the score breakdown.
+ *
+ * Returns an empty array if the viewer has no musician profile.
+ */
+export async function getRecommendedMusicians(
+  viewerUserId: string,
+  limit = 6,
+  candidatePoolSize = 50,
+): Promise<
+  Array<{
+    userId: string;
+    name: string;
+    image: string | null;
+    createdAt: Date;
+    city: string;
+    experienceLevel: ExpLevel;
+    instruments: { instrument: { name: string }; isPrimary: boolean }[];
+    genres: { genre: { name: string } }[];
+    score: number;
+    breakdown: MusicianBreakdown;
+  }>
+> {
+  const candidates = await db.user.findMany({
+    where: {
+      id: { not: viewerUserId },
+      musicianProfile: { isNot: null },
+    },
+    take: candidatePoolSize,
+    include: {
+      musicianProfile: {
+        include: {
+          instruments: { include: { instrument: true } },
+          genres: { include: { genre: true } },
+        },
+      },
+    },
+  });
+
+  if (candidates.length === 0) return [];
+
+  const scoreMap = await getMusicianMatchesBatch(
+    viewerUserId,
+    candidates.map((c) => c.id),
+  );
+  if (scoreMap.size === 0) return [];
+
+  const scored = candidates
+    .map((c) => {
+      const s = scoreMap.get(c.id);
+      if (!s || !c.musicianProfile) return null;
+      return {
+        userId: c.id,
+        name: c.name,
+        image: c.image,
+        createdAt: c.createdAt,
+        city: c.musicianProfile.city,
+        experienceLevel: c.musicianProfile.experienceLevel,
+        instruments: c.musicianProfile.instruments.map((i) => ({
+          instrument: { name: i.instrument.name },
+          isPrimary: i.isPrimary,
+        })),
+        genres: c.musicianProfile.genres.map((g) => ({ genre: { name: g.genre.name } })),
+        score: s.score,
+        breakdown: s.breakdown,
+      };
+    })
+    .filter(<T>(x: T | null): x is T => x !== null);
+
+  scored.sort((a, b) => b.score - a.score);
+  return scored.slice(0, limit);
+}
+
