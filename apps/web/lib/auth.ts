@@ -99,21 +99,39 @@ export const { handlers, auth, signOut } = NextAuth({
     async jwt({ token, user, trigger }) {
       if (user) {
         token.id = user.id!;
-        // Pri prvom sign-in-u, dohvati isAdmin iz baze
         const dbUser = await db.user.findUnique({
           where: { id: user.id! },
-          select: { isAdmin: true },
+          select: { isAdmin: true, tokenVersion: true },
         });
         token.isAdmin = dbUser?.isAdmin ?? false;
+        token.tokenVersion = dbUser?.tokenVersion ?? 0;
+        return token;
       }
-      // Manualno refreshovanje via update()
+
       if (trigger === "update") {
         const dbUser = await db.user.findUnique({
           where: { id: token.id as string },
-          select: { isAdmin: true },
+          select: { isAdmin: true, tokenVersion: true },
         });
         token.isAdmin = dbUser?.isAdmin ?? false;
+        token.tokenVersion = dbUser?.tokenVersion ?? 0;
+        return token;
       }
+
+      // Subsequent reads — invalidiraj token ako je tokenVersion bumpovan
+      // (ban/unban) ili ako je user banovan (catch-all u slučaju race-a).
+      if (token.id) {
+        const dbUser = await db.user.findUnique({
+          where: { id: token.id as string },
+          select: { tokenVersion: true, bannedAt: true, isAdmin: true },
+        });
+        if (!dbUser || dbUser.bannedAt || dbUser.tokenVersion !== token.tokenVersion) {
+          return null;
+        }
+        // Drži isAdmin sinhronizovan na svakom refresh-u (jeftin select)
+        token.isAdmin = dbUser.isAdmin;
+      }
+
       return token;
     },
     async session({ session, token }) {
