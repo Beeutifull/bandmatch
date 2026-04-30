@@ -61,6 +61,20 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
+      {/* Cancellation banner */}
+      {event.cancelledAt ? (
+        <div className="bg-red-500/10 border border-red-500/30 text-red-700 dark:text-red-400 rounded-md p-3 mb-4">
+          <p className="font-medium">
+            {event.cancelledById === event.creatorId
+              ? "Događaj je otkazan."
+              : "Događaj je otkazan od strane administracije."}
+          </p>
+          {event.cancelledReason ? (
+            <p className="text-sm mt-1">Razlog: {event.cancelledReason}</p>
+          ) : null}
+        </div>
+      ) : null}
+
       {/* Main Event Card */}
       <div className="bg-card border border-border rounded-2xl overflow-hidden">
         <div className="p-6 space-y-5">

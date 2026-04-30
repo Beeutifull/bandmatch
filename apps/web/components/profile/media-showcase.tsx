@@ -12,6 +12,8 @@ interface MediaItem {
   thumbnailUrl: string | null;
   duration: number | null;
   featured: boolean;
+  hiddenAt: Date | null;
+  hiddenReason: string | null;
 }
 
 interface Props {
@@ -50,6 +52,11 @@ export function MediaShowcase({ media, ownerId, viewerId }: Props) {
                   onPlay={() => setPlayingId(item.id)}
                   onClose={() => setPlayingId(null)}
                 />
+                {item.hiddenAt ? (
+                  <div className="absolute top-2 left-2 z-10 bg-red-500/90 text-white text-xs px-2 py-1 rounded shadow">
+                    Sakriveno{item.hiddenReason ? `: ${item.hiddenReason}` : ""}
+                  </div>
+                ) : null}
                 {canReport && (
                   <div className="absolute top-2 right-2 z-10">
                     <ReportButton
@@ -77,6 +84,11 @@ export function MediaShowcase({ media, ownerId, viewerId }: Props) {
                   alt=""
                   className="w-full aspect-square object-cover rounded-xl"
                 />
+                {item.hiddenAt ? (
+                  <div className="absolute top-2 left-2 z-10 bg-red-500/90 text-white text-xs px-2 py-1 rounded shadow">
+                    Sakriveno{item.hiddenReason ? `: ${item.hiddenReason}` : ""}
+                  </div>
+                ) : null}
                 {canReport && (
                   <div className="absolute top-2 right-2 z-10">
                     <ReportButton

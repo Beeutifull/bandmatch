@@ -90,12 +90,16 @@ interface ProfileTabsProps {
     duration: number | null;
     featured: boolean;
     title: string | null;
+    hiddenAt: Date | null;
+    hiddenReason: string | null;
   }[];
   reviews: {
     id: string;
     rating: number;
     text: string | null;
     reviewer: { id: string; name: string; image: string | null };
+    hiddenAt: Date | null;
+    hiddenReason: string | null;
   }[];
   userId: string;
   viewerId?: string;
@@ -462,6 +466,11 @@ export function ProfileTabs({
                           <span className="text-muted-foreground/30">{"\u2605".repeat(5 - review.rating)}</span>
                         </span>
                       </div>
+                      {review.hiddenAt ? (
+                        <div className="text-xs px-2 py-1 rounded bg-red-500/10 text-red-700 inline-block mb-1">
+                          Sakriveno: {review.hiddenReason ?? "\u2014"}
+                        </div>
+                      ) : null}
                       {review.text && (
                         <p className="text-sm text-foreground/60 leading-relaxed">{review.text}</p>
                       )}
