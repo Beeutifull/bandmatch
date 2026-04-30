@@ -1,0 +1,50 @@
+import { db } from "@/lib/db";
+import type { Prisma } from "@prisma/client";
+
+export type UserListFilter = "all" | "active" | "warned" | "banned";
+
+export interface UserListFilters {
+  filter?: UserListFilter;
+  search?: string;
+}
+
+export async function listAdminUsers(filters: UserListFilters) {
+  const where: Prisma.UserWhereInput = {};
+  switch (filters.filter) {
+    case "banned":
+      where.bannedAt = { not: null };
+      break;
+    case "warned":
+      where.warningCount = { gt: 0 };
+      where.bannedAt = null;
+      break;
+    case "active":
+      where.bannedAt = null;
+      break;
+    default:
+      break;
+  }
+  if (filters.search) {
+    where.OR = [
+      { name: { contains: filters.search, mode: "insensitive" } },
+      { email: { contains: filters.search, mode: "insensitive" } },
+    ];
+  }
+  return db.user.findMany({
+    where,
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      image: true,
+      isAdmin: true,
+      bannedAt: true,
+      warningCount: true,
+      createdAt: true,
+      lastActiveAt: true,
+      musicianProfile: { select: { city: true } },
+    },
+    orderBy: { lastActiveAt: "desc" },
+    take: 100,
+  });
+}
