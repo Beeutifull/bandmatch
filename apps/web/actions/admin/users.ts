@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { logAdminAction, notifyReporter, requireAdmin } from "@/lib/admin";
+import { sendBannedEmail, sendUnbannedEmail } from "@/lib/email";
 
 const reasonSchema = z.string().min(5, "Razlog mora imati najmanje 5 karaktera").max(2000, "Razlog ne sme biti duži od 2000 karaktera");
 
@@ -169,7 +170,7 @@ export async function banUser(input: { userId: string; reason: string; reportId?
     await notifyReporter(input.reportId);
   }
 
-  // TODO Task 17: sendBannedEmail(input.userId, reason)
+  sendBannedEmail(input.userId, reason).catch((e) => console.error("[ban-email]", e));
 
   revalidatePath("/admin/prijave");
   revalidatePath("/admin/korisnici");
@@ -200,7 +201,7 @@ export async function unbanUser(input: { userId: string; reason?: string }) {
     });
   });
 
-  // TODO Task 17: sendUnbannedEmail(input.userId)
+  sendUnbannedEmail(input.userId).catch((e) => console.error("[unban-email]", e));
 
   revalidatePath("/admin/korisnici");
   revalidatePath(`/admin/korisnici/${input.userId}`);
