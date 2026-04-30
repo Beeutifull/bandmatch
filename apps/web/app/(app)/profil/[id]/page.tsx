@@ -180,7 +180,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
                     </Button>
                     <SaveButton userId={user.id} initialSaved={saved} />
                     <InviteButton userId={user.id} />
-                    <ReportButton reportedId={user.id} />
+                    <ReportButton target={{ type: "USER", userId: user.id }} />
                   </>
                 )}
               </div>
@@ -256,6 +256,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
           reviewer: { id: r.reviewer.id, name: r.reviewer.name, image: r.reviewer.image },
         }))}
         userId={user.id}
+        viewerId={session?.user?.id}
         isOwnProfile={isOwnProfile}
         isLoggedIn={isLoggedIn}
         alreadyReviewed={alreadyReviewed}

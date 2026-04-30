@@ -2,6 +2,7 @@
 
 import { Play, Star } from "lucide-react";
 import { useState } from "react";
+import { ReportButton } from "@/components/profile/report-button";
 
 interface MediaItem {
   id: string;
@@ -15,9 +16,11 @@ interface MediaItem {
 
 interface Props {
   media: MediaItem[];
+  ownerId: string;
+  viewerId?: string;
 }
 
-export function MediaShowcase({ media }: Props) {
+export function MediaShowcase({ media, ownerId, viewerId }: Props) {
   const [playingId, setPlayingId] = useState<string | null>(null);
 
   // Filter to READY only, sort featured first then by sortOrder (already sorted by DB)
@@ -27,6 +30,8 @@ export function MediaShowcase({ media }: Props) {
 
   // Featured video (if any) goes first
   const sortedVideos = [...videos].sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
+
+  const canReport = !!viewerId && viewerId !== ownerId;
 
   if (videos.length === 0 && images.length === 0) return null;
 
@@ -38,13 +43,22 @@ export function MediaShowcase({ media }: Props) {
           <h3 className="text-xl font-semibold text-primary">Video showcase</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {sortedVideos.map((item) => (
-              <VideoCard
-                key={item.id}
-                item={item}
-                playing={playingId === item.id}
-                onPlay={() => setPlayingId(item.id)}
-                onClose={() => setPlayingId(null)}
-              />
+              <div key={item.id} className="relative">
+                <VideoCard
+                  item={item}
+                  playing={playingId === item.id}
+                  onPlay={() => setPlayingId(item.id)}
+                  onClose={() => setPlayingId(null)}
+                />
+                {canReport && (
+                  <div className="absolute top-2 right-2 z-10">
+                    <ReportButton
+                      target={{ type: "MEDIA", mediaId: item.id, ownerId }}
+                      triggerVariant="menu-item"
+                    />
+                  </div>
+                )}
+              </div>
             ))}
           </div>
         </div>
@@ -56,13 +70,22 @@ export function MediaShowcase({ media }: Props) {
           <h3 className="text-xl font-semibold text-primary">Slike</h3>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
             {images.map((item) => (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                key={item.id}
-                src={item.url}
-                alt=""
-                className="w-full aspect-square object-cover rounded-xl"
-              />
+              <div key={item.id} className="relative">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={item.url}
+                  alt=""
+                  className="w-full aspect-square object-cover rounded-xl"
+                />
+                {canReport && (
+                  <div className="absolute top-2 right-2 z-10">
+                    <ReportButton
+                      target={{ type: "MEDIA", mediaId: item.id, ownerId }}
+                      triggerVariant="menu-item"
+                    />
+                  </div>
+                )}
+              </div>
             ))}
           </div>
         </div>
@@ -94,7 +117,7 @@ function VideoCard({
     <button
       type="button"
       onClick={onPlay}
-      className="relative group rounded-xl overflow-hidden bg-card border border-border aspect-video"
+      className="relative group rounded-xl overflow-hidden bg-card border border-border aspect-video w-full"
       aria-label="Pusti video"
     >
       {item.thumbnailUrl ? (

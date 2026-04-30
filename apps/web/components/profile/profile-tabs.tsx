@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { AudioPlayer } from "@/components/profile/audio-player";
 import { MediaShowcase } from "@/components/profile/media-showcase";
+import { ReportButton } from "@/components/profile/report-button";
 import { ReviewForm } from "@/components/profile/review-form";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import {
@@ -97,6 +98,7 @@ interface ProfileTabsProps {
     reviewer: { id: string; name: string; image: string | null };
   }[];
   userId: string;
+  viewerId?: string;
   isOwnProfile: boolean;
   isLoggedIn: boolean;
   alreadyReviewed: boolean;
@@ -111,6 +113,7 @@ export function ProfileTabs({
   media,
   reviews,
   userId,
+  viewerId,
   isOwnProfile,
   isLoggedIn,
   alreadyReviewed,
@@ -310,7 +313,7 @@ export function ProfileTabs({
             </div>
           ) : (
             <>
-              <MediaShowcase media={media} />
+              <MediaShowcase media={media} ownerId={userId} viewerId={viewerId} />
               {media.some((m) => m.type === "AUDIO") && (
                 <div className="rounded-xl bg-card border border-border p-6">
                   <h2 className="text-sm uppercase tracking-[0.15em] text-muted-foreground/70 mb-4">
@@ -451,7 +454,7 @@ export function ProfileTabs({
                       image={review.reviewer.image}
                       className="h-10 w-10 shrink-0"
                     />
-                    <div>
+                    <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
                         <span className="font-medium text-sm">{review.reviewer.name}</span>
                         <span className="text-sm">
@@ -463,6 +466,12 @@ export function ProfileTabs({
                         <p className="text-sm text-foreground/60 leading-relaxed">{review.text}</p>
                       )}
                     </div>
+                    {viewerId && viewerId !== review.reviewer.id && (
+                      <ReportButton
+                        target={{ type: "REVIEW", reviewId: review.id, ownerId: review.reviewer.id }}
+                        triggerVariant="menu-item"
+                      />
+                    )}
                   </div>
                 ))}
               </div>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getEventById } from "@/actions/events";
+import { ReportButton } from "@/components/profile/report-button";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { auth } from "@/lib/auth";
 import { DeleteEventButton } from "./delete-button";
@@ -72,7 +73,15 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
               </span>
               <h1 className="text-2xl font-bold">{event.title}</h1>
             </div>
-            {isCreator && <DeleteEventButton eventId={event.id} />}
+            <div className="flex items-center gap-2 shrink-0">
+              {isCreator && <DeleteEventButton eventId={event.id} />}
+              {currentUserId && !isCreator && (
+                <ReportButton
+                  target={{ type: "EVENT", eventId: event.id, ownerId: event.creatorId }}
+                  triggerVariant="menu-item"
+                />
+              )}
+            </div>
           </div>
 
           <p className="whitespace-pre-wrap text-muted-foreground">{event.description}</p>
