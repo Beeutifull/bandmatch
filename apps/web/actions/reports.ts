@@ -15,21 +15,25 @@ export async function createReport(input: {
   const session = await auth();
   if (!session?.user) throw new Error("Unauthorized");
 
-  // Parse input using validator if it's the old format (backward compatibility)
-  let parsed = input as any;
-  if (typeof input === "object" && !("targetType" in input)) {
-    parsed = reportSchema.parse(input);
-  }
+  const parsed = reportSchema.parse({
+    reportedId: input.reportedId,
+    reason: input.reason,
+    details: input.details,
+  });
 
   if (parsed.reportedId === session.user.id) {
     throw new Error("Ne možeš prijaviti sebe");
   }
 
-  // Prevent duplicate pending reports
+  const targetType = input.targetType ?? "USER";
+  const targetId = input.targetId ?? parsed.reportedId;
+
   const existing = await db.report.findFirst({
     where: {
       reporterId: session.user.id,
       reportedId: parsed.reportedId,
+      targetType,
+      targetId,
       status: "PENDING",
     },
   });
@@ -37,10 +41,6 @@ export async function createReport(input: {
   if (existing) {
     throw new Error("Već si prijavio ovog korisnika");
   }
-
-  // Default to USER target type
-  const targetType = parsed.targetType ?? "USER";
-  const targetId = parsed.targetId ?? parsed.reportedId;
 
   return db.report.create({
     data: {
