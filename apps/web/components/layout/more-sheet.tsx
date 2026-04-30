@@ -6,6 +6,7 @@ import {
   LogOut,
   Menu,
   Settings,
+  Shield,
   User,
 } from "lucide-react";
 import Link from "next/link";
@@ -14,16 +15,19 @@ import { signOut, useSession } from "next-auth/react";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
-const moreItems = [
-  { href: "__profile__", label: "Moj profil", icon: User },
-  { href: "/bend", label: "Moji bendovi", icon: Guitar },
-  { href: "/sacuvano", label: "Sačuvano", icon: Bookmark },
-  { href: "/podesavanja", label: "Podešavanja", icon: Settings },
-];
-
 export function MoreSheet() {
   const [open, setOpen] = useState(false);
   const { data: session } = useSession();
+
+  const isAdmin = Boolean(session?.user?.isAdmin);
+
+  const moreItems = [
+    { href: "__profile__", label: "Moj profil", icon: User },
+    { href: "/bend", label: "Moji bendovi", icon: Guitar },
+    { href: "/sacuvano", label: "Sačuvano", icon: Bookmark },
+    { href: "/podesavanja", label: "Podešavanja", icon: Settings },
+    ...(isAdmin ? [{ href: "/admin", label: "Admin", icon: Shield }] : []),
+  ];
 
   function resolveHref(href: string) {
     if (href === "__profile__" && session?.user?.id) return `/profil/${session.user.id}`;

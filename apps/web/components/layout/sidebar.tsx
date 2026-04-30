@@ -13,7 +13,7 @@ import { signOut, useSession } from "next-auth/react";
 import { NotificationBell } from "@/components/layout/notification-bell";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { useSidebar } from "@/hooks/use-sidebar";
-import { primaryNavItems } from "@/lib/nav-items";
+import { getPrimaryNavItems } from "@/lib/nav-items";
 import { cn } from "@/lib/utils";
 
 const secondaryItems = [
@@ -25,6 +25,7 @@ export function Sidebar() {
   const { collapsed, toggle } = useSidebar();
   const pathname = usePathname();
   const { data: session } = useSession();
+  const navItems = getPrimaryNavItems(Boolean(session?.user?.isAdmin));
 
   function resolveHref(href: string) {
     if (href === "__profile__" && session?.user?.id) {
@@ -90,7 +91,7 @@ export function Sidebar() {
 
       {/* Primary nav */}
       <nav className="flex-1 py-4 space-y-1 px-2 overflow-y-auto">
-        {primaryNavItems.map((item) => (
+        {navItems.map((item) => (
           <Link
             key={item.href}
             href={item.href}
