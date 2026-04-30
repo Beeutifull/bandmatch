@@ -5,11 +5,19 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { logAdminAction, requireAdmin } from "@/lib/admin";
 
-const reasonSchema = z.string().min(5, "Razlog mora imati najmanje 5 karaktera").max(2000);
+const reasonSchema = z.string().min(5, "Razlog mora imati najmanje 5 karaktera").max(2000, "Razlog ne sme biti duži od 2000 karaktera");
+
+function parseReason(raw: string): string {
+  const result = reasonSchema.safeParse(raw);
+  if (!result.success) {
+    throw new Error(result.error.issues[0]?.message ?? "Neispravan razlog");
+  }
+  return result.data;
+}
 
 export async function warnUser(input: { userId: string; reason: string; reportId?: string }) {
   const admin = await requireAdmin();
-  const reason = reasonSchema.parse(input.reason);
+  const reason = parseReason(input.reason);
 
   await db.$transaction(async (tx) => {
     await tx.warning.create({
@@ -49,7 +57,7 @@ export async function warnUser(input: { userId: string; reason: string; reportId
 
 export async function banUser(input: { userId: string; reason: string; reportId?: string }) {
   const admin = await requireAdmin();
-  const reason = reasonSchema.parse(input.reason);
+  const reason = parseReason(input.reason);
 
   if (input.userId === admin.id) {
     throw new Error("Ne možeš banovati sopstveni nalog");
