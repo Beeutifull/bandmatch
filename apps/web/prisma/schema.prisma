@@ -90,7 +90,19 @@ model User {
   invitesReceived    BandInvite[]               @relation("invitesReceived")
   invitesSent        BandInvite[]               @relation("invitesSent")
   securityEvents     SecurityEvent[]
+  isAdmin            Boolean   @default(false) @map("is_admin")
+  bannedAt           DateTime? @map("banned_at")
+  bannedReason       String?   @map("banned_reason") @db.Text
+  bannedById         String?   @map("banned_by_id")
+  warningCount       Int       @default(0) @map("warning_count")
 
+  bannedBy           User?     @relation("bannedBy", fields: [bannedById], references: [id])
+  bannedUsers        User[]    @relation("bannedBy")
+  warnings           Warning[]
+  warningsIssued     Warning[] @relation("warningIssuer")
+  adminActions       AdminAction[] @relation("adminActor")
+
+  @@index([bannedAt])
   @@map("user")
 }
 
@@ -603,4 +615,53 @@ enum SecurityEventType {
   EMAIL_CHANGE_REQUESTED
   EMAIL_CHANGED
   ACCOUNT_DELETED
+}
+
+// ========== MODERATION ==========
+
+model Warning {
+  id         String   @id @default(cuid())
+  userId     String   @map("user_id")
+  reason     String   @db.Text
+  issuedById String   @map("issued_by_id")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  issuedBy   User     @relation("warningIssuer", fields: [issuedById], references: [id])
+
+  @@index([userId, createdAt])
+  @@map("warning")
+}
+
+model AdminAction {
+  id         String          @id @default(cuid())
+  actorId    String          @map("actor_id")
+  action     AdminActionType
+  targetType String          @map("target_type")
+  targetId   String          @map("target_id")
+  reason     String?         @db.Text
+  metadata   Json?
+  createdAt  DateTime        @default(now()) @map("created_at")
+
+  actor      User            @relation("adminActor", fields: [actorId], references: [id])
+
+  @@index([actorId, createdAt])
+  @@index([targetType, targetId])
+  @@index([createdAt])
+  @@map("admin_action")
+}
+
+enum AdminActionType {
+  WARN
+  BAN
+  UNBAN
+  HIDE_MEDIA
+  UNHIDE_MEDIA
+  HIDE_REVIEW
+  UNHIDE_REVIEW
+  CANCEL_EVENT
+  RESTORE_EVENT
+  RESOLVE_REPORT
+  DISMISS_REPORT
+  MARK_REVIEWED
 }
