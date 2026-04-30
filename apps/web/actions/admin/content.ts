@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { logAdminAction, requireAdmin } from "@/lib/admin";
+import { logAdminAction, notifyReporter, requireAdmin } from "@/lib/admin";
 
 const reasonSchema = z.string().min(5, "Razlog mora imati najmanje 5 karaktera").max(2000, "Razlog ne sme biti duži od 2000 karaktera");
 
@@ -55,6 +55,9 @@ export async function hideMedia(input: { mediaId: string; reason: string; report
     metadata: input.reportId ? { reportId: input.reportId } : undefined,
   });
   await maybeResolveReport(input.reportId);
+  if (input.reportId) {
+    await notifyReporter(input.reportId);
+  }
 
   revalidatePath("/admin/prijave");
   revalidatePath(`/profil/${media.userId}`);
@@ -96,6 +99,9 @@ export async function hideReview(input: { reviewId: string; reason: string; repo
     metadata: input.reportId ? { reportId: input.reportId } : undefined,
   });
   await maybeResolveReport(input.reportId);
+  if (input.reportId) {
+    await notifyReporter(input.reportId);
+  }
 
   revalidatePath("/admin/prijave");
   revalidatePath(`/profil/${review.reviewedId}`);
@@ -137,6 +143,9 @@ export async function cancelEvent(input: { eventId: string; reason: string; repo
     metadata: input.reportId ? { reportId: input.reportId } : undefined,
   });
   await maybeResolveReport(input.reportId);
+  if (input.reportId) {
+    await notifyReporter(input.reportId);
+  }
 
   revalidatePath("/admin/prijave");
   revalidatePath("/dogadjaji");

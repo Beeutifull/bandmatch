@@ -36,3 +36,36 @@ export async function logAdminAction(input: {
     },
   });
 }
+
+/**
+ * Idempotent: kreira REPORT_REVIEWED notifikaciju za reportera, max 1 po reportu.
+ * Marker u body text-u `[r:<reportId>] ...` se koristi za detekciju postojećeg notif-a.
+ * Pozivati van transakcije (posle commit-a) jer je ovo side-effect koji ne sme da blokira.
+ */
+export async function notifyReporter(reportId: string): Promise<void> {
+  const report = await db.report.findUnique({
+    where: { id: reportId },
+    select: { id: true, reporterId: true },
+  });
+  if (!report) return;
+
+  const marker = `[r:${report.id}]`;
+  const existing = await db.notification.findFirst({
+    where: {
+      userId: report.reporterId,
+      type: "REPORT_REVIEWED",
+      body: { contains: marker },
+    },
+    select: { id: true },
+  });
+  if (existing) return;
+
+  await db.notification.create({
+    data: {
+      userId: report.reporterId,
+      type: "REPORT_REVIEWED",
+      title: "Tvoja prijava je razmotrena",
+      body: `${marker} Hvala što si nam prijavio. Tvoja prijava je razmotrena.`,
+    },
+  });
+}
