@@ -15,6 +15,14 @@ export async function getOrCreateConversation(otherUserId: string) {
     throw new Error("Ne možeš pokrenuti razgovor sa samim sobom");
   }
 
+  const target = await db.user.findUnique({
+    where: { id: otherUserId },
+    select: { bannedAt: true },
+  });
+  if (target?.bannedAt) {
+    throw new Error("Korisnik nije dostupan.");
+  }
+
   const existing = await db.conversation.findFirst({
     where: {
       AND: [

@@ -24,7 +24,9 @@ export async function searchMusicians(input: SearchInput) {
   } = searchSchema.parse(input);
 
   // Build the where clause dynamically
-  const where: Prisma.MusicianProfileWhereInput = {};
+  const where: Prisma.MusicianProfileWhereInput = {
+    user: { bannedAt: null },
+  };
 
   if (genreIds?.length) {
     where.genres = { some: { genreId: { in: genreIds } } };
@@ -132,7 +134,9 @@ export async function searchBands(input: unknown) {
   const { query, genreIds, instrumentIds, city, maxDistance, latitude, longitude, page, perPage } =
     params;
 
-  const where: Prisma.BandWhereInput = {};
+  const where: Prisma.BandWhereInput = {
+    members: { some: { role: "ADMIN", user: { bannedAt: null } } },
+  };
 
   if (genreIds?.length) {
     where.genres = { some: { genreId: { in: genreIds } } };

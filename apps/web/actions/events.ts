@@ -43,6 +43,8 @@ export async function getEvents(filters?: { city?: string; type?: string; date?:
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const where: Record<string, any> = {
     startsAt: { gte: new Date() },
+    cancelledAt: null,
+    creator: { bannedAt: null },
   };
 
   if (filters?.city) {
@@ -189,6 +191,8 @@ export async function getUpcomingEventsInCity(
   return db.event.findMany({
     where: {
       startsAt: { gte: now, lt: until },
+      cancelledAt: null,
+      creator: { bannedAt: null },
       ...(city?.trim()
         ? { city: { contains: city.trim(), mode: "insensitive" as const } }
         : {}),

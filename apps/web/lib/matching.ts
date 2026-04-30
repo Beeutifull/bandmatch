@@ -324,7 +324,7 @@ export async function getMusicianMatchesBatch(
       },
     }),
     db.user.findMany({
-      where: { id: { in: uniqueIds } },
+      where: { id: { in: uniqueIds }, bannedAt: null },
       include: {
         musicianProfile: {
           include: { instruments: true, genres: true },
@@ -400,6 +400,7 @@ export async function getRecommendedMusicians(
     where: {
       id: { not: viewerUserId },
       musicianProfile: { isNot: null },
+      bannedAt: null,
     },
     // Deterministic pool ordering — bias toward recent users when the user
     // base exceeds `candidatePoolSize`.

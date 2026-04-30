@@ -165,8 +165,9 @@ export async function getPublicProfile(userId: string) {
           genres: { include: { genre: true } },
         },
       },
-      media: { orderBy: { sortOrder: "asc" } },
+      media: { where: { hiddenAt: null }, orderBy: { sortOrder: "asc" } },
       reviewsReceived: {
+        where: { hiddenAt: null },
         include: { reviewer: { select: { id: true, name: true, image: true } } },
         orderBy: { createdAt: "desc" },
         take: 10,
@@ -178,6 +179,7 @@ export async function getPublicProfile(userId: string) {
   });
 
   if (!user) return null;
+  if (user.bannedAt !== null) return null;
 
   return user;
 }
