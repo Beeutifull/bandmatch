@@ -209,6 +209,7 @@ export async function getBandOpeningsInCity(
     where: {
       city: { contains: city.trim(), mode: "insensitive" as const },
       instrumentNeeds: { some: {} },
+      members: { some: { role: "ADMIN", user: { bannedAt: null } } },
     },
     include: {
       genres: { include: { genre: true } },

@@ -1,0 +1,30 @@
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { getAdminDashboardStats } from "@/lib/admin-stats";
+
+export default async function AdminDashboardPage() {
+  const stats = await getAdminDashboardStats();
+  return (
+    <div>
+      <h1 className="text-2xl font-semibold mb-6">Pregled</h1>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <StatCard label="Pending prijave" value={stats.pendingReports} />
+        <StatCard label="Banovani korisnici" value={stats.bannedUsers} />
+        <StatCard label="Akcije (24h)" value={stats.last24hActions} />
+        <StatCard label="Aktivni korisnici" value={stats.totalActiveUsers} />
+      </div>
+    </div>
+  );
+}
+
+function StatCard({ label, value }: { label: string; value: number }) {
+  return (
+    <Card>
+      <CardHeader className="pb-2">
+        <CardTitle className="text-sm text-muted-foreground font-normal">{label}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <p className="text-3xl font-semibold text-foreground">{value}</p>
+      </CardContent>
+    </Card>
+  );
+}

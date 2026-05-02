@@ -676,6 +676,89 @@ async function main() {
     });
   }
   console.log(`📅 seeded ${eventsData.length} events across multiple cities`);
+
+  // === REPORTS ===
+  await prisma.report.deleteMany({});
+
+  const reporter1 = demoMusicians[0]; // demo1
+  const reported1 = demoMusicians[2]; // demo3 (po sortu email-a)
+  const reported2 = demoMusicians[3]; // demo4
+
+  if (!reporter1 || !reported1 || !reported2) {
+    console.log("⏭️  preskačem report seed — nema dovoljno demo usera");
+  } else {
+    const sampleMedia = await prisma.media.findFirst({
+      where: { userId: reported1.id, type: "IMAGE" },
+    });
+    const sampleReview = await prisma.review.findFirst({
+      where: { reviewedId: reported2.id },
+    });
+    const sampleEvent = await prisma.event.findFirst({
+      where: { creatorId: reported2.id },
+    });
+
+    const reportsData: any[] = [
+      {
+        reporterId: reporter1.id,
+        reportedId: reported1.id,
+        targetType: "USER",
+        targetId: reported1.id,
+        reason: "SPAM",
+        details: "Šalje mi DMs već 3 dana, blokirala sam ga ali javi se sa novih naloga.",
+        status: "PENDING",
+      },
+      {
+        reporterId: reporter1.id,
+        reportedId: reported2.id,
+        targetType: "USER",
+        targetId: reported2.id,
+        reason: "FAKE_PROFILE",
+        details: "Pretvara se da svira više instrumenata; rekao mi je drugu priču na sastanku.",
+        status: "PENDING",
+      },
+    ];
+
+    if (sampleMedia) {
+      reportsData.push({
+        reporterId: reporter1.id,
+        reportedId: reported1.id,
+        targetType: "MEDIA",
+        targetId: sampleMedia.id,
+        reason: "INAPPROPRIATE_CONTENT",
+        details: "Slika ima neumesan tekst u pozadini.",
+        status: "PENDING",
+      });
+    }
+
+    if (sampleReview) {
+      reportsData.push({
+        reporterId: reporter1.id,
+        reportedId: reported2.id,
+        targetType: "REVIEW",
+        targetId: sampleReview.id,
+        reason: "OTHER",
+        details: "Lažna recenzija — nikada nismo zajedno svirali.",
+        status: "PENDING",
+      });
+    }
+
+    if (sampleEvent) {
+      reportsData.push({
+        reporterId: reporter1.id,
+        reportedId: reported2.id,
+        targetType: "EVENT",
+        targetId: sampleEvent.id,
+        reason: "SPAM",
+        details: "Promotivni event bez stvarne svirke.",
+        status: "PENDING",
+      });
+    }
+
+    for (const data of reportsData) {
+      await prisma.report.create({ data });
+    }
+    console.log(`🚩 seeded ${reportsData.length} demo prijava`);
+  }
 }
 
 main()

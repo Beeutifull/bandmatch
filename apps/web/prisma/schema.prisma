@@ -52,16 +52,16 @@ model VerificationToken {
 // ========== USERS ==========
 
 model User {
-  id            String    @id @default(cuid())
-  email         String    @unique
-  emailVerified DateTime? @map("email_verified")
-  passwordHash  String?   @map("password_hash")
-  tokenVersion  Int       @default(0) @map("token_version")
-  name          String
-  image         String?
-  createdAt     DateTime  @default(now()) @map("created_at")
-  updatedAt     DateTime  @updatedAt @map("updated_at")
-  lastActiveAt  DateTime  @default(now()) @map("last_active_at")
+  id                 String    @id @default(cuid())
+  email              String    @unique
+  emailVerified      DateTime? @map("email_verified")
+  passwordHash       String?   @map("password_hash")
+  tokenVersion       Int       @default(0) @map("token_version")
+  name               String
+  image              String?
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+  lastActiveAt       DateTime  @default(now()) @map("last_active_at")
   pendingEmail       String?   @map("pending_email")
   pendingEmailToken  String?   @unique @map("pending_email_token")
   pendingEmailExpiry DateTime? @map("pending_email_expiry")
@@ -73,49 +73,61 @@ model User {
   sessions           Session[]
   musicianProfile    MusicianProfile?
   media              Media[]
-  sentMessages       Message[]                  @relation("sender")
+  sentMessages       Message[]                 @relation("sender")
   conversations      ConversationParticipant[]
   notifications      Notification[]
-  savedProfiles      SavedProfile[]             @relation("saver")
-  savedBy            SavedProfile[]             @relation("saved")
-  reviewsGiven       Review[]                   @relation("reviewer")
-  reviewsReceived    Review[]                   @relation("reviewed")
+  savedProfiles      SavedProfile[]            @relation("saver")
+  savedBy            SavedProfile[]            @relation("saved")
+  reviewsGiven       Review[]                  @relation("reviewer")
+  reviewsReceived    Review[]                  @relation("reviewed")
   schoolVerification SchoolVerification?
   eventsCreated      Event[]
   eventRsvps         EventRSVP[]
-  reports            Report[]                   @relation("reporter")
-  reportedBy         Report[]                   @relation("reported")
-  bandsCreated       Band[]                     @relation("bandCreator")
+  reports            Report[]                  @relation("reporter")
+  reportedBy         Report[]                  @relation("reported")
+  bandsCreated       Band[]                    @relation("bandCreator")
   bandMemberships    BandMember[]
-  invitesReceived    BandInvite[]               @relation("invitesReceived")
-  invitesSent        BandInvite[]               @relation("invitesSent")
+  invitesReceived    BandInvite[]              @relation("invitesReceived")
+  invitesSent        BandInvite[]              @relation("invitesSent")
   securityEvents     SecurityEvent[]
+  isAdmin            Boolean                   @default(false) @map("is_admin")
+  bannedAt           DateTime?                 @map("banned_at")
+  bannedReason       String?                   @map("banned_reason") @db.Text
+  bannedById         String?                   @map("banned_by_id")
+  warningCount       Int                       @default(0) @map("warning_count")
 
+  bannedBy       User?         @relation("bannedBy", fields: [bannedById], references: [id])
+  bannedUsers    User[]        @relation("bannedBy")
+  warnings       Warning[]
+  warningsIssued Warning[]     @relation("warningIssuer")
+  adminActions   AdminAction[] @relation("adminActor")
+
+  @@index([bannedAt])
   @@map("user")
 }
 
 // ========== MUSICIAN PROFILE ==========
 
 model MusicianProfile {
-  id              String       @id @default(cuid())
-  userId          String       @unique @map("user_id")
-  bio             String       @db.Text
-  experienceLevel ExpLevel     @map("experience_level")
-  city            String
-  latitude        Float?
-  longitude       Float?
-  lookingFor      LookingFor[] @map("looking_for")
-  availableDays   Int[]        @map("available_days")
-  influences      String?      @db.Text
-  equipment       String?
-  musicEducation  MusicEducation? @map("music_education")
-  commitment      Commitment?
-  travelRadius    TravelRadius?   @map("travel_radius")
-  phone           String?
-  websiteUrl      String?      @map("website_url")
-  instagramHandle String?      @map("instagram_handle")
-  youtubeUrl            String?      @map("youtube_url")
-  onboardingCompletedAt DateTime?    @map("onboarding_completed_at")
+  id                    String          @id @default(cuid())
+  userId                String          @unique @map("user_id")
+  bio                   String          @db.Text
+  experienceLevel       ExpLevel        @map("experience_level")
+  city                  String
+  latitude              Float?
+  longitude             Float?
+  lookingFor            LookingFor[]    @map("looking_for")
+  availableDays         Int[]           @map("available_days")
+  influences            String?         @db.Text
+  equipment             String?
+  musicEducation        MusicEducation? @map("music_education")
+  commitment            Commitment?
+  travelRadius          TravelRadius?   @map("travel_radius")
+  phone                 String?
+  websiteUrl            String?         @map("website_url")
+  instagramHandle       String?         @map("instagram_handle")
+  youtubeUrl            String?         @map("youtube_url")
+  onboardingCompletedAt DateTime?       @map("onboarding_completed_at")
 
   user        User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
   instruments MusicianInstrument[]
@@ -256,24 +268,27 @@ enum Urgency {
 // ========== MEDIA ==========
 
 model Media {
-  id                   String      @id @default(cuid())
-  userId               String      @map("user_id")
-  type                 MediaType
-  status               MediaStatus @default(READY)
-  url                  String
-  thumbnailUrl         String?     @map("thumbnail_url")
-  title                String?
-  description          String?
-  duration             Int?
-  width                Int?
-  height               Int?
-  originalSize         Int?        @map("original_size")
-  finalSize            Int?        @map("final_size")
-  sortOrder            Int         @default(0) @map("sort_order")
-  featured             Boolean     @default(false)
-  errorMessage         String?     @map("error_message")
-  processingStartedAt  DateTime?   @map("processing_started_at")
-  createdAt            DateTime    @default(now()) @map("created_at")
+  id                  String      @id @default(cuid())
+  userId              String      @map("user_id")
+  type                MediaType
+  status              MediaStatus @default(READY)
+  url                 String
+  thumbnailUrl        String?     @map("thumbnail_url")
+  title               String?
+  description         String?
+  duration            Int?
+  width               Int?
+  height              Int?
+  originalSize        Int?        @map("original_size")
+  finalSize           Int?        @map("final_size")
+  sortOrder           Int         @default(0) @map("sort_order")
+  featured            Boolean     @default(false)
+  errorMessage        String?     @map("error_message")
+  processingStartedAt DateTime?   @map("processing_started_at")
+  createdAt           DateTime    @default(now()) @map("created_at")
+  hiddenAt            DateTime?   @map("hidden_at")
+  hiddenById          String?     @map("hidden_by_id")
+  hiddenReason        String?     @map("hidden_reason") @db.Text
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -338,19 +353,22 @@ model Message {
 // ========== EVENTS ==========
 
 model Event {
-  id           String    @id @default(cuid())
-  creatorId    String    @map("creator_id")
-  title        String
-  description  String    @db.Text
-  type         EventType
-  city         String
-  venue        String?
-  latitude     Float?
-  longitude    Float?
-  startsAt     DateTime  @map("starts_at")
-  endsAt       DateTime? @map("ends_at")
-  maxAttendees Int?      @map("max_attendees")
-  createdAt    DateTime  @default(now()) @map("created_at")
+  id              String    @id @default(cuid())
+  creatorId       String    @map("creator_id")
+  title           String
+  description     String    @db.Text
+  type            EventType
+  city            String
+  venue           String?
+  latitude        Float?
+  longitude       Float?
+  startsAt        DateTime  @map("starts_at")
+  endsAt          DateTime? @map("ends_at")
+  maxAttendees    Int?      @map("max_attendees")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  cancelledAt     DateTime? @map("cancelled_at")
+  cancelledById   String?   @map("cancelled_by_id")
+  cancelledReason String?   @map("cancelled_reason") @db.Text
 
   creator User        @relation(fields: [creatorId], references: [id])
   rsvps   EventRSVP[]
@@ -431,13 +449,16 @@ model SavedProfile {
 }
 
 model Review {
-  id         String   @id @default(cuid())
-  reviewerId String   @map("reviewer_id")
-  reviewedId String   @map("reviewed_id")
-  rating     Int
-  text       String?  @db.Text
-  context    String?
-  createdAt  DateTime @default(now()) @map("created_at")
+  id           String    @id @default(cuid())
+  reviewerId   String    @map("reviewer_id")
+  reviewedId   String    @map("reviewed_id")
+  rating       Int
+  text         String?   @db.Text
+  context      String?
+  createdAt    DateTime  @default(now()) @map("created_at")
+  hiddenAt     DateTime? @map("hidden_at")
+  hiddenById   String?   @map("hidden_by_id")
+  hiddenReason String?   @map("hidden_reason") @db.Text
 
   reviewer User @relation("reviewer", fields: [reviewerId], references: [id])
   reviewed User @relation("reviewed", fields: [reviewedId], references: [id])
@@ -449,18 +470,23 @@ model Review {
 // ========== REPORTS ==========
 
 model Report {
-  id         String       @id @default(cuid())
-  reporterId String       @map("reporter_id")
-  reportedId String       @map("reported_id")
+  id         String           @id @default(cuid())
+  reporterId String           @map("reporter_id")
+  reportedId String           @map("reported_id")
+  targetType ReportTargetType @default(USER) @map("target_type")
+  targetId   String           @map("target_id")
   reason     ReportReason
-  details    String?      @db.Text
-  status     ReportStatus @default(PENDING)
-  createdAt  DateTime     @default(now()) @map("created_at")
-  resolvedAt DateTime?    @map("resolved_at")
+  details    String?          @db.Text
+  status     ReportStatus     @default(PENDING)
+  createdAt  DateTime         @default(now()) @map("created_at")
+  resolvedAt DateTime?        @map("resolved_at")
 
   reporter User @relation("reporter", fields: [reporterId], references: [id])
   reported User @relation("reported", fields: [reportedId], references: [id])
 
+  @@index([status, createdAt])
+  @@index([targetType, targetId])
+  @@index([reportedId])
   @@map("report")
 }
 
@@ -477,6 +503,13 @@ enum ReportStatus {
   REVIEWED
   RESOLVED
   DISMISSED
+}
+
+enum ReportTargetType {
+  USER
+  MEDIA
+  REVIEW
+  EVENT
 }
 
 // ========== BANDS ==========
@@ -500,7 +533,7 @@ model Band {
   createdAt       DateTime @default(now()) @map("created_at")
   updatedAt       DateTime @updatedAt @map("updated_at")
 
-  createdBy       User                @relation("bandCreator", fields: [createdById], references: [id])
+  createdBy       User                 @relation("bandCreator", fields: [createdById], references: [id])
   members         BandMember[]
   genres          BandGenre[]
   instrumentNeeds BandInstrumentNeed[]
@@ -579,6 +612,9 @@ enum NotificationType {
   SCHOOL_VERIFIED
   BAND_INVITE
   BAND_ACCEPTED
+  ADMIN_WARNING
+  CONTENT_HIDDEN
+  REPORT_REVIEWED
 }
 
 // ========== SECURITY AUDIT LOG ==========
@@ -603,4 +639,53 @@ enum SecurityEventType {
   EMAIL_CHANGE_REQUESTED
   EMAIL_CHANGED
   ACCOUNT_DELETED
+}
+
+// ========== MODERATION ==========
+
+model Warning {
+  id         String   @id @default(cuid())
+  userId     String   @map("user_id")
+  reason     String   @db.Text
+  issuedById String   @map("issued_by_id")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  user     User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  issuedBy User @relation("warningIssuer", fields: [issuedById], references: [id])
+
+  @@index([userId, createdAt])
+  @@map("warning")
+}
+
+model AdminAction {
+  id         String          @id @default(cuid())
+  actorId    String          @map("actor_id")
+  action     AdminActionType
+  targetType String          @map("target_type")
+  targetId   String          @map("target_id")
+  reason     String?         @db.Text
+  metadata   Json?
+  createdAt  DateTime        @default(now()) @map("created_at")
+
+  actor User @relation("adminActor", fields: [actorId], references: [id])
+
+  @@index([actorId, createdAt])
+  @@index([targetType, targetId])
+  @@index([createdAt])
+  @@map("admin_action")
+}
+
+enum AdminActionType {
+  WARN
+  BAN
+  UNBAN
+  HIDE_MEDIA
+  UNHIDE_MEDIA
+  HIDE_REVIEW
+  UNHIDE_REVIEW
+  CANCEL_EVENT
+  RESTORE_EVENT
+  RESOLVE_REPORT
+  DISMISS_REPORT
+  MARK_REVIEWED
 }

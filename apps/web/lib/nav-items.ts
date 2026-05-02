@@ -5,6 +5,7 @@ import {
   LayoutDashboard,
   MessageCircle,
   Search,
+  Shield,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -13,9 +14,10 @@ export interface NavItem {
   label: string;
   icon: LucideIcon;
   badge?: boolean;
+  adminOnly?: boolean;
 }
 
-export const primaryNavItems: NavItem[] = [
+const baseNavItems: NavItem[] = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/pretraga", label: "Pretraga", icon: Search },
   { href: "/poruke", label: "Poruke", icon: MessageCircle, badge: true },
@@ -23,6 +25,17 @@ export const primaryNavItems: NavItem[] = [
   { href: "/sacuvano", label: "Sačuvano", icon: Bookmark },
   { href: "/bend", label: "Moji bendovi", icon: Guitar },
 ];
+
+export const adminNavItem: NavItem = {
+  href: "/admin",
+  label: "Admin",
+  icon: Shield,
+  adminOnly: true,
+};
+
+export function getPrimaryNavItems(isAdmin: boolean): NavItem[] {
+  return isAdmin ? [...baseNavItems, adminNavItem] : baseNavItems;
+}
 
 export const bottomTabItems: NavItem[] = [
   { href: "/dashboard", label: "Dash", icon: LayoutDashboard },

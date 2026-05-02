@@ -1,6 +1,6 @@
 "use client";
 
-import { Flag } from "lucide-react";
+import { Flag, MoreHorizontal } from "lucide-react";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { createReport } from "@/actions/reports";
@@ -13,6 +13,12 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -20,6 +26,19 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import type { ReportTargetType } from "@prisma/client";
+
+type ReportTarget =
+  | { type: "USER"; userId: string }
+  | { type: "MEDIA"; mediaId: string; ownerId: string }
+  | { type: "REVIEW"; reviewId: string; ownerId: string }
+  | { type: "EVENT"; eventId: string; ownerId: string };
+
+interface ReportButtonProps {
+  target: ReportTarget;
+  /** "icon" = stand-alone Flag icon button. "menu-item" = render kao dropdown menu item za korišćenje unutar tuđeg dropdown-a. */
+  triggerVariant?: "icon" | "menu-item";
+}
 
 const REASONS = [
   { value: "SPAM", label: "Spam" },
@@ -29,11 +48,31 @@ const REASONS = [
   { value: "OTHER", label: "Drugo" },
 ] as const;
 
-interface ReportButtonProps {
+const TITLE_BY_TYPE: Record<ReportTarget["type"], string> = {
+  USER: "Prijavi korisnika",
+  MEDIA: "Prijavi sliku ili video",
+  REVIEW: "Prijavi recenziju",
+  EVENT: "Prijavi događaj",
+};
+
+function unpackTarget(target: ReportTarget): {
   reportedId: string;
+  targetType: ReportTargetType;
+  targetId: string;
+} {
+  switch (target.type) {
+    case "USER":
+      return { reportedId: target.userId, targetType: "USER", targetId: target.userId };
+    case "MEDIA":
+      return { reportedId: target.ownerId, targetType: "MEDIA", targetId: target.mediaId };
+    case "REVIEW":
+      return { reportedId: target.ownerId, targetType: "REVIEW", targetId: target.reviewId };
+    case "EVENT":
+      return { reportedId: target.ownerId, targetType: "EVENT", targetId: target.eventId };
+  }
 }
 
-export function ReportButton({ reportedId }: ReportButtonProps) {
+export function ReportButton({ target, triggerVariant = "icon" }: ReportButtonProps) {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
   const [details, setDetails] = useState("");
@@ -44,14 +83,10 @@ export function ReportButton({ reportedId }: ReportButtonProps) {
       toast.error("Izaberi razlog prijave");
       return;
     }
-
+    const { reportedId, targetType, targetId } = unpackTarget(target);
     startTransition(async () => {
       try {
-        await createReport({
-          reportedId,
-          reason,
-          details: details || undefined,
-        });
+        await createReport({ reportedId, reason, details: details || undefined, targetType, targetId });
         toast.success("Prijava je uspešno poslata");
         setOpen(false);
         setReason("");
@@ -62,16 +97,18 @@ export function ReportButton({ reportedId }: ReportButtonProps) {
     });
   }
 
-  return (
+  const dialog = (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button variant="ghost" size="icon">
-          <Flag className="h-5 w-5" />
-        </Button>
-      </DialogTrigger>
+      {triggerVariant === "icon" && (
+        <DialogTrigger asChild>
+          <Button variant="ghost" size="icon" aria-label="Prijavi">
+            <Flag className="h-5 w-5" />
+          </Button>
+        </DialogTrigger>
+      )}
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Prijavi korisnika</DialogTitle>
+          <DialogTitle>{TITLE_BY_TYPE[target.type]}</DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
           <Select value={reason} onValueChange={setReason}>
@@ -99,4 +136,29 @@ export function ReportButton({ reportedId }: ReportButtonProps) {
       </DialogContent>
     </Dialog>
   );
+
+  if (triggerVariant === "menu-item") {
+    return (
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" size="icon" aria-label="Više opcija">
+            <MoreHorizontal className="h-4 w-4" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem
+            onSelect={(e) => {
+              e.preventDefault();
+              setOpen(true);
+            }}
+          >
+            <Flag className="h-4 w-4 mr-2" /> Prijavi
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+        {dialog}
+      </DropdownMenu>
+    );
+  }
+
+  return dialog;
 }

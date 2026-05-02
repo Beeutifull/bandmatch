@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getEventById } from "@/actions/events";
+import { ReportButton } from "@/components/profile/report-button";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { auth } from "@/lib/auth";
 import { DeleteEventButton } from "./delete-button";
@@ -60,6 +61,20 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
+      {/* Cancellation banner */}
+      {event.cancelledAt ? (
+        <div className="bg-red-500/10 border border-red-500/30 text-red-700 dark:text-red-400 rounded-md p-3 mb-4">
+          <p className="font-medium">
+            {event.cancelledById === event.creatorId
+              ? "Događaj je otkazan."
+              : "Događaj je otkazan od strane administracije."}
+          </p>
+          {event.cancelledReason ? (
+            <p className="text-sm mt-1">Razlog: {event.cancelledReason}</p>
+          ) : null}
+        </div>
+      ) : null}
+
       {/* Main Event Card */}
       <div className="bg-card border border-border rounded-2xl overflow-hidden">
         <div className="p-6 space-y-5">
@@ -72,7 +87,15 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
               </span>
               <h1 className="text-2xl font-bold">{event.title}</h1>
             </div>
-            {isCreator && <DeleteEventButton eventId={event.id} />}
+            <div className="flex items-center gap-2 shrink-0">
+              {isCreator && <DeleteEventButton eventId={event.id} />}
+              {currentUserId && !isCreator && (
+                <ReportButton
+                  target={{ type: "EVENT", eventId: event.id, ownerId: event.creatorId }}
+                  triggerVariant="menu-item"
+                />
+              )}
+            </div>
           </div>
 
           <p className="whitespace-pre-wrap text-muted-foreground">{event.description}</p>

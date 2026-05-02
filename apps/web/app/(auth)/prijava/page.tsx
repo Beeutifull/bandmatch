@@ -44,7 +44,10 @@ function LoginPageInner() {
     if (result?.error) {
       // Auth.js v5: signIn rezultat uključuje `code` kad authorize baca CredentialsSignin subklas
       const code = (result as { code?: string }).code;
-      if (code === "EmailNotVerified") {
+      if (code === "AccountBanned") {
+        router.push("/banovan");
+        return;
+      } else if (code === "EmailNotVerified") {
         setUnverifiedEmail(email);
       } else {
         setError("Pogrešan email ili lozinka");

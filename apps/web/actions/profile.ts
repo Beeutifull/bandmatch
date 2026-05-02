@@ -155,7 +155,8 @@ export async function getMyProfile() {
   });
 }
 
-export async function getPublicProfile(userId: string) {
+export async function getPublicProfile(userId: string, viewerId?: string) {
+  const isOwner = viewerId === userId;
   const user = await db.user.findUnique({
     where: { id: userId },
     include: {
@@ -165,8 +166,12 @@ export async function getPublicProfile(userId: string) {
           genres: { include: { genre: true } },
         },
       },
-      media: { orderBy: { sortOrder: "asc" } },
+      media: {
+        where: isOwner ? {} : { hiddenAt: null },
+        orderBy: { sortOrder: "asc" },
+      },
       reviewsReceived: {
+        where: isOwner ? {} : { hiddenAt: null },
         include: { reviewer: { select: { id: true, name: true, image: true } } },
         orderBy: { createdAt: "desc" },
         take: 10,
@@ -178,6 +183,7 @@ export async function getPublicProfile(userId: string) {
   });
 
   if (!user) return null;
+  if (user.bannedAt !== null) return null;
 
   return user;
 }

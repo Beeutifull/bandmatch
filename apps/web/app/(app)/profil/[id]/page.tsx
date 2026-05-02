@@ -43,7 +43,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
   const { id } = await params;
   const session = await auth();
   const [user, saved, alreadyReviewed, matchMap] = await Promise.all([
-    getPublicProfile(id),
+    getPublicProfile(id, session?.user?.id),
     isProfileSaved(id),
     hasReviewed(id),
     session?.user?.id && session.user.id !== id
@@ -180,7 +180,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
                     </Button>
                     <SaveButton userId={user.id} initialSaved={saved} />
                     <InviteButton userId={user.id} />
-                    <ReportButton reportedId={user.id} />
+                    <ReportButton target={{ type: "USER", userId: user.id }} />
                   </>
                 )}
               </div>
@@ -248,14 +248,19 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
           duration: m.duration,
           featured: m.featured,
           title: m.title,
+          hiddenAt: m.hiddenAt,
+          hiddenReason: m.hiddenReason,
         }))}
         reviews={user.reviewsReceived.map((r) => ({
           id: r.id,
           rating: r.rating,
           text: r.text,
           reviewer: { id: r.reviewer.id, name: r.reviewer.name, image: r.reviewer.image },
+          hiddenAt: r.hiddenAt,
+          hiddenReason: r.hiddenReason,
         }))}
         userId={user.id}
+        viewerId={session?.user?.id}
         isOwnProfile={isOwnProfile}
         isLoggedIn={isLoggedIn}
         alreadyReviewed={alreadyReviewed}

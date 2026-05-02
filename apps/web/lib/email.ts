@@ -65,3 +65,36 @@ export async function sendEmail(params: {
     console.log("[email] poslat:", { to: params.to, subject: params.subject, id: result.data?.id });
   }
 }
+
+// Admin email helpers
+import { db } from "./db";
+import { AccountBanned } from "@/emails/account-banned";
+import { AccountUnbanned } from "@/emails/account-unbanned";
+
+const SUPPORT_EMAIL = process.env.SUPPORT_EMAIL ?? "support@bandmatch.app";
+
+export async function sendBannedEmail(userId: string, reason: string): Promise<void> {
+  const user = await db.user.findUnique({
+    where: { id: userId },
+    select: { email: true, name: true },
+  });
+  if (!user) return;
+  await sendEmail({
+    to: user.email,
+    subject: "Tvoj BandMatch nalog je banovan",
+    react: AccountBanned({ name: user.name, reason, supportEmail: SUPPORT_EMAIL }),
+  });
+}
+
+export async function sendUnbannedEmail(userId: string): Promise<void> {
+  const user = await db.user.findUnique({
+    where: { id: userId },
+    select: { email: true, name: true },
+  });
+  if (!user) return;
+  await sendEmail({
+    to: user.email,
+    subject: "Tvoj BandMatch nalog je vraćen",
+    react: AccountUnbanned({ name: user.name }),
+  });
+}

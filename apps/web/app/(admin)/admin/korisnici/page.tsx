@@ -1,0 +1,81 @@
+import Link from "next/link";
+import { listAdminUsers, type UserListFilter } from "@/lib/admin-users";
+
+interface PageProps {
+  searchParams: Promise<{ filter?: string; q?: string }>;
+}
+
+const FILTERS = [
+  { value: "all", label: "Svi" },
+  { value: "active", label: "Aktivni" },
+  { value: "warned", label: "Sa upozorenjem" },
+  { value: "banned", label: "Banovani" },
+];
+
+export default async function KorisniciPage({ searchParams }: PageProps) {
+  const sp = await searchParams;
+  const filter = (sp.filter ?? "all") as UserListFilter;
+  const users = await listAdminUsers({ filter, search: sp.q });
+
+  return (
+    <div>
+      <h1 className="text-2xl font-semibold mb-4">Korisnici</h1>
+      <div className="flex gap-2 mb-4 flex-wrap">
+        {FILTERS.map((f) => (
+          <Link
+            key={f.value}
+            href={`/admin/korisnici?filter=${f.value}`}
+            className={`px-3 py-1 rounded-full text-sm border ${
+              filter === f.value ? "bg-foreground text-background" : "bg-card hover:bg-secondary"
+            }`}
+          >
+            {f.label}
+          </Link>
+        ))}
+      </div>
+      <div className="border rounded-lg bg-card overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b text-left text-xs text-muted-foreground">
+              <th className="p-3">Ime</th>
+              <th className="p-3">Email</th>
+              <th className="p-3">Grad</th>
+              <th className="p-3">Status</th>
+              <th className="p-3">Kreiran</th>
+              <th className="p-3">Aktivan</th>
+              <th className="p-3"></th>
+            </tr>
+          </thead>
+          <tbody>
+            {users.map((u) => (
+              <tr key={u.id} className="border-b last:border-0">
+                <td className="p-3">
+                  {u.name} {u.isAdmin && <span className="text-xs text-blue-500 ml-1">(admin)</span>}
+                </td>
+                <td className="p-3 text-muted-foreground">{u.email}</td>
+                <td className="p-3">{u.musicianProfile?.city ?? "—"}</td>
+                <td className="p-3">
+                  {u.bannedAt ? (
+                    <span className="text-red-500">Banovan</span>
+                  ) : u.warningCount > 0 ? (
+                    <span className="text-yellow-500">⚠ {u.warningCount}</span>
+                  ) : (
+                    <span className="text-muted-foreground">—</span>
+                  )}
+                </td>
+                <td className="p-3 text-xs">{u.createdAt.toLocaleDateString("sr-Latn")}</td>
+                <td className="p-3 text-xs">{u.lastActiveAt.toLocaleDateString("sr-Latn")}</td>
+                <td className="p-3">
+                  <Link href={`/admin/korisnici/${u.id}`} className="text-xs underline">Detalji</Link>
+                </td>
+              </tr>
+            ))}
+            {users.length === 0 && (
+              <tr><td colSpan={7} className="p-8 text-center text-muted-foreground">Nema korisnika.</td></tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}

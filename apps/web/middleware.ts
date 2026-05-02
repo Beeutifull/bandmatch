@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 
-const publicRoutes = ["/", "/prijava", "/registracija", "/o-platformi", "/za-skole"];
+const publicRoutes = ["/", "/prijava", "/registracija", "/o-platformi", "/za-skole", "/banovan"];
 
 const publicRoutePrefixes = [
   "/verifikuj-email/",
@@ -57,6 +57,21 @@ export default auth(async (req) => {
         url.search = "";
         return NextResponse.redirect(url);
       }
+    }
+  }
+
+  // Admin route guard — vraća 404 (stealth) ako user nije admin
+  if (pathname.startsWith("/admin")) {
+    const userId = req.auth.user?.id;
+    if (!userId) {
+      return new NextResponse(null, { status: 404 });
+    }
+    const adminCheck = await db.user.findUnique({
+      where: { id: userId },
+      select: { isAdmin: true },
+    });
+    if (!adminCheck?.isAdmin) {
+      return new NextResponse(null, { status: 404 });
     }
   }
 
