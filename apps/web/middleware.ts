@@ -78,6 +78,8 @@ export default auth(async (req) => {
   return NextResponse.next();
 });
 
+export const runtime = "nodejs";
+
 export const config = {
   // Isključi /api/upload i /api/uploads iz matcher-a:
   // 1) middleware ne treba da ih protectuje (route handler ima svoj auth + rate limit),
