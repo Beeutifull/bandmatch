@@ -1,6 +1,6 @@
 import "./types/socket";
 import { createServer } from "node:http";
-import { PrismaNeon } from "@prisma/adapter-neon";
+import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@prisma/client";
 import next from "next";
 import { Server as SocketIOServer } from "socket.io";
@@ -14,7 +14,7 @@ const app = next({ dev, hostname, port });
 const handler = app.getRequestHandler();
 
 // Shared Prisma client for Socket.io auth checks
-const adapter = new PrismaNeon({
+const adapter = new PrismaPg({
   connectionString: process.env.DIRECT_URL || process.env.DATABASE_URL!,
 });
 const socketDb = new PrismaClient({ adapter });
