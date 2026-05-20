@@ -15,7 +15,7 @@ RUN pnpm install --frozen-lockfile --prod=false
 
 COPY . .
 
-RUN cd apps/web && pnpm prisma generate && pnpm build
+RUN cd apps/web && pnpm prisma generate && pnpm prisma migrate deploy && pnpm build
 
 EXPOSE 3000
 ENV NODE_ENV=production
