@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import { PortraitPlaceholder } from "./PortraitPlaceholder";
+import type { PortraitSrcs } from "@/lib/landing/data";
 
 type GridMember = {
   id: number;
@@ -25,7 +26,9 @@ const MEMBERS: GridMember[] = [
   { id: 12, name: "Petar B.", role: "Producent · Electronic", city: "Niš" },
 ];
 
-export function MusiciansGrid() {
+type Props = { portraitSrcs: PortraitSrcs };
+
+export function MusiciansGrid({ portraitSrcs }: Props) {
   return (
     <section className="py-28 px-6 md:px-12 lg:px-20 bg-[#0a0a14]">
       <div className="max-w-6xl mx-auto">
@@ -58,6 +61,7 @@ export function MusiciansGrid() {
             >
               <PortraitPlaceholder
                 id={m.id}
+                src={portraitSrcs[m.id] ?? null}
                 alt={`${m.name} — ${m.role}, ${m.city}`}
                 className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"

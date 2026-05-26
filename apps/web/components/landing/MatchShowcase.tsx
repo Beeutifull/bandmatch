@@ -3,6 +3,7 @@
 import { motion, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { useRef } from "react";
 import { MatchCard } from "./MatchCard";
+import type { PortraitSrcs } from "@/lib/landing/data";
 
 const CHIPS = ["Rock", "Beograd", "Gitara", "Pop", "Jazz", "Novi Sad", "Vokal", "Jam"];
 const ACTIVE_CHIPS = new Set(["Rock", "Beograd", "Gitara"]);
@@ -12,6 +13,8 @@ const DEMO_CARDS = [
   { portraitId: 2, name: "Marko D.", role: "Gitara · Rock", city: "Beograd", matchPct: 86 },
   { portraitId: 8, name: "Stefan J.", role: "Beats · Hip-hop", city: "Beograd", matchPct: 78 },
 ];
+
+type Props = { portraitSrcs: PortraitSrcs };
 
 function Chip({
   label,
@@ -42,7 +45,7 @@ function Chip({
   );
 }
 
-export function MatchShowcase() {
+export function MatchShowcase({ portraitSrcs }: Props) {
   const ref = useRef<HTMLDivElement | null>(null);
   const { scrollYProgress } = useScroll({
     target: ref,
@@ -98,7 +101,7 @@ export function MatchShowcase() {
               viewport={{ once: true, margin: "-50px" }}
               transition={{ duration: 0.7, delay: 0.2 + i * 0.15, ease: "easeOut" }}
             >
-              <MatchCard {...card} />
+              <MatchCard {...card} portraitSrc={portraitSrcs[card.portraitId] ?? null} />
             </motion.div>
           ))}
         </div>

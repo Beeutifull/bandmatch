@@ -10,6 +10,7 @@ export type MatchCardData = {
 };
 
 type Props = MatchCardData & {
+  portraitSrc: string | null;
   className?: string;
 };
 
@@ -19,7 +20,16 @@ const BADGE_TONE = {
   warm: "bg-[rgba(231,192,33,0.2)] text-[#e7c021]",
 } as const;
 
-export function MatchCard({ portraitId, name, role, city, matchPct, badge, className }: Props) {
+export function MatchCard({
+  portraitId,
+  portraitSrc,
+  name,
+  role,
+  city,
+  matchPct,
+  badge,
+  className,
+}: Props) {
   const tone = badge?.tone ?? "lime";
   const toneClass = BADGE_TONE[tone];
 
@@ -29,6 +39,7 @@ export function MatchCard({ portraitId, name, role, city, matchPct, badge, class
         <div className="w-10 h-10 rounded-full overflow-hidden relative flex-shrink-0">
           <PortraitPlaceholder
             id={portraitId}
+            src={portraitSrc}
             alt={name}
             className="absolute inset-0 w-full h-full object-cover"
             sizes="40px"

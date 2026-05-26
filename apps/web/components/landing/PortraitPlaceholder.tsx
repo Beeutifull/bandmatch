@@ -1,6 +1,4 @@
 import Image from "next/image";
-import { existsSync } from "node:fs";
-import path from "node:path";
 
 const GRADIENTS = [
   "from-[#e7c021] to-[#f59e0b]",
@@ -16,20 +14,14 @@ const GRADIENTS = [
 type Props = {
   id: number;
   alt: string;
+  src: string | null;
   className?: string;
   sizes?: string;
   priority?: boolean;
 };
 
-export function PortraitPlaceholder({ id, alt, className, sizes, priority }: Props) {
-  const idStr = String(id).padStart(2, "0");
-  const fileBase = `apps/web/public/landing/portraits/${idStr}`;
-  const hasWebp = existsSync(path.join(process.cwd(), `${fileBase}.webp`));
-  const hasJpg = existsSync(path.join(process.cwd(), `${fileBase}.jpg`));
-  const realExt = hasWebp ? ".webp" : hasJpg ? ".jpg" : null;
-
-  if (realExt) {
-    const src = `/landing/portraits/${idStr}${realExt}`;
+export function PortraitPlaceholder({ id, alt, src, className, sizes, priority }: Props) {
+  if (src) {
     return (
       <Image
         src={src}

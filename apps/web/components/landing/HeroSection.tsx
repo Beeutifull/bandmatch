@@ -5,10 +5,12 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { MatchCard } from "./MatchCard";
 import { VideoBackground } from "./VideoBackground";
+import type { PortraitSrcs } from "@/lib/landing/data";
 
 type Props = {
   musicianCount: number;
   bandCount: number;
+  portraitSrcs: PortraitSrcs;
 };
 
 const HERO_CARDS = [
@@ -17,7 +19,7 @@ const HERO_CARDS = [
   { portraitId: 4, name: "Marko D.", role: "Gitara · Jazz, Funk", badge: { label: "Jam Session", tone: "violet" as const } },
 ] as const;
 
-export function HeroSection({ musicianCount, bandCount }: Props) {
+export function HeroSection({ musicianCount, bandCount, portraitSrcs }: Props) {
   return (
     <section className="relative overflow-hidden pt-28 pb-20 px-6 md:px-12 lg:px-20">
       <div className="absolute inset-0 -z-10">
@@ -95,6 +97,7 @@ export function HeroSection({ musicianCount, bandCount }: Props) {
             >
               <MatchCard
                 portraitId={card.portraitId}
+                portraitSrc={portraitSrcs[card.portraitId] ?? null}
                 name={card.name}
                 role={card.role}
                 matchPct={"matchPct" in card ? card.matchPct : undefined}
