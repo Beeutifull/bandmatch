@@ -1,16 +1,108 @@
 "use client";
 
+import { motion } from "framer-motion";
+import { ArrowRight } from "lucide-react";
+import Link from "next/link";
+import { MatchCard } from "./MatchCard";
+import { VideoBackground } from "./VideoBackground";
+
 type Props = {
   musicianCount: number;
   bandCount: number;
 };
 
+const HERO_CARDS = [
+  { portraitId: 1, name: "Ana P.", role: "Vokal · Pop, R&B", matchPct: 87 },
+  { portraitId: 2, name: "Zvuk BG", role: "Bend · Rock", badge: { label: "Traži vokala", tone: "warm" as const } },
+  { portraitId: 4, name: "Marko D.", role: "Gitara · Jazz, Funk", badge: { label: "Jam Session", tone: "violet" as const } },
+] as const;
+
 export function HeroSection({ musicianCount, bandCount }: Props) {
   return (
-    <section className="min-h-[600px] flex items-center justify-center bg-gradient-to-br from-[#1a1523] via-[#2d1b4e] to-[#4a1d7a]">
-      <div className="text-center text-white/40">
-        <div className="text-xs uppercase tracking-widest">01 · Hero</div>
-        <div className="text-sm mt-2">{musicianCount + bandCount} muzičara · stub</div>
+    <section className="relative overflow-hidden pt-28 pb-20 px-6 md:px-12 lg:px-20">
+      <div className="absolute inset-0 -z-10">
+        <VideoBackground
+          src="/landing/hero-loop.mp4"
+          poster="/landing/hero-poster.jpg"
+          className="absolute inset-0 w-full h-full"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#1a1523]/40 via-[#2d1b4e]/60 to-[#1a1523]/85" />
+      </div>
+
+      <div className="absolute top-[-200px] right-[-100px] w-[500px] h-[500px] rounded-full bg-[radial-gradient(circle,rgba(157,68,204,0.25)_0%,transparent_70%)] pointer-events-none" />
+      <div className="absolute bottom-[-150px] left-[-80px] w-[400px] h-[400px] rounded-full bg-[radial-gradient(circle,rgba(136,203,16,0.12)_0%,transparent_70%)] pointer-events-none" />
+
+      <div className="relative z-10 max-w-7xl mx-auto flex flex-col lg:flex-row items-center gap-12">
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, ease: "easeOut" }}
+          className="flex-1 max-w-2xl"
+        >
+          <div className="inline-flex items-center gap-2 bg-[rgba(136,203,16,0.12)] border border-[rgba(136,203,16,0.25)] text-[#88cb10] px-4 py-1.5 rounded-full text-sm font-medium mb-8">
+            <span className="w-2 h-2 rounded-full bg-[#88cb10] animate-pulse" />
+            {musicianCount + bandCount} muzičara aktivno traži saradnju
+          </div>
+
+          <h1 className="text-4xl md:text-5xl lg:text-6xl font-black text-white leading-[1.1] tracking-tight mb-6">
+            Pronađi muzičare.
+            <br />
+            Napravi bend.
+            <br />
+            <span className="bg-gradient-to-r from-[#c36fef] to-[#88cb10] bg-clip-text text-transparent">
+              Zasviraj.
+            </span>
+          </h1>
+
+          <p className="text-lg text-white/55 leading-relaxed mb-10 max-w-lg">
+            Prva platforma za povezivanje muzičara u Srbiji. Od prve probe do bine — sve počinje ovde.
+          </p>
+
+          <div className="flex flex-wrap gap-4">
+            <Link
+              href="/registracija"
+              className="group inline-flex items-center bg-[#88cb10] text-[#0c0a10] px-7 py-3.5 rounded-xl text-base font-semibold transition-all hover:bg-[#7ab80e] hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(136,203,16,0.4)]"
+            >
+              Registruj se besplatno
+              <ArrowRight className="h-5 w-5 ml-2 transition-transform group-hover:translate-x-1" />
+            </Link>
+            <Link
+              href="/pretraga"
+              className="inline-flex items-center bg-white/10 text-white px-7 py-3.5 rounded-xl text-base font-semibold border border-white/20 backdrop-blur transition-all hover:bg-white/15"
+            >
+              Pretraži muzičare
+            </Link>
+          </div>
+        </motion.div>
+
+        <div className="hidden lg:block relative w-[360px] h-[400px] flex-shrink-0">
+          {HERO_CARDS.map((card, i) => (
+            <motion.div
+              key={card.name}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: [0, -6, 0] }}
+              transition={{
+                opacity: { duration: 0.6, delay: 0.4 + i * 0.15 },
+                y: { duration: 4 + i, repeat: Infinity, ease: "easeInOut" },
+              }}
+              className={
+                i === 0
+                  ? "absolute top-0 left-0 w-56"
+                  : i === 1
+                    ? "absolute top-24 right-0 w-52"
+                    : "absolute bottom-5 left-8 w-60"
+              }
+            >
+              <MatchCard
+                portraitId={card.portraitId}
+                name={card.name}
+                role={card.role}
+                matchPct={"matchPct" in card ? card.matchPct : undefined}
+                badge={"badge" in card ? card.badge : undefined}
+              />
+            </motion.div>
+          ))}
+        </div>
       </div>
     </section>
   );
