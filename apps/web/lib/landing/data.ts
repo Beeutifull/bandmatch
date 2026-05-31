@@ -47,3 +47,30 @@ export function getPortraitSrcs(ids: number[]): PortraitSrcs {
   }
   return result;
 }
+
+/**
+ * Per-portrait media for the musicians grid: an optional looping video and an
+ * optional still image. The grid renders video → image → gradient placeholder,
+ * so dropping in either file type swaps the gradient automatically.
+ */
+export type PortraitMedia = Record<number, { image: string | null; video: string | null }>;
+
+export function getPortraitMedia(ids: number[]): PortraitMedia {
+  const result: PortraitMedia = {};
+  for (const id of ids) {
+    const idStr = String(id).padStart(2, "0");
+    const base = path.join(process.cwd(), "public", "landing", "portraits", idStr);
+    const image = existsSync(`${base}.webp`)
+      ? `/landing/portraits/${idStr}.webp`
+      : existsSync(`${base}.jpg`)
+        ? `/landing/portraits/${idStr}.jpg`
+        : null;
+    const video = existsSync(`${base}.mp4`)
+      ? `/landing/portraits/${idStr}.mp4`
+      : existsSync(`${base}.webm`)
+        ? `/landing/portraits/${idStr}.webm`
+        : null;
+    result[id] = { image, video };
+  }
+  return result;
+}

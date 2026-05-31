@@ -1,4 +1,4 @@
-import { getLandingStats, getPortraitSrcs } from "@/lib/landing/data";
+import { getLandingStats, getPortraitSrcs, getPortraitMedia } from "@/lib/landing/data";
 import { HeroSection } from "@/components/landing/HeroSection";
 
 export const dynamic = "force-dynamic";
@@ -13,6 +13,10 @@ import { FinalCta } from "@/components/landing/FinalCta";
 export default async function HomePage() {
   const stats = await getLandingStats();
   const portraitSrcs = getPortraitSrcs([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+  const gridMedia = getPortraitMedia([1, 2, 3, 4, 5, 6, 7, 8]);
+  const ctaFaces = [1, 2, 3, 4, 5, 6, 7, 8]
+    .map((id) => portraitSrcs[id])
+    .filter((s): s is string => Boolean(s));
 
   return (
     <div className="-mt-20 bg-[#0a0a14]">
@@ -21,12 +25,12 @@ export default async function HomePage() {
         bandCount={stats.bandCount}
         portraitSrcs={portraitSrcs}
       />
-      <StatsSection stats={stats} />
+      <StatsSection />
       <MatchShowcase portraitSrcs={portraitSrcs} />
-      <HowItWorks />
-      <MusiciansGrid portraitSrcs={portraitSrcs} />
+      <HowItWorks faces={[portraitSrcs[1] ?? null, portraitSrcs[2] ?? null, portraitSrcs[3] ?? null]} />
+      <MusiciansGrid media={gridMedia} />
       <UseCases />
-      <FinalCta totalMembers={stats.musicianCount + stats.bandCount} />
+      <FinalCta faces={ctaFaces} />
     </div>
   );
 }

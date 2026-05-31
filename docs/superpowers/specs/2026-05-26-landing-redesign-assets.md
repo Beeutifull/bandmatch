@@ -70,33 +70,103 @@ Each prompt ends with the style anchor above. Filenames follow zero-padded numbe
 
 ---
 
-## Video loop prompts (2 total)
+## Hero video loop — multi-cut (~15s total)
 
-Workflow: generate the key frame in Midjourney first (using the prompts below), then feed the still into Runway Gen-4, Kling AI, or Pika 2.1 with the motion prompt to animate.
+**New approach (decided 2026-05-26):** instead of a single atmospheric loop, the hero video is a 15-second multi-cut teaser composed of 5 short clips (3 seconds each) edited together. This matches the Apple/Spotify/Bandcamp landing pattern and carries the emotional weight that floating profile cards can't.
 
-### Loop 1 — Hero background
+**Workflow:** Midjourney generates each key frame (the same style anchor as portraits applies — see top of this doc) → an image-to-video tool animates each one for 3 seconds → CapCut/DaVinci/iMovie stitches the 5 clips into one seamless loop → export as a single MP4.
+
+**Tools (pick one I2V path):**
+- Runway Gen-4 — paid, gold standard
+- Kling 2.0 — cheaper, very natural motion (recommended)
+- Luma Dream Machine — free tier sufficient for prototype
+- Pika 2.1 — free tier limited
+
+**Style anchor** (append to every MJ key-frame prompt):
+
+> CineStill 800T tungsten film aesthetic with characteristic halation around lights, dimly lit interior, neon magenta and lime green accent lighting, soft atmospheric haze, 50mm cinema lens, shallow depth of field f/1.4, no recognizable face visible, slow cinematic feel --ar 16:9 --style raw --stylize 200 --v 7
+
+### Clip 01 — Guitar hands
 
 **MJ key frame:**
 
-> Cinematic close-up of two hands strumming an electric guitar in a dimly lit Belgrade rehearsal room, neon magenta and lime green light spilling across the strings and the fretboard, atmospheric haze in the air, no face visible, shallow depth of field f/1.4, Kodak Vision3 500T film aesthetic with natural film halation. --ar 16:9 --style raw --stylize 200 --v 7
+> Extreme close-up of a hand mid-strum on a sunburst Telecaster electric guitar, fingers blurred slightly with motion, neon magenta light spilling across the strings, fretboard partially in frame, vintage amp glow softly in deep background. [STYLE ANCHOR]
 
-**Image-to-video prompt (Runway / Kling / Pika):**
+**I2V motion:**
 
-> Subtle camera drift to the right, hands continue strumming in slow motion, faint atmospheric haze drifts upward, gentle neon light flicker, seamless loop, no scene change, no people walking into frame, 6 seconds.
+> Subtle hand strums continue downward in slow motion, fingers blur slightly with movement, faint atmospheric haze drifts upward, neon lights flicker very gently, seamless 3-second loop, no scene change, no people walking into frame.
 
-**Output specs:** 1920×1080, H.264, ≤ 2 MB, name `hero-loop.mp4`. Also export a single still frame as `hero-poster.jpg` (same resolution).
-
-### Loop 2 — Final CTA background
+### Clip 02 — Vocalist mic close-up
 
 **MJ key frame:**
 
-> Wide cinematic shot of a young indie band silhouette on a small basement stage backlit by neon purple and lime stage wash, audience hands raised in soft-focus foreground, atmospheric haze, no individual faces recognizable, Kodak Vision3 500T film aesthetic with natural halation around stage lights. --ar 16:9 --style raw --stylize 200 --v 7
+> Extreme close-up of a vintage Shure SM58 cardioid microphone held by two hands close to lips, mouth slightly open mid-phrase (profile only, no eyes visible), pop filter blurred in foreground, lime green stage light spilling from left edge, dark club background out of focus. [STYLE ANCHOR]
 
-**Image-to-video prompt:**
+**I2V motion:**
 
-> Slow drift camera moving forward through the audience hands toward the stage, band silhouettes sway gently, neon stage lights pulse softly, no cuts, seamless loop, 6 seconds.
+> Microphone subtle vibration as if singing, lips move very slightly, lime green light pulses gently with rhythm, soft atmospheric haze, slow motion, 3-second seamless loop.
 
-**Output specs:** 1920×1080, H.264, ≤ 2 MB, name `cta-loop.mp4`. Export a still frame as `cta-poster.jpg`.
+### Clip 03 — Drumstick + cymbal
+
+**MJ key frame:**
+
+> Extreme close-up of a wooden drumstick striking a crash cymbal at the exact moment of impact, water droplets and dust splash dramatically off the metal surface, magenta and yellow stage lights reflecting on cymbal, deep black background. [STYLE ANCHOR]
+
+**I2V motion:**
+
+> Drumstick hits cymbal in slow motion, splash droplets fly outward radially, cymbal vibrates with shimmer, magenta light shimmer pulses, 3-second seamless loop.
+
+### Clip 04 — Synth keyboard glow
+
+**MJ key frame:**
+
+> Top-down close-up of hands hovering over the keys of a vintage Roland Juno-60 synthesizer, fingers about to press a chord, magenta and cyan synth display LEDs glow brightly in the dark room, blue and pink reflections on the keys, no face visible. [STYLE ANCHOR]
+
+**I2V motion:**
+
+> Hand presses chord in slow motion, fingers settle on keys, LED display pulses gently as if music plays, soft glow expands and contracts, 3-second seamless loop.
+
+### Clip 05 — Crowd silhouette
+
+**MJ key frame:**
+
+> Wide cinematic shot from behind a small audience at a basement music club, crowd hands raised in silhouette in foreground, blurred band silhouettes on small stage in background, neon purple and lime stage wash flooding the scene, atmospheric haze in air, no recognizable faces. [STYLE ANCHOR]
+
+**I2V motion:**
+
+> Slow drift camera moving forward through the crowd toward the stage, audience hands sway gently with music, neon stage lights pulse softly, atmospheric haze drifts, 3-second seamless loop, no cuts.
+
+### Editing recipe (CapCut)
+
+1. Import all 5 clip MP4s
+2. Place in timeline order: 01 → 02 → 03 → 04 → 05
+3. Trim each to 2.5–3 seconds
+4. Add 200ms cross-fade between each clip
+5. For seamless loop: last 500ms of clip 05 fades to 50% black, first 500ms of clip 01 fades from 50% black — so the MP4 loop point is invisible
+6. Color grade: Cinematic preset + magenta tint +5 + vibrance +10
+7. Add global film grain (Effects → Texture → Grain 0.3)
+
+**Export specs:**
+- Resolution: 1920×1080
+- Frame rate: 30 fps
+- Codec: H.264
+- Bitrate: ~3500 kbps custom (target ≤ 4 MB total)
+- Filename: `hero-loop.mp4`
+- Export single still frame from clip 01 as `hero-poster.jpg`
+
+### Final CTA loop (still single clip — keep simple)
+
+CTA section uses one shot, no multi-cut needed:
+
+**MJ key frame:**
+
+> Wide cinematic shot of a young indie band silhouette on a small basement stage backlit by neon purple and lime stage wash, audience hands raised in soft-focus foreground, atmospheric haze, no individual faces recognizable. [STYLE ANCHOR]
+
+**I2V motion:**
+
+> Slow drift camera moving forward through the audience hands toward the stage, band silhouettes sway gently, neon stage lights pulse softly, no cuts, seamless 6-second loop.
+
+**Output:** 1920×1080, H.264, ≤ 2 MB, `cta-loop.mp4`. Single still as `cta-poster.jpg`.
 
 ---
 

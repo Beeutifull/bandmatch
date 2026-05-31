@@ -1,17 +1,50 @@
 "use client";
 
+import Image from "next/image";
 import { motion, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { useRef } from "react";
-import { MatchCard } from "./MatchCard";
+import { GridBackground } from "./GridBackground";
 import type { PortraitSrcs } from "@/lib/landing/data";
 
 const CHIPS = ["Rock", "Beograd", "Gitara", "Pop", "Jazz", "Novi Sad", "Vokal", "Jam"];
 const ACTIVE_CHIPS = new Set(["Rock", "Beograd", "Gitara"]);
 
-const DEMO_CARDS = [
-  { portraitId: 5, name: "Lena S.", role: "Klavijature · Synth", city: "Beograd", matchPct: 93 },
-  { portraitId: 2, name: "Marko D.", role: "Gitara · Rock", city: "Beograd", matchPct: 86 },
-  { portraitId: 8, name: "Stefan J.", role: "Beats · Hip-hop", city: "Beograd", matchPct: 78 },
+type Result = {
+  portraitId: number;
+  name: string;
+  sub: string;
+  status: string;
+  isBand?: boolean;
+  bandGradient?: string;
+  tags: string[];
+};
+
+// Real people + a band, all fitting the active search (Rock · Beograd · Gitara).
+// The story: a band looking for YOU, a guitarist who's free, a singer chasing a rock band.
+const RESULTS: Result[] = [
+  {
+    portraitId: 0,
+    name: "Zvuk BG",
+    sub: "Rock bend · Beograd",
+    status: "Traži gitaristu",
+    isBand: true,
+    bandGradient: "from-[#c36fef] to-[#2563eb]",
+    tags: ["Rock", "Beograd", "Gitara"],
+  },
+  {
+    portraitId: 2,
+    name: "Marko D.",
+    sub: "Gitara · Rock · Beograd",
+    status: "Slobodan za svirku",
+    tags: ["Gitara", "Rock", "Beograd"],
+  },
+  {
+    portraitId: 1,
+    name: "Ana P.",
+    sub: "Vokal · Beograd",
+    status: "Traži rock bend",
+    tags: ["Beograd", "Rock"],
+  },
 ];
 
 type Props = { portraitSrcs: PortraitSrcs };
@@ -45,6 +78,49 @@ function Chip({
   );
 }
 
+function ResultCard({ result, src }: { result: Result; src: string | null }) {
+  return (
+    <div className="rounded-2xl bg-white/[0.05] border border-white/10 p-5 transition-colors hover:border-white/20 hover:bg-white/[0.07]">
+      <div className="flex items-center gap-3 mb-4">
+        <div className="w-12 h-12 rounded-full overflow-hidden relative flex-shrink-0">
+          {result.isBand || !src ? (
+            <div className={`w-full h-full bg-gradient-to-br ${result.bandGradient ?? "from-[#88cb10] to-[#2563eb]"}`} />
+          ) : (
+            <Image src={src} alt={result.name} fill sizes="48px" className="object-cover" />
+          )}
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="text-white font-semibold truncate">{result.name}</div>
+          <div className="text-white/50 text-xs truncate">{result.sub}</div>
+        </div>
+      </div>
+
+      <span className="inline-flex items-center gap-1.5 bg-[rgba(136,203,16,0.12)] border border-[rgba(136,203,16,0.3)] text-[#88cb10] px-2.5 py-1 rounded-full text-xs font-semibold mb-4">
+        <span className="w-1.5 h-1.5 rounded-full bg-[#88cb10] animate-pulse" />
+        {result.status}
+      </span>
+
+      <div className="flex flex-wrap gap-1.5">
+        {result.tags.map((tag) => {
+          const matched = ACTIVE_CHIPS.has(tag);
+          return (
+            <span
+              key={tag}
+              className={`text-[11px] px-2 py-0.5 rounded-md ${
+                matched
+                  ? "bg-[rgba(136,203,16,0.15)] text-[#88cb10]"
+                  : "bg-white/[0.06] text-white/45"
+              }`}
+            >
+              {tag}
+            </span>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export function MatchShowcase({ portraitSrcs }: Props) {
   const ref = useRef<HTMLDivElement | null>(null);
   const { scrollYProgress } = useScroll({
@@ -55,8 +131,12 @@ export function MatchShowcase({ portraitSrcs }: Props) {
   const chipProgress = useTransform(scrollYProgress, [0.1, 0.5], [0, 1]);
 
   return (
-    <section ref={ref} className="py-28 px-6 md:px-12 lg:px-20 bg-gradient-to-b from-[#0a0a14] to-[#1a1523]">
-      <div className="max-w-6xl mx-auto">
+    <section
+      ref={ref}
+      className="relative overflow-hidden min-h-screen flex flex-col justify-center py-28 px-6 md:px-12 lg:px-20 bg-gradient-to-b from-[#0a0a14] to-[#1a1523]"
+    >
+      <GridBackground />
+      <div className="relative z-10 max-w-6xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -64,18 +144,16 @@ export function MatchShowcase({ portraitSrcs }: Props) {
           transition={{ duration: 0.6 }}
           className="text-center mb-16"
         >
-          <div className="text-xs uppercase tracking-[0.3em] text-[#88cb10] mb-3">
-            Match algoritam
-          </div>
+          <div className="text-xs uppercase tracking-[0.3em] text-[#88cb10] mb-3">Pronađi svoje ljude</div>
           <h2 className="text-3xl md:text-5xl font-black text-white max-w-2xl mx-auto leading-tight mb-4">
-            Algoritam koji zna{" "}
+            Nađi tačno{" "}
             <span className="bg-gradient-to-r from-[#c36fef] to-[#88cb10] bg-clip-text text-transparent">
-              šta tražiš
+              koga tražiš
             </span>
           </h2>
           <p className="text-white/55 max-w-lg mx-auto">
-            Match po žanru × instrumentu × gradu × nivou iskustva. Evo kako izgleda kad ti se naredjaju
-            rezultati.
+            Izaberi šta sviraš, žanr i grad — i odmah vidiš ljude i bendove iz tvog kraja koji traže baš
+            tebe. Bez kopanja kroz random feed.
           </p>
         </motion.div>
 
@@ -93,15 +171,15 @@ export function MatchShowcase({ portraitSrcs }: Props) {
         </div>
 
         <div className="grid md:grid-cols-3 gap-4">
-          {DEMO_CARDS.map((card, i) => (
+          {RESULTS.map((result, i) => (
             <motion.div
-              key={card.name}
+              key={result.name}
               initial={{ opacity: 0, y: 32 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-50px" }}
               transition={{ duration: 0.7, delay: 0.2 + i * 0.15, ease: "easeOut" }}
             >
-              <MatchCard {...card} portraitSrc={portraitSrcs[card.portraitId] ?? null} />
+              <ResultCard result={result} src={portraitSrcs[result.portraitId] ?? null} />
             </motion.div>
           ))}
         </div>

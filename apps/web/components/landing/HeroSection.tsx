@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { AnimatedGradientBg } from "./AnimatedGradientBg";
 import { MatchCard } from "./MatchCard";
 import { VideoBackground } from "./VideoBackground";
 import type { PortraitSrcs } from "@/lib/landing/data";
@@ -15,20 +16,22 @@ type Props = {
 
 const HERO_CARDS = [
   { portraitId: 1, name: "Ana P.", role: "Vokal · Pop, R&B", matchPct: 87 },
-  { portraitId: 2, name: "Zvuk BG", role: "Bend · Rock", badge: { label: "Traži vokala", tone: "warm" as const } },
-  { portraitId: 4, name: "Marko D.", role: "Gitara · Jazz, Funk", badge: { label: "Jam Session", tone: "violet" as const } },
+  { portraitId: 0, name: "Zvuk BG", role: "Bend · Rock", badge: { label: "Traži vokala", tone: "warm" as const } },
+  { portraitId: 2, name: "Marko D.", role: "Gitara · Rock", badge: { label: "Jam Session", tone: "violet" as const } },
 ] as const;
 
 export function HeroSection({ musicianCount, bandCount, portraitSrcs }: Props) {
   return (
-    <section className="relative overflow-hidden pt-28 pb-20 px-6 md:px-12 lg:px-20">
+    <section className="relative isolate overflow-hidden min-h-[calc(100vh+5rem)] flex items-center pt-28 pb-20 px-6 md:px-12 lg:px-20">
       <div className="absolute inset-0 -z-10">
+        <AnimatedGradientBg />
         <VideoBackground
           src="/landing/hero-loop.mp4"
           poster="/landing/hero-poster.jpg"
+          gradient="bg-transparent"
           className="absolute inset-0 w-full h-full"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#1a1523]/40 via-[#2d1b4e]/60 to-[#1a1523]/85" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#1a1523]/30 via-[#2d1b4e]/50 to-[#0a0a14]/80" />
       </div>
 
       <div className="absolute top-[-200px] right-[-100px] w-[500px] h-[500px] rounded-full bg-[radial-gradient(circle,rgba(157,68,204,0.25)_0%,transparent_70%)] pointer-events-none" />
