@@ -101,6 +101,8 @@ export function FinalCta({ faces }: Props) {
         <div className="absolute left-1/2 top-[14%] -translate-x-1/2 w-[60%] h-[40%] bg-[radial-gradient(circle,rgba(195,111,239,0.16),transparent_70%)]" />
         {/* Color bridge from the previous section so the transition is seamless */}
         <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[#1a1523] to-transparent" />
+        {/* Fade the wall to solid dark before the footer so its border sits on clean background */}
+        <div className="absolute inset-x-0 bottom-0 h-[45%] bg-gradient-to-t from-[#0a0a14] via-[#0a0a14] to-transparent" />
       </div>
 
       <div className="max-w-3xl mx-auto text-center relative z-10">
@@ -145,8 +147,10 @@ export function FinalCta({ faces }: Props) {
         <p className="mt-6 text-white/35 text-sm">Bez kreditne kartice · 30 sekundi</p>
       </div>
 
-      <footer className="relative z-10 mt-28 pt-10 border-t border-white/10 max-w-6xl mx-auto">
-        <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-10">
+      <footer className="relative z-10 mt-28">
+        <div className="-mx-6 md:-mx-12 lg:-mx-20 border-t border-white/10" />
+
+        <div className="max-w-6xl mx-auto pt-10 flex flex-col md:flex-row md:items-start md:justify-between gap-10">
           <div className="max-w-xs">
             <div className="text-2xl font-black text-white">
               Band<span className="text-[#88cb10]">Match</span>
@@ -163,9 +167,10 @@ export function FinalCta({ faces }: Props) {
             ))}
           </nav>
         </div>
-        <div className="mt-10 pt-6 border-t border-white/5 flex flex-wrap items-center justify-between gap-3 text-xs text-white/35">
-          <div>© {new Date().getFullYear()} BandMatch. Sva prava zadržana.</div>
-          <div>Napravljeno u Srbiji 🎸</div>
+
+        <div className="-mx-6 md:-mx-12 lg:-mx-20 mt-10 border-t border-white/5" />
+        <div className="max-w-6xl mx-auto pt-6 text-xs text-white/35">
+          © {new Date().getFullYear()} BandMatch. Sva prava zadržana.
         </div>
       </footer>
     </section>
