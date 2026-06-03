@@ -15,6 +15,8 @@ interface MusicianCardProps {
   genres: { genre: { name: string } }[];
   matchScore?: number;
   initialSaved?: boolean;
+  /** "glass" applies the landing-style glassmorphism surface + glow (used on dashboard). */
+  variant?: "default" | "glass";
 }
 
 const EXP_LABELS: Record<string, string> = {
@@ -38,11 +40,33 @@ export function MusicianCard({
   genres,
   matchScore,
   initialSaved = false,
+  variant = "default",
 }: MusicianCardProps) {
   const [saved, setSaved] = useState(initialSaved);
   const [isPending, startTransition] = useTransition();
   const primary = instruments.find((i) => i.isPrimary);
   const otherInstruments = instruments.filter((i) => !i.isPrimary);
+
+  const glass = variant === "glass";
+  // Glass variant uses theme-aware tokens (foreground/card/border) so it works in
+  // both light and dark — translucent card + blur reads as glass over the page texture.
+  const cardClass = glass
+    ? "relative rounded-2xl p-5 h-full flex flex-col gap-4 bg-gradient-to-br from-foreground/[0.08] to-foreground/[0.02] backdrop-blur-xl border border-border transition-all duration-200 hover:border-[#88cb10]/60 hover:-translate-y-0.5 hover:shadow-[0_14px_44px_-14px_rgba(136,203,16,0.3)]"
+    : "relative bg-card border border-border rounded-2xl p-5 h-full flex flex-col gap-4 transition-colors duration-200 hover:border-primary/40";
+
+  // Pill styles — glass variant gets a crisper bordered hierarchy (landing language)
+  const instrPillClass = glass
+    ? "inline-flex items-center gap-1 rounded-xl bg-primary/15 border border-primary/30 text-primary px-3 py-1.5 text-xs font-medium"
+    : "inline-flex items-center gap-1 rounded-xl bg-primary/10 text-primary px-3 py-1.5 text-xs font-medium";
+  const levelPillClass = glass
+    ? "inline-flex items-center gap-1 rounded-xl bg-foreground/[0.06] border border-border text-muted-foreground px-3 py-1.5 text-xs font-medium"
+    : "inline-flex items-center gap-1 rounded-xl bg-secondary text-muted-foreground px-3 py-1.5 text-xs font-medium";
+  const otherInstrClass = glass
+    ? "text-xs text-muted-foreground bg-foreground/[0.05] border border-border rounded-lg px-2 py-0.5"
+    : "text-xs text-muted-foreground bg-secondary/50 rounded-lg px-2 py-0.5";
+  const genrePillClass = glass
+    ? "inline-flex items-center rounded-full bg-foreground/[0.06] border border-border text-foreground/75 px-2.5 py-0.5 text-xs font-medium"
+    : "inline-flex items-center rounded-full bg-secondary text-secondary-foreground px-2.5 py-0.5 text-xs font-medium";
 
   function handleToggleSave(e: React.MouseEvent) {
     e.preventDefault();
@@ -62,7 +86,7 @@ export function MusicianCard({
 
   return (
     <Link href={`/profil/${user.id}`} className="group block h-full">
-      <div className="relative bg-card border border-border rounded-2xl p-5 h-full flex flex-col gap-4 transition-colors duration-200 hover:border-primary/40">
+      <div className={cardClass}>
         {/* Save button */}
         <button
           type="button"
@@ -98,12 +122,12 @@ export function MusicianCard({
         {/* Primary instrument + experience */}
         <div className="flex items-center gap-2 flex-wrap">
           {primary && (
-            <span className="inline-flex items-center gap-1 rounded-xl bg-primary/10 text-primary px-3 py-1.5 text-xs font-medium">
+            <span className={instrPillClass}>
               <Music className="h-3 w-3" />
               {primary.instrument.name}
             </span>
           )}
-          <span className="inline-flex items-center gap-1 rounded-xl bg-secondary text-muted-foreground px-3 py-1.5 text-xs font-medium">
+          <span className={levelPillClass}>
             <GraduationCap className="h-3 w-3" />
             {EXP_LABELS[experienceLevel] ?? experienceLevel}
           </span>
@@ -113,10 +137,7 @@ export function MusicianCard({
         {otherInstruments.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
             {otherInstruments.map((i, idx) => (
-              <span
-                key={idx}
-                className="text-xs text-muted-foreground bg-secondary/50 rounded-lg px-2 py-0.5"
-              >
+              <span key={idx} className={otherInstrClass}>
                 {i.instrument.name}
               </span>
             ))}
@@ -126,10 +147,7 @@ export function MusicianCard({
         {/* Genre tags */}
         <div className="flex flex-wrap gap-1.5 mt-auto">
           {genres.slice(0, 4).map((g, i) => (
-            <span
-              key={i}
-              className="inline-flex items-center rounded-full bg-secondary text-secondary-foreground px-2.5 py-0.5 text-xs font-medium"
-            >
+            <span key={i} className={genrePillClass}>
               {g.genre.name}
             </span>
           ))}

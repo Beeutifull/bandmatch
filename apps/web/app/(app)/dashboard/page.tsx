@@ -39,6 +39,11 @@ function genreColor(index: number): string {
   return GENRE_COLORS[index % GENRE_COLORS.length];
 }
 
+// Landing-style glass surface (dashboard only): translucent gradient + blur,
+// hover lift + lime glow. Mirrors the hero/grid card language.
+const GLASS_CARD =
+  "group rounded-2xl border border-border bg-gradient-to-br from-foreground/[0.08] to-foreground/[0.02] backdrop-blur-xl transition-all duration-200 hover:border-[#88cb10]/50 hover:-translate-y-0.5 hover:shadow-[0_12px_40px_-14px_rgba(136,203,16,0.3)]";
+
 function formatEventDate(date: Date) {
   return new Date(date).toLocaleDateString("sr-Latn", {
     weekday: "short",
@@ -118,11 +123,37 @@ export default async function DashboardPage() {
   const hasMedia = user.media.length > 0;
 
   return (
-    <div className="space-y-10 pb-12">
+    <div className="relative isolate space-y-10 pb-12">
+      {/* Full-bleed decorative backdrop (landing language). Negative insets cancel the
+          (app) layout padding so it spans the whole main area — no visible box edges. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -top-4 -left-4 -right-4 sm:-left-6 sm:-right-6 lg:-left-10 lg:-right-10 h-[680px] -z-10"
+        style={{
+          background:
+            "radial-gradient(55% 90% at 18% 0%, rgba(136,203,16,0.10), transparent 70%), radial-gradient(50% 90% at 82% 0%, rgba(195,111,239,0.12), transparent 70%)",
+        }}
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -top-4 -left-4 -right-4 sm:-left-6 sm:-right-6 lg:-left-10 lg:-right-10 h-[680px] -z-10"
+        style={{
+          backgroundImage:
+            "linear-gradient(to right, rgba(130,130,160,0.09) 1px, transparent 1px), linear-gradient(to bottom, rgba(130,130,160,0.09) 1px, transparent 1px)",
+          backgroundSize: "44px 44px",
+          maskImage: "linear-gradient(to bottom, #000 0%, #000 28%, transparent 100%)",
+          WebkitMaskImage: "linear-gradient(to bottom, #000 0%, #000 28%, transparent 100%)",
+        }}
+      />
+
       {/* Welcome */}
       <div>
-        <h1 className="text-3xl sm:text-4xl font-bold text-foreground">
-          Dobrodošao, <span className="text-accent">{user.name}</span>! 👋
+        <h1 className="text-3xl sm:text-4xl font-black text-foreground tracking-tight">
+          Dobrodošao,{" "}
+          <span className="bg-gradient-to-r from-[#88cb10] to-[#c36fef] bg-clip-text text-transparent">
+            {user.name}
+          </span>
+          ! 👋
         </h1>
         <p className="text-muted-foreground mt-1 text-sm">
           Pogledaj šta te čeka — nove prilike, događaji u tvom gradu i tvoji bendovi.
@@ -185,6 +216,7 @@ export default async function DashboardPage() {
                 instruments={r.instruments}
                 genres={r.genres}
                 matchScore={Math.round(r.score)}
+                variant="glass"
               />
             ))}
           </div>
@@ -208,7 +240,7 @@ export default async function DashboardPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {upcomingEvents.map((e) => (
               <Link key={e.id} href={`/dogadjaji/${e.id}`}>
-                <div className="group rounded-2xl border border-border bg-card p-4 transition-colors hover:border-primary/40 h-full space-y-2">
+                <div className={`${GLASS_CARD} p-4 h-full space-y-2`}>
                   <span
                     className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ${EVENT_TYPE_BADGE[e.type] ?? ""}`}
                   >
@@ -250,7 +282,7 @@ export default async function DashboardPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {myBands.map((band) => (
               <Link key={band.id} href={`/bend/${band.id}`}>
-                <div className="group rounded-2xl border border-border bg-card p-4 space-y-3 transition-colors hover:border-primary/40 h-full">
+                <div className={`${GLASS_CARD} p-4 space-y-3 h-full`}>
                   <div className="flex items-center gap-3">
                     <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center text-white font-bold text-lg">
                       {band.name.charAt(0)}
@@ -299,7 +331,7 @@ export default async function DashboardPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {bandOpenings.map(({ band }) => (
               <Link key={band.id} href={`/bend/${band.id}`}>
-                <div className="group rounded-2xl border border-border bg-card p-4 transition-colors hover:border-primary/40 h-full space-y-3">
+                <div className={`${GLASS_CARD} p-4 h-full space-y-3`}>
                   <div className="flex items-center justify-between gap-2">
                     <p className="font-semibold truncate">{band.name}</p>
                     <span className="text-xs text-muted-foreground whitespace-nowrap">
