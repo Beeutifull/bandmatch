@@ -63,17 +63,17 @@ export function HeroSection({ musicianCount, bandCount, portraitSrcs }: Props) {
             Prva platforma za povezivanje muzičara u Srbiji. Od prve probe do bine — sve počinje ovde.
           </p>
 
-          <div className="flex flex-wrap gap-4">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap gap-4">
             <Link
               href="/registracija"
-              className="group inline-flex items-center bg-[#88cb10] text-[#0c0a10] px-7 py-3.5 rounded-xl text-base font-semibold transition-all hover:bg-[#7ab80e] hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(136,203,16,0.4)]"
+              className="group inline-flex w-full sm:w-auto justify-center sm:justify-start items-center bg-[#88cb10] text-[#0c0a10] px-7 py-3.5 rounded-xl text-base font-semibold transition-all hover:bg-[#7ab80e] hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(136,203,16,0.4)]"
             >
               Registruj se besplatno
               <ArrowRight className="h-5 w-5 ml-2 transition-transform group-hover:translate-x-1" />
             </Link>
             <Link
               href="/pretraga"
-              className="inline-flex items-center bg-white/10 text-white px-7 py-3.5 rounded-xl text-base font-semibold border border-white/20 backdrop-blur transition-all hover:bg-white/15"
+              className="inline-flex w-full sm:w-auto justify-center sm:justify-start items-center bg-white/10 text-white px-7 py-3.5 rounded-xl text-base font-semibold border border-white/20 backdrop-blur transition-all hover:bg-white/15"
             >
               Pretraži muzičare
             </Link>

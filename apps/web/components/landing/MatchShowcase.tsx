@@ -133,7 +133,7 @@ export function MatchShowcase({ portraitSrcs }: Props) {
   return (
     <section
       ref={ref}
-      className="relative overflow-hidden min-h-screen flex flex-col justify-center py-28 px-6 md:px-12 lg:px-20 bg-gradient-to-b from-[#0a0a14] to-[#1a1523]"
+      className="relative overflow-hidden md:min-h-screen md:flex md:flex-col md:justify-center py-16 md:py-28 px-6 md:px-12 lg:px-20 bg-gradient-to-b from-[#0a0a14] to-[#1a1523]"
     >
       <GridBackground />
       <div className="relative z-10 max-w-6xl 2xl:max-w-7xl mx-auto">

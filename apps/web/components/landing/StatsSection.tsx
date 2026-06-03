@@ -40,7 +40,7 @@ function Row({ items, dir }: { items: string[]; dir: "left" | "right" }) {
 
 export function StatsSection() {
   return (
-    <section className="py-20 bg-[#0a0a14] border-t border-white/5 overflow-hidden">
+    <section className="py-14 md:py-20 bg-[#0a0a14] border-t border-white/5 overflow-hidden">
       <style>{`
         @keyframes statsLeft { from { transform: translateX(0); } to { transform: translateX(-50%); } }
         @keyframes statsRight { from { transform: translateX(-50%); } to { transform: translateX(0); } }
