@@ -79,43 +79,63 @@ function Chip({
 }
 
 function ResultCard({ result, src }: { result: Result; src: string | null }) {
+  const avatar = (
+    <div className="w-12 h-12 rounded-full overflow-hidden relative flex-shrink-0">
+      {result.isBand || !src ? (
+        <div className={`w-full h-full bg-gradient-to-br ${result.bandGradient ?? "from-[#88cb10] to-[#2563eb]"}`} />
+      ) : (
+        <Image src={src} alt={result.name} fill sizes="48px" className="object-cover" />
+      )}
+    </div>
+  );
+
+  const statusPill = (
+    <span className="inline-flex items-center gap-1.5 bg-[rgba(136,203,16,0.12)] border border-[rgba(136,203,16,0.3)] text-[#88cb10] px-2.5 py-1 rounded-full text-xs font-semibold whitespace-nowrap">
+      <span className="w-1.5 h-1.5 rounded-full bg-[#88cb10] animate-pulse" />
+      {result.status}
+    </span>
+  );
+
+  const tagSpans = result.tags.map((tag) => {
+    const matched = ACTIVE_CHIPS.has(tag);
+    return (
+      <span
+        key={tag}
+        className={`text-[11px] px-2 py-0.5 rounded-md ${
+          matched ? "bg-[rgba(136,203,16,0.15)] text-[#88cb10]" : "bg-white/[0.06] text-white/45"
+        }`}
+      >
+        {tag}
+      </span>
+    );
+  });
+
   return (
     <div className="rounded-2xl bg-white/[0.05] border border-white/10 p-5 transition-colors hover:border-white/20 hover:bg-white/[0.07]">
-      <div className="flex items-center gap-3 mb-4">
-        <div className="w-12 h-12 rounded-full overflow-hidden relative flex-shrink-0">
-          {result.isBand || !src ? (
-            <div className={`w-full h-full bg-gradient-to-br ${result.bandGradient ?? "from-[#88cb10] to-[#2563eb]"}`} />
-          ) : (
-            <Image src={src} alt={result.name} fill sizes="48px" className="object-cover" />
-          )}
-        </div>
-        <div className="min-w-0 flex-1">
+      {/* Mobile: avatar + name left, status + tags stacked on the right */}
+      <div className="md:hidden flex items-start gap-3">
+        {avatar}
+        <div className="min-w-0 flex-1 pt-1">
           <div className="text-white font-semibold truncate">{result.name}</div>
           <div className="text-white/50 text-xs truncate">{result.sub}</div>
         </div>
+        <div className="flex flex-col items-end gap-2 flex-shrink-0 max-w-[60%]">
+          {statusPill}
+          <div className="flex flex-wrap justify-end gap-1.5">{tagSpans}</div>
+        </div>
       </div>
 
-      <span className="inline-flex items-center gap-1.5 bg-[rgba(136,203,16,0.12)] border border-[rgba(136,203,16,0.3)] text-[#88cb10] px-2.5 py-1 rounded-full text-xs font-semibold mb-4">
-        <span className="w-1.5 h-1.5 rounded-full bg-[#88cb10] animate-pulse" />
-        {result.status}
-      </span>
-
-      <div className="flex flex-wrap gap-1.5">
-        {result.tags.map((tag) => {
-          const matched = ACTIVE_CHIPS.has(tag);
-          return (
-            <span
-              key={tag}
-              className={`text-[11px] px-2 py-0.5 rounded-md ${
-                matched
-                  ? "bg-[rgba(136,203,16,0.15)] text-[#88cb10]"
-                  : "bg-white/[0.06] text-white/45"
-              }`}
-            >
-              {tag}
-            </span>
-          );
-        })}
+      {/* Desktop (narrow 3-col): stacked layout */}
+      <div className="hidden md:block">
+        <div className="flex items-center gap-3 mb-4">
+          {avatar}
+          <div className="min-w-0 flex-1">
+            <div className="text-white font-semibold truncate">{result.name}</div>
+            <div className="text-white/50 text-xs truncate">{result.sub}</div>
+          </div>
+        </div>
+        <div className="mb-4">{statusPill}</div>
+        <div className="flex flex-wrap gap-1.5">{tagSpans}</div>
       </div>
     </div>
   );

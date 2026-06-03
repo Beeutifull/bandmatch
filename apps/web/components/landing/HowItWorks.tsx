@@ -218,13 +218,17 @@ export function HowItWorks({ faces }: Props) {
                 className="h-full rounded-[15px] p-6"
                 style={{ background: `linear-gradient(135deg, ${step.tint}, transparent 55%), #191322` }}
               >
-                <div
-                  className={`text-6xl font-black tracking-tight tabular-nums leading-none mb-4 bg-gradient-to-br ${step.gradient} bg-clip-text text-transparent`}
-                >
-                  {step.n}
+                <div className="flex md:block items-center md:items-start gap-4 mb-6">
+                  <div
+                    className={`shrink-0 text-8xl md:text-6xl font-black tracking-tight tabular-nums leading-none mb-0 md:mb-4 bg-gradient-to-br ${step.gradient} bg-clip-text text-transparent`}
+                  >
+                    {step.n}
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="text-white text-xl font-bold mb-2">{step.title}</h3>
+                    <p className="text-white/55 text-sm leading-relaxed">{step.body}</p>
+                  </div>
                 </div>
-                <h3 className="text-white text-xl font-bold mb-2">{step.title}</h3>
-                <p className="text-white/55 text-sm mb-6 leading-relaxed">{step.body}</p>
                 <div className="rounded-xl bg-[#0a0a14] border border-white/5 p-4">
                   {i === 0 ? <MockupRegister /> : i === 1 ? <MockupProfile /> : <MockupMatch faces={faces} />}
                 </div>
