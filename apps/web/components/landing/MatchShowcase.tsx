@@ -136,7 +136,7 @@ export function MatchShowcase({ portraitSrcs }: Props) {
       className="relative overflow-hidden min-h-screen flex flex-col justify-center py-28 px-6 md:px-12 lg:px-20 bg-gradient-to-b from-[#0a0a14] to-[#1a1523]"
     >
       <GridBackground />
-      <div className="relative z-10 max-w-6xl mx-auto">
+      <div className="relative z-10 max-w-6xl 2xl:max-w-7xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -145,7 +145,7 @@ export function MatchShowcase({ portraitSrcs }: Props) {
           className="text-center mb-16"
         >
           <div className="text-xs uppercase tracking-[0.3em] text-[#88cb10] mb-3">Pronađi svoje ljude</div>
-          <h2 className="text-3xl md:text-5xl font-black text-white max-w-2xl mx-auto leading-tight mb-4">
+          <h2 className="text-3xl md:text-5xl 2xl:text-6xl font-black text-white max-w-2xl 2xl:max-w-3xl mx-auto leading-tight mb-4">
             Nađi tačno{" "}
             <span className="bg-gradient-to-r from-[#c36fef] to-[#88cb10] bg-clip-text text-transparent">
               koga tražiš

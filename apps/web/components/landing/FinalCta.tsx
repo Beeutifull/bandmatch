@@ -116,7 +116,7 @@ export function FinalCta({ faces }: Props) {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-100px" }}
           transition={{ duration: 0.7 }}
-          className="text-4xl md:text-6xl lg:text-7xl font-black text-white leading-[1.05] mb-6"
+          className="text-4xl md:text-6xl lg:text-7xl 2xl:text-8xl font-black text-white leading-[1.05] mb-6"
         >
           Spreman da{" "}
           <span className="whitespace-nowrap">

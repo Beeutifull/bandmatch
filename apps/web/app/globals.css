@@ -144,3 +144,16 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Landing-only fluid up-scaling for large monitors (2K / 4K).
+   Scoped to the landing root so the rest of the app is untouched.
+   Scales all rem-based sizing (type, spacing, widths) proportionally. */
+@media (min-width: 1920px) {
+  html:has(.bm-landing) { font-size: 17px; }
+}
+@media (min-width: 2560px) {
+  html:has(.bm-landing) { font-size: 19.5px; }
+}
+@media (min-width: 3840px) {
+  html:has(.bm-landing) { font-size: 25px; }
+}

@@ -37,7 +37,7 @@ export function HeroSection({ musicianCount, bandCount, portraitSrcs }: Props) {
       <div className="absolute top-[-200px] right-[-100px] w-[500px] h-[500px] rounded-full bg-[radial-gradient(circle,rgba(157,68,204,0.25)_0%,transparent_70%)] pointer-events-none" />
       <div className="absolute bottom-[-150px] left-[-80px] w-[400px] h-[400px] rounded-full bg-[radial-gradient(circle,rgba(136,203,16,0.12)_0%,transparent_70%)] pointer-events-none" />
 
-      <div className="relative z-10 max-w-7xl mx-auto flex flex-col lg:flex-row items-center gap-12">
+      <div className="relative z-10 max-w-7xl 2xl:max-w-[88rem] mx-auto flex flex-col lg:flex-row items-center gap-12 2xl:gap-20">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
@@ -49,7 +49,7 @@ export function HeroSection({ musicianCount, bandCount, portraitSrcs }: Props) {
             {musicianCount + bandCount} muzičara aktivno traži saradnju
           </div>
 
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-black text-white leading-[1.1] tracking-tight mb-6">
+          <h1 className="text-4xl md:text-5xl lg:text-6xl 2xl:text-7xl font-black text-white leading-[1.1] tracking-tight mb-6 2xl:mb-8">
             Pronađi muzičare.
             <br />
             Napravi bend.
@@ -59,7 +59,7 @@ export function HeroSection({ musicianCount, bandCount, portraitSrcs }: Props) {
             </span>
           </h1>
 
-          <p className="text-lg text-white/55 leading-relaxed mb-10 max-w-lg">
+          <p className="text-lg 2xl:text-xl text-white/55 leading-relaxed mb-10 max-w-lg 2xl:max-w-xl">
             Prva platforma za povezivanje muzičara u Srbiji. Od prve probe do bine — sve počinje ovde.
           </p>
 

@@ -19,7 +19,7 @@ export default async function HomePage() {
     .filter((s): s is string => Boolean(s));
 
   return (
-    <div className="-mt-20 bg-[#0a0a14]">
+    <div className="bm-landing -mt-20 bg-[#0a0a14]">
       <HeroSection
         musicianCount={stats.musicianCount}
         bandCount={stats.bandCount}

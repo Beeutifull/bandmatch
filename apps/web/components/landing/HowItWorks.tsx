@@ -182,7 +182,7 @@ export function HowItWorks({ faces }: Props) {
         <div className="absolute right-[4%] top-[40%] w-[40%] h-[62%] bg-[radial-gradient(circle,rgba(136,203,16,0.22),transparent_70%)]" />
       </div>
 
-      <div className="relative z-10 max-w-6xl mx-auto">
+      <div className="relative z-10 max-w-6xl 2xl:max-w-7xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -191,14 +191,14 @@ export function HowItWorks({ faces }: Props) {
           className="text-center mb-16"
         >
           <div className="text-xs uppercase tracking-[0.3em] text-[#c36fef] mb-3">Kako radi</div>
-          <h2 className="text-3xl md:text-5xl font-black text-white max-w-2xl mx-auto leading-tight">
+          <h2 className="text-3xl md:text-5xl 2xl:text-6xl font-black text-white max-w-2xl 2xl:max-w-3xl mx-auto leading-tight">
             Tri koraka do{" "}
             <em className="not-italic bg-gradient-to-r from-[#88cb10] to-[#e7c021] bg-clip-text text-transparent">
               prvog benda
             </em>
             .
           </h2>
-          <p className="text-white/55 max-w-xl mx-auto mt-5 text-base md:text-lg leading-relaxed">
+          <p className="text-white/55 max-w-xl 2xl:max-w-2xl mx-auto mt-5 text-base md:text-lg 2xl:text-xl leading-relaxed">
             Bez komplikacija. Napraviš profil, algoritam ti nađe prave ljude, a ti samo dogovoriš prvu probu.
           </p>
         </motion.div>

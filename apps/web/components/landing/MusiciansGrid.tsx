@@ -75,7 +75,7 @@ function PortraitMediaSlot({
 export function MusiciansGrid({ media }: Props) {
   return (
     <section className="py-28 px-6 md:px-12 lg:px-20 bg-[#0a0a14]">
-      <div className="max-w-6xl mx-auto">
+      <div className="max-w-6xl 2xl:max-w-7xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -84,7 +84,7 @@ export function MusiciansGrid({ media }: Props) {
           className="text-center mb-12"
         >
           <div className="text-xs uppercase tracking-[0.3em] text-[#88cb10] mb-3">Ko je već tu</div>
-          <h2 className="text-3xl md:text-5xl font-black text-white max-w-2xl mx-auto leading-tight">
+          <h2 className="text-3xl md:text-5xl 2xl:text-6xl font-black text-white max-w-2xl 2xl:max-w-3xl mx-auto leading-tight">
             Pravi ljudi. Prava{" "}
             <em className="not-italic bg-gradient-to-r from-[#c36fef] to-[#88cb10] bg-clip-text text-transparent">
               muzika
