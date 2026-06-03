@@ -49,7 +49,7 @@ export function HeroSection({ musicianCount, bandCount, portraitSrcs }: Props) {
             {musicianCount + bandCount} muzičara aktivno traži saradnju
           </div>
 
-          <h1 className="text-4xl md:text-5xl lg:text-6xl 2xl:text-7xl font-black text-white leading-[1.1] tracking-tight mb-6 2xl:mb-8">
+          <h1 className="text-5xl md:text-5xl lg:text-6xl 2xl:text-7xl font-black text-white leading-[1.05] tracking-tight mb-6 2xl:mb-8">
             Pronađi muzičare.
             <br />
             Napravi bend.

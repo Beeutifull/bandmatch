@@ -23,13 +23,8 @@ export function VideoBackground({
     if (typeof window === "undefined") return;
 
     const mqMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const mqDesktop = window.matchMedia("(min-width: 768px)");
 
     if (mqMotion.matches) {
-      setShouldPlay(false);
-      return;
-    }
-    if (!mqDesktop.matches) {
       setShouldPlay(false);
       return;
     }
