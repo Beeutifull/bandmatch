@@ -1,22 +1,32 @@
 import Link from "next/link";
+import { AdminPager } from "@/components/admin/admin-pager";
 import { db } from "@/lib/db";
 import type { AdminActionType } from "@prisma/client";
 
 interface PageProps {
-  searchParams: Promise<{ action?: string; targetType?: string }>;
+  searchParams: Promise<{ action?: string; targetType?: string; page?: string }>;
 }
+
+const AUDIT_PAGE_SIZE = 50;
 
 export default async function AuditPage({ searchParams }: PageProps) {
   const sp = await searchParams;
-  const entries = await db.adminAction.findMany({
-    where: {
-      action: sp.action as AdminActionType | undefined,
-      targetType: sp.targetType,
-    },
-    orderBy: { createdAt: "desc" },
-    take: 200,
-    include: { actor: { select: { name: true } } },
-  });
+  const page = Math.max(1, sp.page ? parseInt(sp.page, 10) : 1);
+  const where = {
+    action: sp.action as AdminActionType | undefined,
+    targetType: sp.targetType,
+  };
+  const [entries, total] = await Promise.all([
+    db.adminAction.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      skip: (page - 1) * AUDIT_PAGE_SIZE,
+      take: AUDIT_PAGE_SIZE,
+      include: { actor: { select: { name: true } } },
+    }),
+    db.adminAction.count({ where }),
+  ]);
+  const totalPages = Math.max(1, Math.ceil(total / AUDIT_PAGE_SIZE));
 
   return (
     <div>
@@ -67,6 +77,13 @@ export default async function AuditPage({ searchParams }: PageProps) {
           </tbody>
         </table>
       </div>
+      <AdminPager
+        basePath="/admin/audit"
+        page={page}
+        totalPages={totalPages}
+        total={total}
+        params={{ action: sp.action, targetType: sp.targetType }}
+      />
     </div>
   );
 }

@@ -14,7 +14,7 @@
 | Rizična područja (R-1…R-9) | 0 | 5 | 3 | 0 | 1 |
 | Usput potvrđeno (bonus) | 2 | 0 | 0 | 0 | — |
 
-**Ukupno bagova nađeno: 6** (R-1, R-2, R-3, R-4, R-7, R-8) + 1 bonus (B-1). **Svih 7 POPRAVLJENO** (2026-06-08). R-5/R-6/R-9 ostaju kao nizak rizik / feature.
+**Ukupno: 9 rizičnih (R-1…R-9) + 5 bonus (B-1…B-5) = 14 stavki. SVE POPRAVLJENO** (2026-06-08). Uključujući kritični B-2 (upload-i se nisu servirali — sve slike/mediji 404). Type-check čist, sve verifikovano u browseru, seed netaknut.
 
 ### Pokrivenost po grupama (sistematski prolaz)
 | Grupa | Status | Napomena |
@@ -49,16 +49,20 @@ Legenda: ⬜ nije · 🔶 delom · ✅ završeno · ⛔ blokirano (ručno).
 | R-2 RSVP/pristup prošlom događaju | ✅ POPRAVLJENO | Server: `toggleRSVP` odbija ako `startsAt < now`. UI: disabled + „Događaj je prošao…". |
 | R-3 /sacuvano ne filtrira banovane | ✅ POPRAVLJENO | `getSavedProfiles` dodat filter `saved: { bannedAt: null }`. Verifikovano (banovan Vuk nestao). |
 | R-4 prihvat pozivnice bez instrumenta | ✅ POPRAVLJENO | UI: „Prihvati pozivnicu" disabled bez instrumenta (verifikovano). Server: `respondToInvite` odbija accept bez `instrumentId`. |
-| R-5 admin redovi bez paginacije | ⚠️ OSTAJE | Niži rizik; nije menjano (zahteva paginaciju kao feature). Dokumentovano za kasnije. |
-| R-6 ostaci konverzacija po brisanju naloga | ⚠️ OSTAJE | Iz koda nije crash (red se renderuje kao `null`). Nije menjano. |
+| R-5 admin redovi bez paginacije | ✅ POPRAVLJENO | Prave paginacije (skip/take/count) za prijave (25/str), korisnike (25/str), audit (50/str) + reusable `AdminPager`. Verifikovano (page 2 → skip radi). |
+| R-6 ostaci konverzacija po brisanju naloga | ✅ POPRAVLJENO | `deleteAccount` sad briše cele konverzacije (poruke + svi učesnici + `Conversation`) za convIds gde je korisnik učestvovao — druga strana ne dobija „duh". |
 | R-7 unread indikator poruka | ✅ POPRAVLJENO | `conversation-list.tsx` sad računa `hasUnread` iz `lastReadAt` + sender; dot + bold ime/preview. Verifikovano. |
 | R-8 validacija datuma događaja | ✅ POPRAVLJENO | `eventSchema` dobio `.refine` (početak u budućnosti; kraj posle početka). Verifikovano (logika). |
-| R-9 admin unban sebe | ⚠️ OSTAJE | Praktično nedostižno; nije menjano. |
+| R-9 admin unban sebe | ✅ POPRAVLJENO | `unbanUser` dobio self-check (kao `banUser`). |
 
-### Bonus popravka (nađeno tokom rada)
+### Bonus popravke (nađeno tokom rada)
 | ID | Status | Nalaz |
 |----|:-:|-------|
-| B-1 `/bendovi` umesto `/bend` | ✅ POPRAVLJENO | Notifikacije za pozivnice (`BAND_INVITE`/`BAND_ACCEPTED`) su vodile na nepostojeću `/bendovi/...` rutu (404). `revalidatePath` takođe pogrešan. Zamenjeno `/bendovi`→`/bend` u `band-invite.ts` i `band.ts`. |
+| B-1 `/bendovi` umesto `/bend` | ✅ POPRAVLJENO | Notifikacije za pozivnice (`BAND_INVITE`/`BAND_ACCEPTED`) su vodile na nepostojeću `/bendovi/...` rutu (404). Zamenjeno `/bendovi`→`/bend` u `band-invite.ts` i `band.ts`. |
+| **B-2 upload-i se ne serviraju (KRITIČNO)** | ✅ POPRAVLJENO | Nije postojala GET ruta za `/api/uploads/*` — svi upload-ovani fajlovi (avatari, slike, audio, video) su 404-ovali. Dodato `app/api/uploads/[...path]/route.ts` (traversal-guard, Content-Type, Range za audio/video, cache). Verifikovano (avatari se sad prikazuju). |
+| B-3 „Dobrodošao" ignoriše rod | ✅ POPRAVLJENO | Dashboard pozdrav: „Dobrodošla" za FEMALE, „Dobrodošao" inače. Verifikovano. |
+| B-4 ulogovani u sopstvenoj pretrazi | ✅ POPRAVLJENO | `searchMusicians` isključuje `userId === viewer`. Verifikovano (16→15). |
+| B-5 broken-avatar u admin preview | ✅ POPRAVLJENO | `TargetPreview` koristi `UserAvatar` (graciozni fallback umesto sirovog `next/image`). |
 
 ### Bonus (usput potvrđeno da RADI)
 | ID | Status | Nalaz |

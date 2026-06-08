@@ -1,8 +1,9 @@
 import Link from "next/link";
+import { AdminPager } from "@/components/admin/admin-pager";
 import { listAdminUsers, type UserListFilter } from "@/lib/admin-users";
 
 interface PageProps {
-  searchParams: Promise<{ filter?: string; q?: string }>;
+  searchParams: Promise<{ filter?: string; q?: string; page?: string }>;
 }
 
 const FILTERS = [
@@ -15,7 +16,12 @@ const FILTERS = [
 export default async function KorisniciPage({ searchParams }: PageProps) {
   const sp = await searchParams;
   const filter = (sp.filter ?? "all") as UserListFilter;
-  const users = await listAdminUsers({ filter, search: sp.q });
+  const {
+    items: users,
+    total,
+    page,
+    totalPages,
+  } = await listAdminUsers({ filter, search: sp.q, page: sp.page ? parseInt(sp.page, 10) : 1 });
 
   return (
     <div>
@@ -76,6 +82,13 @@ export default async function KorisniciPage({ searchParams }: PageProps) {
           </tbody>
         </table>
       </div>
+      <AdminPager
+        basePath="/admin/korisnici"
+        page={page}
+        totalPages={totalPages}
+        total={total}
+        params={{ filter, q: sp.q }}
+      />
     </div>
   );
 }

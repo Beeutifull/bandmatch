@@ -182,6 +182,10 @@ export async function banUser(input: { userId: string; reason: string; reportId?
 export async function unbanUser(input: { userId: string; reason?: string }) {
   const admin = await requireAdmin();
 
+  if (input.userId === admin.id) {
+    throw new Error("Ne možeš menjati status sopstvenog naloga");
+  }
+
   await db.$transaction(async (tx) => {
     await tx.user.update({
       where: { id: input.userId },

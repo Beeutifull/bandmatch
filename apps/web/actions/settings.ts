@@ -259,6 +259,14 @@ export async function deleteAccount(
 
   const userId = user.id;
 
+  // Conversations the user participates in — deleted wholesale so the other
+  // party doesn't keep a "ghost" conversation with a non-existent user.
+  const convRows = await db.conversationParticipant.findMany({
+    where: { userId },
+    select: { conversationId: true },
+  });
+  const convIds = convRows.map((c) => c.conversationId);
+
   // Log before delete — cascade will sweep this event with the user,
   // giving a short in-session audit window for support inquiries.
   await logSecurityEvent({ userId, type: "ACCOUNT_DELETED" });
@@ -285,8 +293,11 @@ export async function deleteAccount(
     db.schoolVerification.deleteMany({ where: { userId } }),
     db.eventRSVP.deleteMany({ where: { userId } }),
     db.event.deleteMany({ where: { creatorId: userId } }),
-    db.message.deleteMany({ where: { senderId: userId } }),
-    db.conversationParticipant.deleteMany({ where: { userId } }),
+    // Remove the user's conversations entirely (messages + all participants),
+    // so the other party doesn't see a broken/empty thread.
+    db.message.deleteMany({ where: { conversationId: { in: convIds } } }),
+    db.conversationParticipant.deleteMany({ where: { conversationId: { in: convIds } } }),
+    db.conversation.deleteMany({ where: { id: { in: convIds } } }),
     db.user.delete({ where: { id: userId } }),
   ]);
 

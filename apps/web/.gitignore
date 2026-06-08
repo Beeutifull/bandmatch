@@ -41,4 +41,5 @@ yarn-error.log*
 next-env.d.ts
 
 /app/generated/prisma
-uploads/
+# Storage dir for uploaded media (anchored — must NOT match app/api/uploads route code)
+/uploads/

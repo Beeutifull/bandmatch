@@ -2,6 +2,7 @@
 
 import type { Prisma } from "@prisma/client";
 import type { z } from "zod";
+import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { haversine } from "@/lib/utils/geo";
 import { searchSchema } from "@/lib/validators";
@@ -24,9 +25,15 @@ export async function searchMusicians(input: SearchInput) {
   } = searchSchema.parse(input);
 
   // Build the where clause dynamically
+  const session = await auth();
   const where: Prisma.MusicianProfileWhereInput = {
     user: { bannedAt: null },
   };
+
+  // Exclude the viewer's own profile from results.
+  if (session?.user?.id) {
+    where.userId = { not: session.user.id };
+  }
 
   if (genreIds?.length) {
     where.genres = { some: { genreId: { in: genreIds } } };

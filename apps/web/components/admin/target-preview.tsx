@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { UserAvatar } from "@/components/shared/user-avatar";
 import { db } from "@/lib/db";
 import type { ReportTargetType } from "@prisma/client";
 
@@ -27,11 +28,7 @@ export async function TargetPreview({
           href={`/admin/korisnici/${user.id}`}
           className="flex gap-3 p-3 border rounded-md hover:bg-secondary/50"
         >
-          {user.image ? (
-            <Image src={user.image} alt="" width={48} height={48} className="rounded-full" />
-          ) : (
-            <div className="w-12 h-12 rounded-full bg-secondary" />
-          )}
+          <UserAvatar name={user.name} image={user.image} className="h-12 w-12 shrink-0" />
           <div className="min-w-0">
             <p className="font-medium">{user.name}</p>
             <p className="text-xs text-muted-foreground">{user.musicianProfile?.city}</p>

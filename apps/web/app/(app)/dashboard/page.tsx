@@ -130,7 +130,7 @@ export default async function DashboardPage() {
       {/* Welcome */}
       <div>
         <h1 className="text-3xl sm:text-4xl font-black text-foreground tracking-tight">
-          Dobrodošao,{" "}
+          {user.gender === "FEMALE" ? "Dobrodošla" : "Dobrodošao"},{" "}
           <span className="bg-gradient-to-r from-[#88cb10] to-[#c36fef] bg-clip-text text-transparent">
             {user.name}
           </span>
