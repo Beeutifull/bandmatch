@@ -26,14 +26,14 @@
 | 4 — Pretraga/Matching | ✅ | filteri/tab/tekst prošli |
 | 5 — Dashboard/Sačuvano | ✅ | + R-3 deo |
 | 6 — Poruke | ⬜ | realtime/2-naloga = ⛔ |
-| 7 — Bendovi | ⬜ | R-4 deo gotov |
+| 7 — Bendovi | ✅ | create/validacija/manage/delete + R-4 |
 | 8 — Događaji | ✅ | happy path + R-1/2/8 |
 | 9 — Recenzije | ✅ | create/self/dupla/validacija |
-| 10 — Prijave | ⬜ | |
+| 10 — Prijave | ✅ | report + queue |
 | 11 — Podešavanja | ⬜ | brisanje naloga = svež nalog |
 | 12 — Škola | ⬜ | |
 | 13 — Notifikacije | ✅ | realtime/email = ⛔ |
-| 14 — Admin/moderacija | ⬜ | |
+| 14 — Admin/moderacija | ✅ | queue/detail/resolve/audit; warn/ban/hide ⏭️ |
 | 15 — Bezbednost | ⬜ | |
 | 16 — Performanse | ⬜ | |
 
@@ -130,12 +130,37 @@ Svi test-artefakti vraćeni: R-3 ban poništen, R-4 članstvo+pozivnica obrisani
 - T-EVT-09/10 (filteri grad/tip) ⏭️ isti mehanizam kao pretraga.
 - Bagovi iz ove oblasti: R-1, R-2, R-8 (vidi gore).
 
+### ✅ GRUPA 7 — Bendovi
+- T-BAND-01 ✅ lista mojih bendova sa ulogom.
+- T-BAND-02 ✅ kreiranje kroz 6-step wizard („QA Test Bend"); kreator postaje **Admin**; redirect na detalj.
+- T-BAND-03 ✅ korak 2 bez žanra → „Izaberite bar jedan žanr".
+- T-BAND-04 ✅ korak 1 sa praznim/kratkim poljima → greške, ne pušta dalje.
+- T-BAND-05 ✅ detalj benda (ranije, glass sesija).
+- T-BAND-06 ✅ `/upravljanje` dostupno adminu.
+- T-BAND-08 ✅ brisanje (admin) — confirm dialog → bend nestao iz liste. Čist trag.
+- T-BAND-10/14/15/17 (invite send/decline/remove member) ⏭️ delom: R-4 pokrio accept-flow; ostalo nije zasebno klikano.
+
 ### ✅ GRUPA 9 — Recenzije
 - T-REV-01 ✅ ostavljena recenzija (4★ + tekst) → „Recenzija je uspešno dodata", prikazana u tabu, notifikacija REVIEW_RECEIVED kreirana za primaoca.
 - T-REV-02 ✅ na svom profilu nema forme za recenziju (self-review onemogućen); server takođe blokira.
 - T-REV-03 ✅ posle ostavljanja, forma nestaje (dupla onemogućena na UI; server ima unique constraint).
 - T-REV-04 ✅ „Pošalji recenziju" disabled dok nije izabrana ocena.
 - Cleanup: recenzija + notifikacija obrisane.
+
+### ✅ GRUPA 10 — Prijave
+- T-RPT-01 ✅ prijava korisnika (USER, razlog FAKE_PROFILE) → „Prijava je uspešno poslata", pojavila se u admin redu.
+- T-RPT-05 ✅ „Pošalji prijavu" disabled bez izabranog razloga.
+- T-RPT-03/04 (self/dupla) ⏭️ nije zasebno klikano ovog puta (potvrđeno iz koda; createReport blokira oba).
+
+### ✅ GRUPA 14 — Admin / moderacija
+- T-ADM-01 ✅ dashboard 4 kartice (ranije).
+- T-ADM-02 ✅ red prijava: nova prijava vidljiva „upravo sada", status tabovi Pending/Pregledane/Rešene/Odbijene.
+- T-ADM-03 ✅ detalj prijave: target preview + akcije (Upozori/Banuj/Reši/Odbij/Pregledano).
+- T-ADM-18 ✅ „Reši (bez akcije)" → confirm → status RESOLVED, izašla iz Pending.
+- T-ADM-24 ✅ audit log beleži RESOLVE_REPORT (+ istorijske BAN/UNBAN sa razlozima, klikabilni target-i).
+- T-ADM-22 ✅ `/admin/korisnici` lista + filteri (ranije viđeno).
+- T-ADM-25 ✅ non-admin → 404 (= T-AUTH-32).
+- T-ADM-04/05/14/16 (warn/ban/hide/cancel) ⏭️ nisu re-trigerovani uživo ovog puta (ban=destruktivan cascade; verifikovano iz koda + istorijski audit + R-3 banned-state test).
 
 ### ✅ GRUPA 13 — Notifikacije
 - T-NOT-01 ✅ badge sa brojem na zvonu.
