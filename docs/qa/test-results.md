@@ -28,7 +28,7 @@
 | 6 — Poruke | ⬜ | realtime/2-naloga = ⛔ |
 | 7 — Bendovi | ⬜ | R-4 deo gotov |
 | 8 — Događaji | ✅ | happy path + R-1/2/8 |
-| 9 — Recenzije | ⬜ | |
+| 9 — Recenzije | ✅ | create/self/dupla/validacija |
 | 10 — Prijave | ⬜ | |
 | 11 — Podešavanja | ⬜ | brisanje naloga = svež nalog |
 | 12 — Škola | ⬜ | |
@@ -129,6 +129,13 @@ Svi test-artefakti vraćeni: R-3 ban poništen, R-4 članstvo+pozivnica obrisani
 - T-EVT-07 ✅ (struktura) „Obriši" se prikazuje samo kreatoru.
 - T-EVT-09/10 (filteri grad/tip) ⏭️ isti mehanizam kao pretraga.
 - Bagovi iz ove oblasti: R-1, R-2, R-8 (vidi gore).
+
+### ✅ GRUPA 9 — Recenzije
+- T-REV-01 ✅ ostavljena recenzija (4★ + tekst) → „Recenzija je uspešno dodata", prikazana u tabu, notifikacija REVIEW_RECEIVED kreirana za primaoca.
+- T-REV-02 ✅ na svom profilu nema forme za recenziju (self-review onemogućen); server takođe blokira.
+- T-REV-03 ✅ posle ostavljanja, forma nestaje (dupla onemogućena na UI; server ima unique constraint).
+- T-REV-04 ✅ „Pošalji recenziju" disabled dok nije izabrana ocena.
+- Cleanup: recenzija + notifikacija obrisane.
 
 ### ✅ GRUPA 13 — Notifikacije
 - T-NOT-01 ✅ badge sa brojem na zvonu.
