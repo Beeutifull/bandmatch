@@ -16,6 +16,29 @@
 
 **Ukupno bagova nađeno: 6** (R-1, R-2, R-3, R-4, R-7, R-8). Svi su funkcionalni/validacioni, nisu vizuelni.
 
+### Pokrivenost po grupama (sistematski prolaz)
+| Grupa | Status | Napomena |
+|-------|:-:|----------|
+| 0 — Glass regresija | 🔶 delom | vizuelno rađeno u redizajn-sesiji, ne čekirano po ID |
+| 1 — Auth | ⬜ | logout-batch (tokeni iz baze) |
+| 2 — Onboarding | ⬜ | sa svežim nalogom |
+| 3 — Profil/Mediji | ⬜ | |
+| 4 — Pretraga/Matching | ✅ | filteri/tab/tekst prošli |
+| 5 — Dashboard/Sačuvano | ✅ | + R-3 deo |
+| 6 — Poruke | ⬜ | realtime/2-naloga = ⛔ |
+| 7 — Bendovi | ⬜ | R-4 deo gotov |
+| 8 — Događaji | ✅ | happy path + R-1/2/8 |
+| 9 — Recenzije | ⬜ | |
+| 10 — Prijave | ⬜ | |
+| 11 — Podešavanja | ⬜ | brisanje naloga = svež nalog |
+| 12 — Škola | ⬜ | |
+| 13 — Notifikacije | ✅ | realtime/email = ⛔ |
+| 14 — Admin/moderacija | ⬜ | |
+| 15 — Bezbednost | ⬜ | |
+| 16 — Performanse | ⬜ | |
+
+Legenda: ⬜ nije · 🔶 delom · ✅ završeno · ⛔ blokirano (ručno).
+
 ---
 
 ## Rizična područja
@@ -79,6 +102,39 @@
 
 ## 🧹 Cleanup zabeležen
 Svi test-artefakti vraćeni: R-3 ban poništen, R-4 članstvo+pozivnica obrisani, R-8 test događaj obrisan, RSVP na otkazanom događaju uklonjen. Seed je u originalnom stanju.
+
+## Grupe — rezultati (sistematski prolaz)
+
+### ✅ GRUPA 4 — Pretraga
+- T-SRCH-01 ✅ učitava (16 rezultata, filteri, tabovi, match %).
+- T-SRCH-02 ✅ žanr „Rock" → 16→7, `?genres=…`.
+- T-SRCH-04 ✅ grad „Niš" → 2.
+- T-SRCH-06 ✅ URL state radi (filteri se reflektuju u query).
+- T-SRCH-07 ✅ tekst „Vuk" → 3 (ime+bio, široko po dizajnu).
+- T-SRCH-09 ✅ tab Bendovi → 5 bendova.
+- T-SRCH-03/05/08 ⏭️ isti mehanizam kao žanr (nije zasebno klikano).
+- T-SRCH-10 paginacija ⛔ nedostupno (<20 rezultata).
+- ⚠️ Minoran: ulogovani korisnik (Milica) se pojavljuje u sopstvenim rezultatima pretrage.
+
+### ✅ GRUPA 5 — Dashboard
+- T-DASH-01 ✅ gradient pozdrav, 6 preporuka sa match %, „Moji bendovi", „Otvoreni poslovi", „Vidi sve" linkovi.
+- ⚠️ Minoran i18n: pozdrav „Dobrodošao" (muški rod) za žensko ime — gender se ne uvažava.
+
+### ✅ GRUPA 8 — Događaji (happy path)
+- T-EVT-01 ✅ lista prikazuje samo buduće.
+- T-EVT-02 ✅ kreiran validan budući događaj („QA happy event", Svirka, 1.12.2026); kreator auto-RSVP GOING („1 dolazi").
+- T-EVT-03 ✅ detalj prikazuje sve + „Obriši" (kreator).
+- T-EVT-04/05 ✅ RSVP toggle „Dolazi (1)"→„Možda (1)", brojevi se ažuriraju.
+- T-EVT-06 ✅ brisanje (kreator) — confirm dialog → event + RSVP obrisani, nestao iz liste. Čist trag.
+- T-EVT-07 ✅ (struktura) „Obriši" se prikazuje samo kreatoru.
+- T-EVT-09/10 (filteri grad/tip) ⏭️ isti mehanizam kao pretraga.
+- Bagovi iz ove oblasti: R-1, R-2, R-8 (vidi gore).
+
+### ✅ GRUPA 13 — Notifikacije
+- T-NOT-01 ✅ badge sa brojem na zvonu.
+- T-NOT-02 ✅ dropdown: naslov+telo+kontekst (EVENT_REMINDER „Stefan dolazi za Jam session").
+- T-NOT-05 ✅ badge se očisti po otvaranju (mark-read).
+- T-NOT-03 (realtime) / T-NOT-04 (email) ⛔ traže 2 naloga / inbox.
 
 ## 📌 Preostalo za ručno (nije automatizovano u ovoj sesiji)
 - Email tokovi (verifikacija/reset/promena email-a) — treba pristup inbox-u.
