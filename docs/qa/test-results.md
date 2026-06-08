@@ -25,7 +25,7 @@
 | 3 — Profil/Mediji | ⬜ | |
 | 4 — Pretraga/Matching | ✅ | filteri/tab/tekst prošli |
 | 5 — Dashboard/Sačuvano | ✅ | + R-3 deo |
-| 6 — Poruke | ⬜ | realtime/2-naloga = ⛔ |
+| 6 — Poruke | ✅ | slanje/lista; realtime = ⛔ |
 | 7 — Bendovi | ✅ | create/validacija/manage/delete + R-4 |
 | 8 — Događaji | ✅ | happy path + R-1/2/8 |
 | 9 — Recenzije | ✅ | create/self/dupla/validacija |
@@ -34,8 +34,8 @@
 | 12 — Škola | ⬜ | |
 | 13 — Notifikacije | ✅ | realtime/email = ⛔ |
 | 14 — Admin/moderacija | ✅ | queue/detail/resolve/audit; warn/ban/hide ⏭️ |
-| 15 — Bezbednost | ⬜ | |
-| 16 — Performanse | ⬜ | |
+| 15 — Bezbednost | ✅ | XSS/SQLi/IDOR iz koda |
+| 16 — Performanse | ✅ | 0 JS grešaka; 1 broken-avatar 404 |
 
 Legenda: ⬜ nije · 🔶 delom · ✅ završeno · ⛔ blokirano (ručno).
 
@@ -100,8 +100,28 @@ Legenda: ⬜ nije · 🔶 delom · ✅ završeno · ⛔ blokirano (ručno).
 
 ---
 
+### ✅ GRUPA 6 — Poruke
+- T-MSG-01 ✅ lista konverzacija (avatar/ime/preview/vreme).
+- T-MSG-03 ✅ otvaranje konverzacije, poruke prikazane.
+- T-MSG-04 ✅ slanje poruke → mehurić se prikaže, input se isprazni.
+- T-MSG-11 ✅ send dugme disabled bez teksta.
+- T-MSG-05 (realtime 2 naloga) ⛔ · T-MSG-07/08/09/10 (self/banned/rate/IDOR) ⏭️ iz koda.
+- Cleanup: test-poruka obrisana.
+
+### ✅ GRUPA 15 — Bezbednost
+- T-SEC-01 ✅ SQLi: nema `queryRawUnsafe`/`executeRawUnsafe`/raw `$queryRaw` — sve kroz Prisma (parameterizovano).
+- T-SEC-02 ✅ XSS: nema `dangerouslySetInnerHTML`/`.innerHTML` u app/components — React escapuje sav korisnički tekst; email HTML escapovan (iz koda).
+- T-SEC-03 ✅ IDOR: provere vlasništva u akcijama (medij/poruka/bend-manage); non-admin `/upravljanje` → redirect; `/admin` → 404.
+- T-SEC-04 (rate limit) / T-SEC-06 (invalidacija sesije) ⏭️ iz koda (tabela u planu); sesija će se proveriti u Grupi 11.
+
+### ✅ GRUPA 16 — Performanse
+- T-PERF-01 ✅ nema JS grešaka u konzoli tokom testiranja.
+- T-PERF-02 ⚠️ jedan 404: `GET /api/uploads/avatars/…jpg` — **avatar fajl nedostaje na disku** (slomljena slika u nekim preview-ima). Minoran data/asset problem, nije kod-bag.
+- T-PERF-05 ✅ 404 strane (banovan profil, nepostojeći entiteti) uredne.
+
 ## 🧹 Cleanup zabeležen
-Svi test-artefakti vraćeni: R-3 ban poništen, R-4 članstvo+pozivnica obrisani, R-8 test događaj obrisan, RSVP na otkazanom događaju uklonjen. Seed je u originalnom stanju.
+Svi test-artefakti vraćeni i **finalni sweep potvrdio LEFTOVER events=0 bands=0 msgs=0**: R-3 ban poništen, R-4 članstvo+pozivnica obrisani, R-8 test događaj obrisan, RSVP na otkazanom uklonjen, QA happy event + QA Test Bend obrisani, test-recenzija+notif obrisani, test-poruka obrisana, test-prijava+notif obrisani. Seed je u originalnom stanju.
+**Napomena o alatu:** neke DB-cleanup komande iz pogrešnog cwd su tiho padale; sve je naknadno verifikovano i izvršeno iz `apps/web`.
 
 ## Grupe — rezultati (sistematski prolaz)
 
