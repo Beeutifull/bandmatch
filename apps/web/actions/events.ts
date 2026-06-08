@@ -104,6 +104,20 @@ export async function toggleRSVP(eventId: string, status: "GOING" | "INTERESTED"
     return { error: "Morate biti prijavljeni." };
   }
 
+  const event = await db.event.findUnique({
+    where: { id: eventId },
+    select: { creatorId: true, title: true, cancelledAt: true, startsAt: true },
+  });
+  if (!event) {
+    return { error: "Događaj nije pronađen." };
+  }
+  if (event.cancelledAt) {
+    return { error: "Događaj je otkazan." };
+  }
+  if (event.startsAt.getTime() < Date.now()) {
+    return { error: "Događaj je već prošao." };
+  }
+
   await db.eventRSVP.upsert({
     where: {
       eventId_userId: {
@@ -120,11 +134,7 @@ export async function toggleRSVP(eventId: string, status: "GOING" | "INTERESTED"
   });
 
   if (status !== "NOT_GOING") {
-    const event = await db.event.findUnique({
-      where: { id: eventId },
-      select: { creatorId: true, title: true },
-    });
-    if (event && event.creatorId !== session.user.id) {
+    if (event.creatorId !== session.user.id) {
       const userName =
         (
           await db.user.findUnique({

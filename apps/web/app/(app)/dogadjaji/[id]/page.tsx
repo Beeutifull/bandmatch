@@ -140,7 +140,18 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
       {/* RSVP Section */}
       <div className="bg-gradient-to-br from-foreground/[0.08] to-foreground/[0.02] backdrop-blur-xl border border-border rounded-2xl p-6 space-y-4">
         <h2 className="text-lg font-semibold">Prijavite se</h2>
-        <RSVPButtons eventId={event.id} currentStatus={currentRSVP?.status || null} />
+        <RSVPButtons
+          eventId={event.id}
+          currentStatus={currentRSVP?.status || null}
+          disabled={!!event.cancelledAt || new Date(event.startsAt) < new Date()}
+          disabledReason={
+            event.cancelledAt
+              ? "Događaj je otkazan — prijave nisu moguće."
+              : new Date(event.startsAt) < new Date()
+                ? "Događaj je prošao — prijave nisu moguće."
+                : undefined
+          }
+        />
       </div>
 
       {/* Attendees */}

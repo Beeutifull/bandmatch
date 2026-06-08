@@ -133,18 +133,29 @@ export const searchSchema = z.object({
   sortBy: z.enum(["relevance", "distance", "newest"]).default("relevance"),
 });
 
-export const eventSchema = z.object({
-  title: z.string().min(3).max(200),
-  description: z.string().min(10).max(5000),
-  type: z.enum(["JAM_SESSION", "REHEARSAL", "GIG", "AUDITION", "WORKSHOP"]),
-  city: z.string().min(2),
-  venue: z.string().optional(),
-  latitude: z.number().optional(),
-  longitude: z.number().optional(),
-  startsAt: z.string().datetime(),
-  endsAt: z.string().datetime().optional(),
-  maxAttendees: z.number().min(1).optional(),
-});
+export const eventSchema = z
+  .object({
+    title: z.string().min(3).max(200),
+    description: z.string().min(10).max(5000),
+    type: z.enum(["JAM_SESSION", "REHEARSAL", "GIG", "AUDITION", "WORKSHOP"]),
+    city: z.string().min(2),
+    venue: z.string().optional(),
+    latitude: z.number().optional(),
+    longitude: z.number().optional(),
+    startsAt: z.string().datetime(),
+    endsAt: z.string().datetime().optional(),
+    maxAttendees: z.number().min(1).optional(),
+  })
+  // Početak mora biti u budućnosti (tolerancija 1 min za clock-skew klijent/server).
+  .refine((d) => new Date(d.startsAt).getTime() > Date.now() - 60_000, {
+    message: "Datum početka mora biti u budućnosti",
+    path: ["startsAt"],
+  })
+  // Kraj, ako je zadat, mora biti posle početka.
+  .refine((d) => !d.endsAt || new Date(d.endsAt).getTime() > new Date(d.startsAt).getTime(), {
+    message: "Kraj događaja mora biti posle početka",
+    path: ["endsAt"],
+  });
 
 export const reviewSchema = z.object({
   reviewedId: z.string(),

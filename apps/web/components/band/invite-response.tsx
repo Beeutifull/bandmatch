@@ -123,7 +123,7 @@ export function InviteResponse({ inviteId, bandName, instruments }: InviteRespon
             <Button
               className="bg-accent text-accent-foreground font-bold"
               onClick={handleAccept}
-              disabled={isPending}
+              disabled={isPending || !selectedInstrumentId}
             >
               {isPending ? "Prihvatanje..." : "Prihvati pozivnicu"}
             </Button>

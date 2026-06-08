@@ -57,10 +57,10 @@ export async function sendBandInvite(bandId: string, invitedUserId: string) {
     "BAND_INVITE",
     "Pozivnica za bend",
     `Pozvani ste da se pridružite bendu "${band?.name}".`,
-    `/bendovi/${bandId}`,
+    `/bend/${bandId}`,
   );
 
-  revalidatePath("/bendovi");
+  revalidatePath("/bend");
   return { success: true, inviteId: invite.id };
 }
 
@@ -86,6 +86,10 @@ export async function respondToInvite(inviteId: string, accept: boolean, instrum
     return { error: "Na ovu pozivnicu je već odgovoreno." };
   }
 
+  if (accept && !instrumentId) {
+    return { error: "Izaberite instrument koji svirate u bendu." };
+  }
+
   if (accept) {
     await db.$transaction([
       db.bandMember.create({
@@ -107,7 +111,7 @@ export async function respondToInvite(inviteId: string, accept: boolean, instrum
       "BAND_ACCEPTED",
       "Pozivnica prihvaćena",
       `${invite.invitedUser?.name} je prihvatio/la pozivnicu za bend "${invite.band.name}".`,
-      `/bendovi/${invite.bandId}`,
+      `/bend/${invite.bandId}`,
     );
   } else {
     await db.bandInvite.update({
@@ -116,8 +120,8 @@ export async function respondToInvite(inviteId: string, accept: boolean, instrum
     });
   }
 
-  revalidatePath("/bendovi");
-  revalidatePath(`/bendovi/${invite.bandId}`);
+  revalidatePath("/bend");
+  revalidatePath(`/bend/${invite.bandId}`);
   return { success: true };
 }
 

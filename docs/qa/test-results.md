@@ -14,7 +14,7 @@
 | Rizična područja (R-1…R-9) | 0 | 5 | 3 | 0 | 1 |
 | Usput potvrđeno (bonus) | 2 | 0 | 0 | 0 | — |
 
-**Ukupno bagova nađeno: 6** (R-1, R-2, R-3, R-4, R-7, R-8). Svi su funkcionalni/validacioni, nisu vizuelni.
+**Ukupno bagova nađeno: 6** (R-1, R-2, R-3, R-4, R-7, R-8) + 1 bonus (B-1). **Svih 7 POPRAVLJENO** (2026-06-08). R-5/R-6/R-9 ostaju kao nizak rizik / feature.
 
 ### Pokrivenost po grupama (sistematski prolaz)
 | Grupa | Status | Napomena |
@@ -45,15 +45,20 @@ Legenda: ⬜ nije · 🔶 delom · ✅ završeno · ⛔ blokirano (ručno).
 
 | ID | Status | Nalaz |
 |----|:-:|-------|
-| R-1 RSVP na otkazan događaj | ❌ | **BAG.** RSVP radi na otkazanom događaju (dodat u „Možda"), iako baner kaže da je otkazan. |
-| R-2 RSVP/pristup prošlom događaju | ❌ | **BAG.** Prošli događaj (1.1.2020) potpuno dostupan preko URL-a, RSVP radi, nema oznake „prošao". |
-| R-3 /sacuvano ne filtrira banovane | ❌ | **BAG.** Banovan korisnik ostaje na `/sacuvano`; „Pogledaj profil" vodi na 404. |
-| R-4 prihvat pozivnice bez instrumenta | ❌ | **BAG.** Dijalog ne zahteva instrument; prihvat bez izbora → član kreiran sa `instrumentId: null`. |
-| R-5 admin redovi bez paginacije | ⚠️ | Potvrđeno iz koda: prijave/korisnici `take:100`, audit `take:200`, nema paginacije. Rizik tihog odsecanja pri >100 zapisa (nije demonstrirano uživo). |
-| R-6 ostaci konverzacija po brisanju naloga | ⚠️ | Iz koda: `deleteAccount` briše poruke + participant zapis korisnika, ali ostavlja `Conversation`. Druga strana: `otherUser` postaje undefined → red se renderuje kao `null` (tiho nestaje, bez crash-a). Verovatno OK; nije uživo provereno (treba test nalog). |
-| R-7 unread indikator poruka | ❌ | **BAG/nedovršeno.** U `conversation-list.tsx` indikator je hardkodovan `className="… hidden"` — nikad se ne prikazuje, nema logike za nepročitano. |
-| R-8 validacija datuma događaja | ❌ | **BAG.** Kreiran događaj sa početkom u prošlosti (2020) i krajem pre početka (2019) — server prihvatio, nema validacije. |
-| R-9 admin unban sebe | ⚠️ | Iz koda: `unbanUser` nema self-check kao `banUser`. Ali praktično nedostižno — banovan admin gubi sesiju (tokenVersion++/bannedAt) i ne može do `/admin`. Nizak rizik. |
+| R-1 RSVP na otkazan događaj | ✅ POPRAVLJENO | Server: `toggleRSVP` odbija ako `cancelledAt`. UI: RSVP dugmad disabled + „Događaj je otkazan — prijave nisu moguće.". Verifikovano. |
+| R-2 RSVP/pristup prošlom događaju | ✅ POPRAVLJENO | Server: `toggleRSVP` odbija ako `startsAt < now`. UI: disabled + „Događaj je prošao…". |
+| R-3 /sacuvano ne filtrira banovane | ✅ POPRAVLJENO | `getSavedProfiles` dodat filter `saved: { bannedAt: null }`. Verifikovano (banovan Vuk nestao). |
+| R-4 prihvat pozivnice bez instrumenta | ✅ POPRAVLJENO | UI: „Prihvati pozivnicu" disabled bez instrumenta (verifikovano). Server: `respondToInvite` odbija accept bez `instrumentId`. |
+| R-5 admin redovi bez paginacije | ⚠️ OSTAJE | Niži rizik; nije menjano (zahteva paginaciju kao feature). Dokumentovano za kasnije. |
+| R-6 ostaci konverzacija po brisanju naloga | ⚠️ OSTAJE | Iz koda nije crash (red se renderuje kao `null`). Nije menjano. |
+| R-7 unread indikator poruka | ✅ POPRAVLJENO | `conversation-list.tsx` sad računa `hasUnread` iz `lastReadAt` + sender; dot + bold ime/preview. Verifikovano. |
+| R-8 validacija datuma događaja | ✅ POPRAVLJENO | `eventSchema` dobio `.refine` (početak u budućnosti; kraj posle početka). Verifikovano (logika). |
+| R-9 admin unban sebe | ⚠️ OSTAJE | Praktično nedostižno; nije menjano. |
+
+### Bonus popravka (nađeno tokom rada)
+| ID | Status | Nalaz |
+|----|:-:|-------|
+| B-1 `/bendovi` umesto `/bend` | ✅ POPRAVLJENO | Notifikacije za pozivnice (`BAND_INVITE`/`BAND_ACCEPTED`) su vodile na nepostojeću `/bendovi/...` rutu (404). `revalidatePath` takođe pogrešan. Zamenjeno `/bendovi`→`/bend` u `band-invite.ts` i `band.ts`. |
 
 ### Bonus (usput potvrđeno da RADI)
 | ID | Status | Nalaz |

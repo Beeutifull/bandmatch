@@ -37,7 +37,7 @@ export async function getSavedProfiles() {
   if (!session?.user) return [];
 
   return db.savedProfile.findMany({
-    where: { saverId: session.user.id },
+    where: { saverId: session.user.id, saved: { bannedAt: null } },
     include: {
       saved: {
         include: {

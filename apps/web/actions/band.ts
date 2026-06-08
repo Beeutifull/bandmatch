@@ -44,7 +44,7 @@ export async function createBand(data: BandInput) {
     },
   });
 
-  revalidatePath("/bendovi");
+  revalidatePath("/bend");
   return { success: true, bandId: band.id };
 }
 
@@ -90,8 +90,8 @@ export async function updateBand(bandId: string, data: BandInput) {
     }),
   ]);
 
-  revalidatePath("/bendovi");
-  revalidatePath(`/bendovi/${bandId}`);
+  revalidatePath("/bend");
+  revalidatePath(`/bend/${bandId}`);
   return { success: true };
 }
 
@@ -111,7 +111,7 @@ export async function deleteBand(bandId: string) {
 
   await db.band.delete({ where: { id: bandId } });
 
-  revalidatePath("/bendovi");
+  revalidatePath("/bend");
   return { success: true };
 }
 
@@ -137,8 +137,8 @@ export async function removeMember(bandId: string, userId: string) {
     where: { bandId_userId: { bandId, userId } },
   });
 
-  revalidatePath("/bendovi");
-  revalidatePath(`/bendovi/${bandId}`);
+  revalidatePath("/bend");
+  revalidatePath(`/bend/${bandId}`);
   return { success: true };
 }
 

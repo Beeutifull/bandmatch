@@ -25,9 +25,13 @@ const RSVP_OPTIONS = [
 export function RSVPButtons({
   eventId,
   currentStatus,
+  disabled = false,
+  disabledReason,
 }: {
   eventId: string;
   currentStatus: string | null;
+  disabled?: boolean;
+  disabledReason?: string;
 }) {
   const [isPending, startTransition] = useTransition();
 
@@ -41,21 +45,26 @@ export function RSVPButtons({
   }
 
   return (
-    <div className="flex gap-2 flex-wrap">
-      {RSVP_OPTIONS.map((opt) => (
-        <button
-          key={opt.status}
-          onClick={() => handleRSVP(opt.status)}
-          disabled={isPending}
-          className={`inline-flex items-center justify-center rounded-xl px-5 py-2.5 text-sm transition-all ${opt.base} ${
-            currentStatus === opt.status
-              ? "ring-2 ring-offset-2 ring-offset-background ring-primary"
-              : "hover:opacity-80"
-          } disabled:opacity-50 disabled:pointer-events-none`}
-        >
-          {opt.label}
-        </button>
-      ))}
+    <div className="space-y-2">
+      <div className="flex gap-2 flex-wrap">
+        {RSVP_OPTIONS.map((opt) => (
+          <button
+            key={opt.status}
+            onClick={() => handleRSVP(opt.status)}
+            disabled={isPending || disabled}
+            className={`inline-flex items-center justify-center rounded-xl px-5 py-2.5 text-sm transition-all ${opt.base} ${
+              currentStatus === opt.status
+                ? "ring-2 ring-offset-2 ring-offset-background ring-primary"
+                : "hover:opacity-80"
+            } disabled:opacity-50 disabled:pointer-events-none`}
+          >
+            {opt.label}
+          </button>
+        ))}
+      </div>
+      {disabled && disabledReason && (
+        <p className="text-sm text-muted-foreground">{disabledReason}</p>
+      )}
     </div>
   );
 }
