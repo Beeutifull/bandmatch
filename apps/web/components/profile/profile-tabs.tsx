@@ -181,7 +181,7 @@ export function ProfileTabs({
   return (
     <div>
       {/* ═══ TAB BAR — underline style ═══ */}
-      <div className="flex gap-1 border-b border-white/10 mb-6 overflow-x-auto scrollbar-none">
+      <div className="flex gap-1 border-b border-border mb-6 overflow-x-auto scrollbar-none">
         {tabs
           .filter((t) => t.show)
           .map((tab) => (
@@ -217,7 +217,7 @@ export function ProfileTabs({
               {facts.map((f) => (
                 <div
                   key={f.label}
-                  className="relative overflow-hidden rounded-xl bg-card border border-border p-4"
+                  className="relative overflow-hidden rounded-xl bg-gradient-to-br from-foreground/[0.08] to-foreground/[0.02] backdrop-blur-xl border border-border p-4"
                 >
                   {/* Left accent bar */}
                   <div className={`absolute left-0 top-3 bottom-3 w-[3px] rounded-full ${f.bar}`} />
@@ -239,7 +239,7 @@ export function ProfileTabs({
 
           {/* Tražim + Dostupnost */}
           {(profile.lookingFor.length > 0 || profile.availableDays.length > 0) && (
-            <div className="rounded-xl bg-card border border-border p-6">
+            <div className="rounded-xl bg-gradient-to-br from-foreground/[0.08] to-foreground/[0.02] backdrop-blur-xl border border-border p-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 {profile.lookingFor.length > 0 && (
                   <div>
@@ -286,7 +286,7 @@ export function ProfileTabs({
 
           {/* Uticaji */}
           {profile.influences && (
-            <div className="rounded-xl bg-card border border-border p-6">
+            <div className="rounded-xl bg-gradient-to-br from-foreground/[0.08] to-foreground/[0.02] backdrop-blur-xl border border-border p-6">
               <div className="flex items-center gap-2 mb-3">
                 <Headphones className="h-4 w-4 text-primary" />
                 <p className="text-sm uppercase tracking-[0.15em] text-muted-foreground/70">
@@ -311,7 +311,7 @@ export function ProfileTabs({
       {activeTab === "mediji" && (
         <div className="space-y-6">
           {media.length === 0 ? (
-            <div className="rounded-xl bg-card border border-border p-16 text-center">
+            <div className="rounded-xl bg-gradient-to-br from-foreground/[0.08] to-foreground/[0.02] backdrop-blur-xl border border-border p-16 text-center">
               <Music className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
               <p className="text-muted-foreground">Nema snimaka za prikaz.</p>
             </div>
@@ -319,7 +319,7 @@ export function ProfileTabs({
             <>
               <MediaShowcase media={media} ownerId={userId} viewerId={viewerId} />
               {media.some((m) => m.type === "AUDIO") && (
-                <div className="rounded-xl bg-card border border-border p-6">
+                <div className="rounded-xl bg-gradient-to-br from-foreground/[0.08] to-foreground/[0.02] backdrop-blur-xl border border-border p-6">
                   <h2 className="text-sm uppercase tracking-[0.15em] text-muted-foreground/70 mb-4">
                     Audio snimci
                   </h2>
@@ -340,7 +340,7 @@ export function ProfileTabs({
       {activeTab === "oprema" && hasEquipmentOrContact && (
         <div className="space-y-5">
           {equipmentItems.length > 0 && (
-            <div className="rounded-xl bg-card border border-border p-6">
+            <div className="rounded-xl bg-gradient-to-br from-foreground/[0.08] to-foreground/[0.02] backdrop-blur-xl border border-border p-6">
               <div className="flex items-center gap-2 mb-5">
                 <Package className="h-4 w-4 text-primary" />
                 <h2 className="text-sm uppercase tracking-[0.15em] text-muted-foreground/70">
@@ -367,7 +367,7 @@ export function ProfileTabs({
           )}
 
           {isLoggedIn && hasContactInfo && (
-            <div className="rounded-xl bg-card border border-border p-6">
+            <div className="rounded-xl bg-gradient-to-br from-foreground/[0.08] to-foreground/[0.02] backdrop-blur-xl border border-border p-6">
               <h2 className="text-sm uppercase tracking-[0.15em] text-muted-foreground/70 mb-5">
                 Kontakt i linkovi
               </h2>
@@ -446,7 +446,7 @@ export function ProfileTabs({
       {activeTab === "recenzije" && hasReviewContent && (
         <div className="space-y-5">
           {reviews.length > 0 && (
-            <div className="rounded-xl bg-card border border-border p-6">
+            <div className="rounded-xl bg-gradient-to-br from-foreground/[0.08] to-foreground/[0.02] backdrop-blur-xl border border-border p-6">
               <h2 className="text-sm uppercase tracking-[0.15em] text-muted-foreground/70 mb-6">
                 Recenzije ({reviews.length})
               </h2>

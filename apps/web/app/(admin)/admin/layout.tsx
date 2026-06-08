@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ReactNode } from "react";
 import { ChartBarBig, FileWarning, Shield, Users, ScrollText } from "lucide-react";
+import { GlassBackdrop } from "@/components/shared/glass-backdrop";
 import { requireAdmin } from "@/lib/admin";
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
@@ -24,7 +25,10 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           </Link>
         </div>
       </aside>
-      <main className="flex-1 p-6">{children}</main>
+      <main className="flex-1 p-6 relative isolate">
+        <GlassBackdrop />
+        {children}
+      </main>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { Bookmark, Search } from "lucide-react";
 import Link from "next/link";
 import { getSavedProfiles } from "@/actions/saved";
+import { GlassBackdrop } from "@/components/shared/glass-backdrop";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -9,7 +10,8 @@ export default async function SavedPage() {
   const savedProfiles = await getSavedProfiles();
 
   return (
-    <div className="space-y-6">
+    <div className="relative isolate space-y-6">
+      <GlassBackdrop />
       <h1 className="text-2xl font-bold">Sačuvano</h1>
       {savedProfiles.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 space-y-4">
@@ -33,7 +35,7 @@ export default async function SavedPage() {
             return (
               <div
                 key={user.id}
-                className="bg-card border border-border rounded-2xl p-4 transition-colors hover:border-primary/40"
+                className="bg-gradient-to-br from-foreground/[0.08] to-foreground/[0.02] backdrop-blur-xl border border-border rounded-2xl p-4 transition-all duration-200 hover:border-[#88cb10]/50 hover:-translate-y-0.5 hover:shadow-[0_12px_40px_-14px_rgba(136,203,16,0.3)]"
               >
                 <div className="flex items-center gap-3">
                   <UserAvatar

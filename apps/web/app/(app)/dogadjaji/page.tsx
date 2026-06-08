@@ -1,6 +1,7 @@
 import { Filter, Plus } from "lucide-react";
 import Link from "next/link";
 import { getEvents } from "@/actions/events";
+import { GlassBackdrop } from "@/components/shared/glass-backdrop";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -62,7 +63,8 @@ export default async function EventsPage({
   const events = await getEvents({ city, type });
 
   return (
-    <div className="space-y-6">
+    <div className="relative isolate space-y-6">
+      <GlassBackdrop />
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">Događaji</h1>
         <Link
@@ -128,7 +130,7 @@ export default async function EventsPage({
           {events.map((event) => (
             <Link key={event.id} href={`/dogadjaji/${event.id}`}>
               <div
-                className={`bg-card border border-border rounded-2xl border-l-4 ${EVENT_TYPE_BORDER_COLORS[event.type] || ""} hover:shadow-md transition-shadow h-full p-5 space-y-3`}
+                className={`bg-gradient-to-br from-foreground/[0.08] to-foreground/[0.02] backdrop-blur-xl border border-border rounded-2xl border-l-4 ${EVENT_TYPE_BORDER_COLORS[event.type] || ""} transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_40px_-14px_rgba(136,203,16,0.3)] h-full p-5 space-y-3`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <h2 className="font-semibold text-lg leading-tight">{event.title}</h2>

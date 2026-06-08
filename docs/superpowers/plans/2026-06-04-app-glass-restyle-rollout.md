@@ -1,6 +1,6 @@
 # App „glass" restyle rollout
 
-**Pokrenuto:** 4. jun 2026. · **Status:** Dashboard ZAVRŠEN, ostale strane TODO.
+**Pokrenuto:** 4. jun 2026. · **Status:** ZAVRŠEN (8. jun 2026.) — sve app strane + admin prešle na glass, verifikovano u light i dark.
 
 Cilj: preneti landing „jezik" (glass kartice, suptilna grid+glow pozadina, gradijent akcenti) na ceo app — stranicu po stranicu, da app deluje živo kao landing. Radi se **scoped, jedna po jedna strana**, uz potvrdu izgleda pre prelaska na sledeću.
 
@@ -21,15 +21,21 @@ App ima **light i dark** temu (landing je samo dark). **Nikad ne hardkoduj `whit
 ## Šablon za deljene komponente
 Ako komponenta koristi na više strana (npr. `MusicianCard` → dashboard + pretraga), dodaj `variant?: "default" | "glass"` i pali glass samo tamo gde želiš — da ne pokvariš druge upotrebe.
 
-## TODO — preostale strane (prioritet ~ od najčešćih)
-- [ ] `/pretraga` — rezultati (MusicianCard već ima glass varijantu; uključiti + grid/glow)
-- [ ] `/poruke` (+ `/poruke/[id]`)
-- [ ] `/dogadjaji` (+ `/novi`, `/[id]`)
-- [ ] `/bend` (+ `/novi`, `/[id]`, `/[id]/upravljanje`, `/pozivnice`)
-- [ ] `/profil/[id]` (+ `/profil/izmeni`)
-- [ ] `/sacuvano`
-- [ ] `/podesavanja`
-- [ ] `(admin)/admin` (+ `/korisnici`, `/prijave`) — niži prioritet
-- [ ] Razmotriti: `/onboarding` (wizard), auth strane (`prijava`/`registracija`/…), `/skola/[slug]` (javna)
+## ✅ Završene strane
+- [x] `/pretraga` — MusicianCard/BandCard glass + grid/glow (FilterBar = definisani panel `bg-card/80`).
+- [x] `/dogadjaji` (+ `/novi`, `/[id]`) — glass event kartice sa zadržanim tip-borderom.
+- [x] `/poruke` (+ `/poruke/[id]`) — backdrop + definisani-glass paneli (chat traži čitljivost).
+- [x] `/bend` (+ `/novi`, `/[id]`, `/[id]/upravljanje`, `/pozivnice`) — glass kartice/paneli; forme (BandForm) ostaju definisane.
+- [x] `/profil/[id]` (+ `match-card`, `profile-tabs`) — glass hero + top-level paneli; ugnježdene stavke definisane; popravljeni hardkodovani `white/...`.
+- [x] `/profil/izmeni` — backdrop; MusicianForm sekcije ostaju definisane (forma).
+- [x] `/sacuvano` — glass kartice.
+- [x] `/podesavanja` — backdrop; Card sekcije ostaju definisane (forme).
+- [x] `(admin)/admin` (+ `/korisnici`, `/prijave`, `/audit`) — `GlassBackdrop` na nivou admin layout-a (`<main relative isolate>`) + glass stat-kartice; tabele/liste definisane.
 
-Napomena: razmisliti o izdvajanju zajedničkih delova (grid+glow pozadina, GLASS_CARD klasa) u reusable helper/komponentu da se ne kopira po stranama.
+**Princip surface-a:** sadržajne kartice → pun glass; kontrole/forme → definisani panel (`bg-card/80 backdrop-blur-xl` ili plain `bg-card`) radi jasnoće.
+
+## Reusable
+`GlassBackdrop` ([`glass-backdrop.tsx`](../../../apps/web/components/shared/glass-backdrop.tsx)) — grid+glow pozadina sa negativnim insetom; ide kao prvi child u `relative isolate` kontejner. Za centrirane (`max-w-*`) strane: `relative isolate` spolja (full-bleed backdrop) + uži sadržaj unutra.
+
+## Razmotriti kasnije (van app shell-a)
+- [ ] `/onboarding` (wizard), auth strane (`prijava`/`registracija`/…), `/skola/[slug]` (javna)

@@ -18,7 +18,7 @@ export default async function AdminDashboardPage() {
 
 function StatCard({ label, value }: { label: string; value: number }) {
   return (
-    <Card>
+    <Card className="bg-gradient-to-br from-foreground/[0.08] to-foreground/[0.02] backdrop-blur-xl border-border">
       <CardHeader className="pb-2">
         <CardTitle className="text-sm text-muted-foreground font-normal">{label}</CardTitle>
       </CardHeader>

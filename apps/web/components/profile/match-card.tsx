@@ -28,7 +28,7 @@ const FACTORS: {
 export function MatchCard({ score, breakdown }: MatchCardProps) {
   const rounded = Math.round(score);
   return (
-    <div className="rounded-2xl bg-card border border-border p-5 md:p-6">
+    <div className="rounded-2xl bg-gradient-to-br from-foreground/[0.08] to-foreground/[0.02] backdrop-blur-xl border border-border p-5 md:p-6">
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
           <Star className="h-4 w-4 text-primary" />

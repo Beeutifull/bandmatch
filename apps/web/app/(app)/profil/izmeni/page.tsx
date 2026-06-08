@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getGenres, getInstruments, getMyProfile } from "@/actions/profile";
 import { MediaShowcaseEditor } from "@/components/profile/media-showcase-editor";
 import { MusicianForm } from "@/components/profile/musician-form";
+import { GlassBackdrop } from "@/components/shared/glass-backdrop";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 
@@ -34,7 +35,8 @@ export default async function EditProfilePage() {
   const images = allMedia.filter((m) => m.type === "IMAGE").map(mapItem);
 
   return (
-    <div className="space-y-6">
+    <div className="relative isolate space-y-6">
+      <GlassBackdrop />
       <h1 className="text-2xl font-bold">
         {profile?.musicianProfile ? "Izmeni profil" : "Napravi profil"}
       </h1>

@@ -5,6 +5,7 @@ import { getBand } from "@/actions/band";
 import { getGenres, getInstruments } from "@/actions/profile";
 import { BandForm } from "@/components/band/band-form";
 import { MemberList } from "@/components/band/member-list";
+import { GlassBackdrop } from "@/components/shared/glass-backdrop";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { DeleteBandButton } from "./delete-band-button";
@@ -55,7 +56,9 @@ export default async function BandManagePage({ params }: { params: Promise<{ id:
   };
 
   return (
-    <div className="max-w-3xl mx-auto space-y-8 pb-12">
+    <div className="relative isolate">
+      <GlassBackdrop />
+      <div className="max-w-3xl mx-auto space-y-8 pb-12">
       <div className="flex items-center gap-2">
         <Link href={`/bend/${id}`} className="text-sm text-muted-foreground hover:text-primary">
           {band.name}
@@ -75,7 +78,7 @@ export default async function BandManagePage({ params }: { params: Promise<{ id:
       </section>
 
       {/* Members */}
-      <section className="bg-card border border-border rounded-2xl p-6 space-y-4">
+      <section className="bg-gradient-to-br from-foreground/[0.08] to-foreground/[0.02] backdrop-blur-xl border border-border rounded-2xl p-6 space-y-4">
         <h2 className="text-lg font-semibold flex items-center gap-2">
           <Users className="h-4 w-4" />
           Clanovi ({band.members.length})
@@ -89,7 +92,7 @@ export default async function BandManagePage({ params }: { params: Promise<{ id:
       </section>
 
       {/* Pending invites */}
-      <section className="bg-card border border-border rounded-2xl p-6 space-y-4">
+      <section className="bg-gradient-to-br from-foreground/[0.08] to-foreground/[0.02] backdrop-blur-xl border border-border rounded-2xl p-6 space-y-4">
         <h2 className="text-lg font-semibold flex items-center gap-2">
           <Mail className="h-4 w-4" />
           Poslate pozivnice ({pendingInvites.length})
@@ -120,13 +123,14 @@ export default async function BandManagePage({ params }: { params: Promise<{ id:
       </section>
 
       {/* Delete band */}
-      <section className="bg-card border border-destructive/30 rounded-2xl p-6 space-y-4">
+      <section className="bg-gradient-to-br from-destructive/[0.06] to-foreground/[0.02] backdrop-blur-xl border border-destructive/30 rounded-2xl p-6 space-y-4">
         <h2 className="text-lg font-semibold text-destructive">Opasna zona</h2>
         <p className="text-sm text-muted-foreground">
           Brisanje benda je trajno i ne moze se ponistiti. Svi clanovi ce biti uklonjeni.
         </p>
         <DeleteBandButton bandId={id} bandName={band.name} />
       </section>
+      </div>
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getConversations, getMessages } from "@/actions/messages";
 import { ChatWindow } from "@/components/messaging/chat-window";
 import { ConversationList } from "@/components/messaging/conversation-list";
+import { GlassBackdrop } from "@/components/shared/glass-backdrop";
 import { auth } from "@/lib/auth";
 
 export default async function ConversationPage({ params }: { params: Promise<{ id: string }> }) {
@@ -16,12 +17,13 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
   const otherUser = currentConv?.participants.find((p) => p.user.id !== session.user.id)?.user;
 
   return (
-    <div className="h-[calc(100vh-5rem)]">
+    <div className="relative isolate h-[calc(100vh-5rem)]">
+      <GlassBackdrop />
       <div className="grid h-full md:grid-cols-[300px_1fr] gap-4">
-        <div className="hidden md:block bg-card border border-border rounded-2xl p-2 overflow-y-auto">
+        <div className="hidden md:block bg-card/80 backdrop-blur-xl border border-border rounded-2xl p-2 overflow-y-auto">
           <ConversationList conversations={conversations} currentUserId={session.user.id} />
         </div>
-        <div className="flex flex-col bg-card border border-border rounded-2xl overflow-hidden">
+        <div className="flex flex-col bg-card/80 backdrop-blur-xl border border-border rounded-2xl overflow-hidden">
           {/* Chat header */}
           <div className="border-b border-border p-4 flex items-center gap-3">
             <div className="flex items-center gap-2">

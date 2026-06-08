@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { GlassBackdrop } from "@/components/shared/glass-backdrop";
 import { Separator } from "@/components/ui/separator";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -26,7 +27,8 @@ export default async function PodesavanjaPage() {
   const isCredentials = !!user.passwordHash;
 
   return (
-    <div className="space-y-6">
+    <div className="relative isolate space-y-6">
+      <GlassBackdrop />
       <div>
         <h1 className="text-3xl font-bold">Podešavanja</h1>
         <p className="text-muted-foreground mt-1">Upravljaj svojim nalogom i preferencijama.</p>

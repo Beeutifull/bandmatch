@@ -1,6 +1,7 @@
 import { Music, Plus, Shield, Users } from "lucide-react";
 import Link from "next/link";
 import { getMyBands } from "@/actions/band";
+import { GlassBackdrop } from "@/components/shared/glass-backdrop";
 import { auth } from "@/lib/auth";
 
 export default async function MyBandsPage() {
@@ -8,7 +9,8 @@ export default async function MyBandsPage() {
   const bands = await getMyBands();
 
   return (
-    <div className="space-y-6">
+    <div className="relative isolate space-y-6">
+      <GlassBackdrop />
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">Moji bendovi</h1>
         <Link
@@ -34,8 +36,8 @@ export default async function MyBandsPage() {
             const isAdmin = currentMember?.role === "ADMIN";
 
             return (
-              <Link key={band.id} href={`/bend/${band.id}`}>
-                <div className="bg-card border border-border rounded-2xl hover:shadow-md transition-shadow h-full p-5 space-y-3">
+              <Link key={band.id} href={`/bend/${band.id}`} className="group block h-full">
+                <div className="bg-gradient-to-br from-foreground/[0.08] to-foreground/[0.02] backdrop-blur-xl border border-border rounded-2xl transition-all duration-200 hover:border-[#88cb10]/50 hover:-translate-y-0.5 hover:shadow-[0_12px_40px_-14px_rgba(136,203,16,0.3)] h-full p-5 space-y-3">
                   <div className="flex items-start justify-between gap-2">
                     <h2 className="font-semibold text-lg leading-tight">{band.name}</h2>
                     <span

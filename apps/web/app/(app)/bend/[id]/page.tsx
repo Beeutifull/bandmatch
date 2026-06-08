@@ -11,6 +11,7 @@ import {
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getBand } from "@/actions/band";
+import { GlassBackdrop } from "@/components/shared/glass-backdrop";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { Button } from "@/components/ui/button";
 import { auth } from "@/lib/auth";
@@ -32,7 +33,8 @@ export default async function BandProfilePage({ params }: { params: Promise<{ id
   const adminMember = band.members.find((m) => m.role === "ADMIN");
 
   return (
-    <div className="space-y-6 pb-12">
+    <div className="relative isolate space-y-6 pb-12">
+      <GlassBackdrop />
       <Link
         href="/bend"
         className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary mb-4"
@@ -41,7 +43,7 @@ export default async function BandProfilePage({ params }: { params: Promise<{ id
       </Link>
 
       {/* Header with gradient banner */}
-      <div className="bg-card border border-border rounded-2xl overflow-hidden">
+      <div className="bg-gradient-to-br from-foreground/[0.08] to-foreground/[0.02] backdrop-blur-xl border border-border rounded-2xl overflow-hidden">
         {/* Gradient banner */}
         <div className="h-[120px] bg-gradient-to-br from-primary/80 via-primary to-primary/60 relative flex items-end p-6">
           <div className="flex items-center gap-3">
@@ -114,7 +116,7 @@ export default async function BandProfilePage({ params }: { params: Promise<{ id
 
       {/* Bio */}
       {band.bio && (
-        <div className="bg-card border border-border rounded-2xl p-6">
+        <div className="bg-gradient-to-br from-foreground/[0.08] to-foreground/[0.02] backdrop-blur-xl border border-border rounded-2xl p-6">
           <h2 className="text-lg font-semibold mb-3 flex items-center gap-2">
             <Music className="h-4 w-4" /> O bendu
           </h2>
@@ -124,7 +126,7 @@ export default async function BandProfilePage({ params }: { params: Promise<{ id
 
       {/* Rehearsal / Gigs / Repertoire */}
       {(band.rehearsalFreq || band.hasGigs || band.repertoireDesc) && (
-        <div className="bg-card border border-border rounded-2xl p-6 space-y-3">
+        <div className="bg-gradient-to-br from-foreground/[0.08] to-foreground/[0.02] backdrop-blur-xl border border-border rounded-2xl p-6 space-y-3">
           <h2 className="text-lg font-semibold mb-3">Detalji</h2>
           {band.rehearsalFreq && (
             <p className="text-sm">
@@ -150,7 +152,7 @@ export default async function BandProfilePage({ params }: { params: Promise<{ id
       )}
 
       {/* Members */}
-      <div className="bg-card border border-border rounded-2xl p-6">
+      <div className="bg-gradient-to-br from-foreground/[0.08] to-foreground/[0.02] backdrop-blur-xl border border-border rounded-2xl p-6">
         <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
           <Users className="h-4 w-4" /> Clanovi ({band.members.length})
         </h2>
@@ -190,7 +192,7 @@ export default async function BandProfilePage({ params }: { params: Promise<{ id
 
       {/* Instrument needs */}
       {band.instrumentNeeds.length > 0 && (
-        <div className="bg-card border border-border rounded-2xl p-6">
+        <div className="bg-gradient-to-br from-foreground/[0.08] to-foreground/[0.02] backdrop-blur-xl border border-border rounded-2xl p-6">
           <h2 className="text-lg font-semibold mb-4">Sta trazimo</h2>
           <div className="space-y-3">
             {band.instrumentNeeds.map((need) => {

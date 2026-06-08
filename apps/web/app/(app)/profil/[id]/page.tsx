@@ -16,6 +16,7 @@ import { MatchCard } from "@/components/profile/match-card";
 import { ProfileTabs } from "@/components/profile/profile-tabs";
 import { ReportButton } from "@/components/profile/report-button";
 import { SaveButton } from "@/components/profile/save-button";
+import { GlassBackdrop } from "@/components/shared/glass-backdrop";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { Button } from "@/components/ui/button";
 import { auth } from "@/lib/auth";
@@ -62,7 +63,8 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
   const age = calculateAge(user.birthYear);
 
   return (
-    <div className="space-y-4 pb-12">
+    <div className="relative isolate space-y-4 pb-12">
+      <GlassBackdrop />
       <Link
         href="/pretraga"
         className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
@@ -71,7 +73,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
       </Link>
 
       {/* ═══════════════ HERO ═══════════════ */}
-      <div className="rounded-2xl bg-card border border-border p-6 md:p-8">
+      <div className="rounded-2xl bg-gradient-to-br from-foreground/[0.08] to-foreground/[0.02] backdrop-blur-xl border border-border p-6 md:p-8">
         <div className="flex flex-col sm:flex-row gap-6">
           {/* Avatar */}
           <div className="relative shrink-0">
@@ -138,7 +140,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
                       className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-[13px] font-medium ${
                         mi.isPrimary
                           ? "bg-primary text-primary-foreground shadow-sm shadow-primary/20"
-                          : "bg-card text-foreground/80"
+                          : "bg-foreground/[0.06] text-foreground/80 border border-border"
                       }`}
                     >
                       {mi.isPrimary && <Star className="h-3 w-3 fill-current" />}
@@ -163,7 +165,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
               {/* Actions — desktop */}
               <div className="hidden sm:flex items-center gap-2 shrink-0">
                 {isOwnProfile && (
-                  <Button asChild variant="outline" className="border-white/10 hover:bg-white/5">
+                  <Button asChild variant="outline" className="border-border hover:bg-foreground/5">
                     <Link href="/profil/izmeni">
                       <Pencil className="h-4 w-4 mr-1.5" />
                       Izmeni profil
@@ -189,7 +191,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
             {/* Mobile actions */}
             <div className="flex sm:hidden items-center gap-2 mt-4">
               {isOwnProfile && (
-                <Button asChild variant="outline" className="flex-1 border-white/10">
+                <Button asChild variant="outline" className="flex-1 border-border">
                   <Link href="/profil/izmeni">
                     <Pencil className="h-4 w-4 mr-1.5" />
                     Izmeni profil

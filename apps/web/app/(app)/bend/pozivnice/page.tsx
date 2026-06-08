@@ -2,27 +2,30 @@ import { Mail, Users } from "lucide-react";
 import { getPendingInvites } from "@/actions/band-invite";
 import { getInstruments } from "@/actions/profile";
 import { InviteResponse } from "@/components/band/invite-response";
+import { GlassBackdrop } from "@/components/shared/glass-backdrop";
 import { UserAvatar } from "@/components/shared/user-avatar";
 
 export default async function PendingInvitesPage() {
   const [invites, instruments] = await Promise.all([getPendingInvites(), getInstruments()]);
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6 pb-12">
+    <div className="relative isolate">
+      <GlassBackdrop />
+      <div className="max-w-2xl mx-auto space-y-6 pb-12">
       <h1 className="text-2xl font-bold flex items-center gap-2">
         <Mail className="h-6 w-6" />
         Pozivnice
       </h1>
 
       {invites.length === 0 ? (
-        <div className="bg-card border border-border rounded-2xl p-12 text-center">
+        <div className="bg-gradient-to-br from-foreground/[0.08] to-foreground/[0.02] backdrop-blur-xl border border-border rounded-2xl p-12 text-center">
           <Mail className="h-10 w-10 text-muted-foreground mx-auto mb-3" />
           <p className="text-muted-foreground">Nemas pozivnica</p>
         </div>
       ) : (
         <div className="space-y-4">
           {invites.map((invite) => (
-            <div key={invite.id} className="bg-card border border-border rounded-2xl p-6 space-y-4">
+            <div key={invite.id} className="bg-gradient-to-br from-foreground/[0.08] to-foreground/[0.02] backdrop-blur-xl border border-border rounded-2xl p-6 space-y-4">
               {/* Band info */}
               <div className="space-y-2">
                 <h2 className="text-lg font-semibold">{invite.band.name}</h2>
@@ -73,6 +76,7 @@ export default async function PendingInvitesPage() {
           ))}
         </div>
       )}
+      </div>
     </div>
   );
 }
