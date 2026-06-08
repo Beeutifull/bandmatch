@@ -79,7 +79,7 @@ export function FilterBar({ genres, instruments }: FilterBarProps) {
   }
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-5 space-y-5">
+    <div className="rounded-2xl border border-border bg-card/80 backdrop-blur-xl p-5 space-y-5">
       {/* Search input - larger with icon */}
       <div className="relative">
         <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />

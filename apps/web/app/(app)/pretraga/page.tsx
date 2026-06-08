@@ -3,6 +3,7 @@ import { getGenres, getInstruments } from "@/actions/profile";
 import { searchBands, searchMusicians } from "@/actions/search";
 import { FilterBar } from "@/components/search/filter-bar";
 import { SearchTabs } from "@/components/search/search-tabs";
+import { GlassBackdrop } from "@/components/shared/glass-backdrop";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getMusicianMatchesBatch } from "@/lib/matching";
@@ -57,7 +58,8 @@ export default async function SearchPage({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="relative isolate space-y-6">
+      <GlassBackdrop />
       <Suspense>
         <FilterBar genres={genres} instruments={instruments} />
       </Suspense>

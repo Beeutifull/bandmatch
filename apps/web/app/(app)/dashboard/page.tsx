@@ -6,6 +6,7 @@ import { getPendingInvites } from "@/actions/band-invite";
 import { getUpcomingEventsInCity } from "@/actions/events";
 import { InboxStrip } from "@/components/dashboard/inbox-strip";
 import { MusicianCard } from "@/components/profile/musician-card";
+import { GlassBackdrop } from "@/components/shared/glass-backdrop";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getRecommendedMusicians } from "@/lib/matching";
@@ -124,27 +125,7 @@ export default async function DashboardPage() {
 
   return (
     <div className="relative isolate space-y-10 pb-12">
-      {/* Full-bleed decorative backdrop (landing language). Negative insets cancel the
-          (app) layout padding so it spans the whole main area — no visible box edges. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -top-4 -left-4 -right-4 sm:-left-6 sm:-right-6 lg:-left-10 lg:-right-10 h-[680px] -z-10"
-        style={{
-          background:
-            "radial-gradient(55% 90% at 18% 0%, rgba(136,203,16,0.10), transparent 70%), radial-gradient(50% 90% at 82% 0%, rgba(195,111,239,0.12), transparent 70%)",
-        }}
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -top-4 -left-4 -right-4 sm:-left-6 sm:-right-6 lg:-left-10 lg:-right-10 h-[680px] -z-10"
-        style={{
-          backgroundImage:
-            "linear-gradient(to right, rgba(130,130,160,0.09) 1px, transparent 1px), linear-gradient(to bottom, rgba(130,130,160,0.09) 1px, transparent 1px)",
-          backgroundSize: "44px 44px",
-          maskImage: "linear-gradient(to bottom, #000 0%, #000 28%, transparent 100%)",
-          WebkitMaskImage: "linear-gradient(to bottom, #000 0%, #000 28%, transparent 100%)",
-        }}
-      />
+      <GlassBackdrop />
 
       {/* Welcome */}
       <div>

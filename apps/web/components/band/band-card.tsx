@@ -14,8 +14,8 @@ interface BandCardProps {
 
 export function BandCard({ id, name, city, memberCount, genres, instrumentNeeds }: BandCardProps) {
   return (
-    <Link href={`/bend/${id}`}>
-      <div className="bg-card border border-border rounded-2xl p-4 space-y-3 transition-colors hover:border-primary/40">
+    <Link href={`/bend/${id}`} className="group block h-full">
+      <div className="h-full bg-gradient-to-br from-foreground/[0.08] to-foreground/[0.02] backdrop-blur-xl border border-border rounded-2xl p-4 space-y-3 transition-all duration-200 hover:border-[#88cb10]/50 hover:-translate-y-0.5 hover:shadow-[0_12px_40px_-14px_rgba(136,203,16,0.3)]">
         <div className="flex items-center gap-3">
           <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center text-white font-bold text-lg">
             {name.charAt(0)}
