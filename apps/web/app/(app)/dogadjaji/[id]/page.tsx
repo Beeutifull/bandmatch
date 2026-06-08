@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getEventById } from "@/actions/events";
 import { ReportButton } from "@/components/profile/report-button";
+import { GlassBackdrop } from "@/components/shared/glass-backdrop";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { auth } from "@/lib/auth";
 import { DeleteEventButton } from "./delete-button";
@@ -60,7 +61,9 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
   const notGoing = event.rsvps.filter((r) => r.status === "NOT_GOING");
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
+    <div className="relative isolate">
+      <GlassBackdrop />
+      <div className="max-w-3xl mx-auto space-y-6">
       {/* Cancellation banner */}
       {event.cancelledAt ? (
         <div className="bg-red-500/10 border border-red-500/30 text-red-700 dark:text-red-400 rounded-md p-3 mb-4">
@@ -76,7 +79,7 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
       ) : null}
 
       {/* Main Event Card */}
-      <div className="bg-card border border-border rounded-2xl overflow-hidden">
+      <div className="bg-gradient-to-br from-foreground/[0.08] to-foreground/[0.02] backdrop-blur-xl border border-border rounded-2xl overflow-hidden">
         <div className="p-6 space-y-5">
           <div className="flex items-start justify-between gap-4">
             <div className="space-y-2">
@@ -135,13 +138,13 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
       </div>
 
       {/* RSVP Section */}
-      <div className="bg-card border border-border rounded-2xl p-6 space-y-4">
+      <div className="bg-gradient-to-br from-foreground/[0.08] to-foreground/[0.02] backdrop-blur-xl border border-border rounded-2xl p-6 space-y-4">
         <h2 className="text-lg font-semibold">Prijavite se</h2>
         <RSVPButtons eventId={event.id} currentStatus={currentRSVP?.status || null} />
       </div>
 
       {/* Attendees */}
-      <div className="bg-card border border-border rounded-2xl p-6 space-y-4">
+      <div className="bg-gradient-to-br from-foreground/[0.08] to-foreground/[0.02] backdrop-blur-xl border border-border rounded-2xl p-6 space-y-4">
         <h2 className="text-lg font-semibold">Učesnici</h2>
         <div className="space-y-4">
           {[
@@ -179,6 +182,7 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
             <p className="text-muted-foreground text-sm">Još nema prijava.</p>
           )}
         </div>
+      </div>
       </div>
     </div>
   );

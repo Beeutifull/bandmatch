@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { createEvent } from "@/actions/events";
+import { GlassBackdrop } from "@/components/shared/glass-backdrop";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -57,7 +58,9 @@ export default function NewEventPage() {
   }
 
   return (
-    <div className="max-w-3xl mx-auto">
+    <div className="relative isolate">
+      <GlassBackdrop />
+      <div className="max-w-3xl mx-auto">
       <div className="bg-card border border-border rounded-2xl overflow-hidden">
         <div className="p-6 border-b border-border">
           <h1 className="text-xl font-bold">Kreiraj događaj</h1>
@@ -175,6 +178,7 @@ export default function NewEventPage() {
             </button>
           </form>
         </div>
+      </div>
       </div>
     </div>
   );
