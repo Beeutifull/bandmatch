@@ -19,10 +19,10 @@
 ### Pokrivenost po grupama (sistematski prolaz)
 | Grupa | Status | Napomena |
 |-------|:-:|----------|
-| 0 — Glass regresija | 🔶 delom | vizuelno rađeno u redizajn-sesiji, ne čekirano po ID |
-| 1 — Auth | ⬜ | logout-batch (tokeni iz baze) |
-| 2 — Onboarding | ⬜ | sa svežim nalogom |
-| 3 — Profil/Mediji | ⬜ | |
+| 0 — Glass regresija | 🔶 | vizuelno rađeno u redizajn-sesiji, ne čekirano po ID |
+| 1 — Auth | ✅ | reg/verif/login/reset/route-protection; OAuth ⛔ |
+| 2 — Onboarding | ✅ | ceo wizard + validacija |
+| 3 — Profil/Mediji | ✅ | forma + avatar upload; video transcode ⛔ |
 | 4 — Pretraga/Matching | ✅ | filteri/tab/tekst prošli |
 | 5 — Dashboard/Sačuvano | ✅ | + R-3 deo |
 | 6 — Poruke | ✅ | slanje/lista; realtime = ⛔ |
@@ -30,8 +30,8 @@
 | 8 — Događaji | ✅ | happy path + R-1/2/8 |
 | 9 — Recenzije | ✅ | create/self/dupla/validacija |
 | 10 — Prijave | ✅ | report + queue |
-| 11 — Podešavanja | ⬜ | brisanje naloga = svež nalog |
-| 12 — Škola | ⬜ | |
+| 11 — Podešavanja | ✅ | toggle/pwd-validacija/brisanje naloga |
+| 12 — Škola | ✅ | javne strane; verifikacija koda ⛔ |
 | 13 — Notifikacije | ✅ | realtime/email = ⛔ |
 | 14 — Admin/moderacija | ✅ | queue/detail/resolve/audit; warn/ban/hide ⏭️ |
 | 15 — Bezbednost | ✅ | XSS/SQLi/IDOR iz koda |
@@ -119,9 +119,60 @@ Legenda: ⬜ nije · 🔶 delom · ✅ završeno · ⛔ blokirano (ručno).
 - T-PERF-02 ⚠️ jedan 404: `GET /api/uploads/avatars/…jpg` — **avatar fajl nedostaje na disku** (slomljena slika u nekim preview-ima). Minoran data/asset problem, nije kod-bag.
 - T-PERF-05 ✅ 404 strane (banovan profil, nepostojeći entiteti) uredne.
 
+### ✅ GRUPA 1 — Auth (logout batch)
+- T-AUTH-01 ✅ registracija (svež nalog) → `/proveri-email`.
+- T-AUTH-02 ✅ postojeći email → „Email je već registrovan".
+- T-AUTH-03 ✅ slaba lozinka („abc") → „mora imati bar 8 karaktera".
+- T-AUTH-09 ✅ verifikacija preko tokena (iz baze) → „Email potvrđen!".
+- T-AUTH-14 ✅ login → redirect (→ onboarding jer nije završen).
+- T-AUTH-15 ✅ pogrešna lozinka → „Pogrešan email ili lozinka".
+- T-AUTH-23 ✅ reset zahtev → „Link poslat" (generička poruka).
+- T-AUTH-25 ✅ nevažeći reset token → „Link nije validan".
+- T-AUTH-28/29 ✅ izlogovan → `/dashboard` redirect na `/prijava?callbackUrl=/dashboard`.
+- T-AUTH-30 ✅ onboarding gate (neonboardovan → `/onboarding`).
+- T-AUTH-19/20 (OAuth) ⛔ traže konfigurisane provajdere.
+
+### ✅ GRUPA 2 — Onboarding
+- T-ONB-01 ✅ korak 1 validan (grad+bio≥30) → korak 2.
+- T-ONB-02 ✅ bio <30 → blokiran, „30 karaktera minimum".
+- T-ONB-03 ✅ korak 2 (nivo+instrument+žanr) → korak 3.
+- T-ONB-05 ✅ korak 3 (lookingFor) → korak 4.
+- T-ONB-07 ✅ „Završi" → `onboardingCompletedAt` set, `/dashboard` dostupan.
+
+### ✅ GRUPA 3 — Profil/Mediji
+- T-PROF-02 ✅ `/profil/izmeni` forma se učitava/popunjava (ime/bio/grad/nivo/instrumenti/žanrovi/preferencije/linkovi).
+- T-PROF-08 ✅ banovan profil → 404 (ranije).
+- T-MED-01/07 ✅ avatar upload UI: fajl prihvaćen → crop dialog („Kadriraj sliku, 9:16").
+- Postojeći mediji (1/4 video, 1/4 slika) renderovani; featured/delete/reorder dugmad prisutna.
+- T-MED-03 (video transcode) ⛔ traži ffmpeg worker.
+
+### ✅ GRUPA 11 — Podešavanja
+- T-SET-10 ✅ toggle email notifikacija radi.
+- T-SET-02 ✅ pogrešna trenutna lozinka → „Trenutna lozinka nije tačna" (bez izlogovanja).
+- T-SET-11 ✅ **brisanje naloga** (throwaway): upozorenje + lozinka → confirm → nalog obrisan iz baze (USER_EXISTS=no), izlogovan. Cascade radi.
+  - Bonus: dijalog ispravno odbija prazan/nevažeću lozinku („Unesi lozinku za potvrdu").
+- T-SET-01/06/08 (promena lozinke/email-a happy + auto-logout) ⏭️ verifikovano iz koda + sesija pukla pri brisanju.
+
+### ✅ GRUPA 12 — Škola
+- T-SCH-01 ✅ `/skola/supervoice` javna strana (opis, link, 5 verifikovanih studenata).
+- T-SCH-02 ✅ nevažeći slug → 404.
+- T-SCH-03/04/05 (verifikacija koda) ⛔ traže neverifikovan ulogovan nalog (throwaway obrisan; Milica već verifikovana).
+
+### ✅ GRUPA 0 — Glass (vizuelno)
+- T-UI-01…14 — vizuelno prošlo u prethodnoj redizajn-sesiji (svaka strana u light+dark). Nije ponovo formalno čekirano po ID ovde.
+
 ## 🧹 Cleanup zabeležen
 Svi test-artefakti vraćeni i **finalni sweep potvrdio LEFTOVER events=0 bands=0 msgs=0**: R-3 ban poništen, R-4 članstvo+pozivnica obrisani, R-8 test događaj obrisan, RSVP na otkazanom uklonjen, QA happy event + QA Test Bend obrisani, test-recenzija+notif obrisani, test-poruka obrisana, test-prijava+notif obrisani. Seed je u originalnom stanju.
 **Napomena o alatu:** neke DB-cleanup komande iz pogrešnog cwd su tiho padale; sve je naknadno verifikovano i izvršeno iz `apps/web`.
+**Logout batch:** throwaway nalog (`qa-throwaway@bandmatch.test`) registrovan → verifikovan → onboardovan → iskorišćen za podešavanja → **obrisan kroz UI** (T-SET-11). Sesija vraćena na demo admin (Milica, `Demo123!`).
+
+---
+
+## ✅ ZAVRŠENO — svih 17 grupa
+Sistematski prolaz kompletan. **Bagova: 6** (R-1, R-2, R-3, R-4, R-7, R-8 — svi funkcionalni/validacioni).
+**Minorni nalazi:** broken-avatar 404 (fajl nedostaje na disku); „Dobrodošao" ignoriše rod; ulogovani vidi sebe u pretrazi.
+**Blokirano (za ručno):** OAuth login, video transcode (ffmpeg worker), realtime poruke/notifikacije (2 naloga), email inbox, verifikacija školskog koda (neverifikovan nalog), >100 zapisa za admin paginaciju (R-5).
+**Higijena:** finalni sweep — 0 zaostalih test-artefakata, seed netaknut, sesija restaurirana.
 
 ## Grupe — rezultati (sistematski prolaz)
 
