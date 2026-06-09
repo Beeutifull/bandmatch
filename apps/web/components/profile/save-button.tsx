@@ -2,6 +2,7 @@
 
 import { Heart } from "lucide-react";
 import { useState, useTransition } from "react";
+import { toast } from "sonner";
 import { toggleSave } from "@/actions/saved";
 import { Button } from "@/components/ui/button";
 
@@ -15,9 +16,17 @@ export function SaveButton({ userId, initialSaved }: SaveButtonProps) {
   const [isPending, startTransition] = useTransition();
 
   function handleToggle() {
+    // Optimistički update + rollback na grešci, da klik ne padne tiho.
+    const previous = saved;
+    setSaved(!previous);
     startTransition(async () => {
-      const result = await toggleSave(userId);
-      setSaved(result.saved);
+      try {
+        const result = await toggleSave(userId);
+        setSaved(result.saved);
+      } catch (_err) {
+        setSaved(previous);
+        toast.error("Greška pri čuvanju profila. Pokušaj ponovo.");
+      }
     });
   }
 

@@ -52,7 +52,9 @@ export function ChatWindow({ conversationId, initialMessages }: ChatWindowProps)
       socket.off("new-message", handleNewMessage);
       socket.emit("leave-conversation", conversationId);
     };
-  }, [conversationId, session?.user?.id]);
+    // Zavisi samo od conversationId — session id se ne koristi u efektu, a njegovo
+    // asinhrono popunjavanje bi izazvalo nepotreban leave/join ciklus (rizik propuštene poruke).
+  }, [conversationId]);
 
   async function handleSend(e: React.FormEvent) {
     e.preventDefault();

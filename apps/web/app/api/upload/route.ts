@@ -68,6 +68,21 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  // MIME provera (uz ekstenziju) — ne oslanjaj se samo na ime fajla koje klijent kontroliše.
+  const MIME_PREFIX: Record<string, string> = {
+    avatar: "image/",
+    image: "image/",
+    audio: "audio/",
+    video: "video/",
+  };
+  const expectedPrefix = MIME_PREFIX[type];
+  if (expectedPrefix && file.type && !file.type.startsWith(expectedPrefix)) {
+    return NextResponse.json(
+      { error: "Tip fajla ne odgovara očekivanom formatu." },
+      { status: 400 },
+    );
+  }
+
   if (file.size > config.maxSize) {
     const maxMB = Math.round(config.maxSize / (1024 * 1024));
     return NextResponse.json({ error: `Maksimalna veličina: ${maxMB}MB` }, { status: 400 });

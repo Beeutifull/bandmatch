@@ -1,6 +1,7 @@
 "use client";
 
 import { Star } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { createReview } from "@/actions/reviews";
@@ -14,6 +15,7 @@ interface ReviewFormProps {
 }
 
 export function ReviewForm({ reviewedId }: ReviewFormProps) {
+  const router = useRouter();
   const [rating, setRating] = useState(0);
   const [hoveredRating, setHoveredRating] = useState(0);
   const [text, setText] = useState("");
@@ -39,6 +41,7 @@ export function ReviewForm({ reviewedId }: ReviewFormProps) {
         });
         toast.success("Recenzija je uspešno dodata");
         setSubmitted(true);
+        router.refresh();
       } catch (error) {
         toast.error(error instanceof Error ? error.message : "Greška pri dodavanju recenzije");
       }

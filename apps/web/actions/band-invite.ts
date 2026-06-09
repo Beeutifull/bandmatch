@@ -90,29 +90,64 @@ export async function respondToInvite(inviteId: string, accept: boolean, instrum
     return { error: "Izaberite instrument koji svirate u bendu." };
   }
 
-  if (accept) {
-    await db.$transaction([
-      db.bandMember.create({
-        data: {
-          bandId: invite.bandId,
-          userId: session.user.id,
-          role: "MEMBER",
-          instrumentId,
-        },
-      }),
-      db.bandInvite.update({
-        where: { id: inviteId },
-        data: { status: "ACCEPTED", respondedAt: new Date() },
-      }),
-    ]);
+  // Validacija da prosleđeni instrument zaista postoji (sprečava FK 500 na falsifikovan ID).
+  if (accept && instrumentId) {
+    const instrument = await db.instrument.findUnique({
+      where: { id: instrumentId },
+      select: { id: true },
+    });
+    if (!instrument) {
+      return { error: "Izabrani instrument ne postoji." };
+    }
+  }
 
-    await createNotification(
-      invite.invitedById,
-      "BAND_ACCEPTED",
-      "Pozivnica prihvaćena",
-      `${invite.invitedUser?.name} je prihvatio/la pozivnicu za bend "${invite.band.name}".`,
-      `/bend/${invite.bandId}`,
-    );
+  // Već je član? (npr. dupli klik / race) — vrati čistu poruku umesto 500.
+  const alreadyMember = await db.bandMember.findUnique({
+    where: { bandId_userId: { bandId: invite.bandId, userId: session.user.id } },
+    select: { bandId: true },
+  });
+  if (alreadyMember) {
+    await db.bandInvite.update({
+      where: { id: inviteId },
+      data: { status: "ACCEPTED", respondedAt: new Date() },
+    });
+    return { error: "Već si član ovog benda." };
+  }
+
+  if (accept) {
+    try {
+      await db.$transaction([
+        db.bandMember.create({
+          data: {
+            bandId: invite.bandId,
+            userId: session.user.id,
+            role: "MEMBER",
+            instrumentId,
+          },
+        }),
+        db.bandInvite.update({
+          where: { id: inviteId },
+          data: { status: "ACCEPTED", respondedAt: new Date() },
+        }),
+      ]);
+    } catch (_err) {
+      // Unique/FK race (npr. paralelni prihvat) — idempotentna poruka, bez 500.
+      return { error: "Pridruživanje nije uspelo. Osveži stranicu i pokušaj ponovo." };
+    }
+
+    // Best-effort — član je već upisan; notifikacija ne sme da sruši uspešno pridruživanje
+    // (npr. ako je pozivač u međuvremenu obrisao nalog → FK greška).
+    try {
+      await createNotification(
+        invite.invitedById,
+        "BAND_ACCEPTED",
+        "Pozivnica prihvaćena",
+        `${invite.invitedUser?.name} je prihvatio/la pozivnicu za bend "${invite.band.name}".`,
+        `/bend/${invite.bandId}`,
+      );
+    } catch (err) {
+      console.error("[band-accepted-notif]", err);
+    }
   } else {
     await db.bandInvite.update({
       where: { id: inviteId },

@@ -83,7 +83,7 @@ export async function getEventById(id: string) {
     where: { id },
     include: {
       creator: {
-        select: { id: true, name: true, image: true },
+        select: { id: true, name: true, image: true, bannedAt: true },
       },
       rsvps: {
         include: {
@@ -94,6 +94,9 @@ export async function getEventById(id: string) {
       },
     },
   });
+
+  // Ne prikazuj događaje banovanih korisnika (konzistentno sa listom getEvents).
+  if (event?.creator.bannedAt) return null;
 
   return event;
 }

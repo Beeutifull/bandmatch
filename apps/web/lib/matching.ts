@@ -95,9 +95,10 @@ export async function getMatchesForMusician(
       proximityScore = Math.max(0, 1 - dist / 50);
     }
 
-    // Experience
-    const musicianLevel = EXP_LEVEL_MAP[musician.experienceLevel] ?? 1;
-    const experienceScore = 1 - Math.abs(musicianLevel - 1.5) / 3;
+    // Experience — bend nema agregirani nivo iskustva u ovom upitu, pa je faktor
+    // neutralan (0.5) za sve bendove. (Prethodna formula `1 - |level - 1.5|/3` je
+    // unosila lažnu pristrasnost ka srednjem nivou jer band-nivo nije korišćen.)
+    const experienceScore = 0.5;
 
     // Availability (neutral)
     const availabilityScore = 0.5;
@@ -236,8 +237,10 @@ function scoreInstrument(a: MusicianForScoring, b: MusicianForScoring): number {
 }
 
 function scoreExperience(a: MusicianForScoring, b: MusicianForScoring): number {
-  const aLevel = EXP_LEVEL_MAP[a.experienceLevel];
-  const bLevel = EXP_LEVEL_MAP[b.experienceLevel];
+  // Fallback `?? 1` štiti od NaN ako experienceLevel ikad bude null/nepoznata vrednost
+  // (NaN bi se propagirao kroz ceo score i pokvario rangiranje).
+  const aLevel = EXP_LEVEL_MAP[a.experienceLevel] ?? 1;
+  const bLevel = EXP_LEVEL_MAP[b.experienceLevel] ?? 1;
   const diff = Math.abs(aLevel - bLevel); // 0..3
 
   const aLF = new Set(a.lookingFor);

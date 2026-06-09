@@ -44,11 +44,16 @@ export async function createNotification(
       select: { email: true, name: true, emailNotifications: true },
     });
     if (user?.email && user.emailNotifications) {
-      await sendNotificationEmail(
-        user.email,
-        escapeHtml(title),
-        `<p>Zdravo ${escapeHtml(user.name)},</p><p>${escapeHtml(body)}</p>${link ? `<p><a href="${process.env.NEXT_PUBLIC_APP_URL}${encodeURI(link)}">Pogledaj</a></p>` : ""}`,
-      );
+      // Best-effort — pad email servisa ne sme da sruši glavnu akciju (poruka je već upisana).
+      try {
+        await sendNotificationEmail(
+          user.email,
+          escapeHtml(title),
+          `<p>Zdravo ${escapeHtml(user.name)},</p><p>${escapeHtml(body)}</p>${link ? `<p><a href="${process.env.NEXT_PUBLIC_APP_URL}${encodeURI(link)}">Pogledaj</a></p>` : ""}`,
+        );
+      } catch (err) {
+        console.error("[notification-email] send failed", err);
+      }
     }
   }
 

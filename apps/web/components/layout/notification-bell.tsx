@@ -2,7 +2,7 @@
 
 import { Bell } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { getNotifications, getUnreadCount, markNotificationsRead } from "@/actions/notifications";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -24,6 +24,8 @@ export function NotificationBell({ initialCount = 0 }: NotificationBellProps) {
   const [count, setCount] = useState(initialCount);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [open, setOpen] = useState(false);
+  const openRef = useRef(open);
+  openRef.current = open;
   const [, startTransition] = useTransition();
 
   useEffect(() => {
@@ -36,6 +38,10 @@ export function NotificationBell({ initialCount = 0 }: NotificationBellProps) {
 
     const handleNewNotification = () => {
       setCount((prev) => prev + 1);
+      // Ako je dropdown otvoren, osveži listu da nova stavka odmah uđe.
+      if (openRef.current) {
+        loadNotifications();
+      }
     };
 
     socket.on("notification:new", handleNewNotification);
@@ -43,15 +49,20 @@ export function NotificationBell({ initialCount = 0 }: NotificationBellProps) {
     return () => {
       socket.off("notification:new", handleNewNotification);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   async function loadNotifications() {
-    const notifs = await getNotifications();
-    setNotifications(notifs);
-    const unreadIds = notifs.filter((n) => !n.read).map((n) => n.id);
-    if (unreadIds.length > 0) {
-      await markNotificationsRead(unreadIds);
-      setCount(0);
+    try {
+      const notifs = await getNotifications();
+      setNotifications(notifs);
+      const unreadIds = notifs.filter((n) => !n.read).map((n) => n.id);
+      if (unreadIds.length > 0) {
+        await markNotificationsRead(unreadIds);
+        setCount(0);
+      }
+    } catch (err) {
+      console.error("[notifications] load failed", err);
     }
   }
 

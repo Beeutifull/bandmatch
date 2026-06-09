@@ -183,6 +183,34 @@ Sistematski prolaz kompletan. **Bagova: 6** (R-1, R-2, R-3, R-4, R-7, R-8 — sv
 **Blokirano (za ručno):** OAuth login, video transcode (ffmpeg worker), realtime poruke/notifikacije (2 naloga), email inbox, verifikacija školskog koda (neverifikovan nalog), >100 zapisa za admin paginaciju (R-5).
 **Higijena:** finalni sweep — 0 zaostalih test-artefakata, seed netaknut, sesija restaurirana.
 
+## 🔬 Druga runda — proaktivni bug-hunt (4 paralelna code-audita, svaki nalaz ručno verifikovan)
+
+Nađeno i **popravljeno 14 dodatnih pravih bagova** (2026-06-09). Svaki potvrđen čitanjem koda pre popravke.
+
+| ID | Ozb. | Bag | Popravka |
+|----|:-:|-----|----------|
+| H-1 | **P0** | **band-form korak „Mediji" je zvao `saveMedia` koji radi `deleteMany({userId})` → BRISAO sve lične medije korisnika** (a band-media i ne postoji) | Uklonjen ceo media korak iz wizarda (6→5 koraka) + uklonjen destruktivni poziv |
+| H-2 | **P0** | Review notifikacija link vodi na profil **ocenjivača** (`session.user.id`) umesto ocenjenog → korisnik ne nađe svoju ocenu | Link → `/profil/${reviewedId}` |
+| H-3 | **P0/sec** | `resetPassword` ne bumpuje `tokenVersion` → oteta JWT sesija preživljava reset lozinke | + `tokenVersion: { increment: 1 }` |
+| H-4 | P1/sec | `changePassword` i `verifyEmailChange` ne invalidiraju druge sesije | + `tokenVersion++` u oba |
+| H-5 | P1 | `createNotification` await-uje email bez try/catch → pad SMTP-a ruši glavnu akciju (poruka već upisana) | Email u try/catch (best-effort) |
+| H-6 | P1 | `respondToInvite`: falsifikovan `instrumentId` → FK 500; dupli klik/race → P2002 500 | Validacija instrumenta + already-member check + try/catch na transakciju |
+| H-7 | P1 | BAND_ACCEPTED notif puca ako je pozivač obrisao nalog → 500 iako je član upisan | Notif u try/catch |
+| H-8 | P1 | `SaveButton` — tihi fail (bez try/catch/feedback) | Optimistički + rollback + toast |
+| H-9 | P1 | `VerificationForm` / `ReviewForm` — UI ostaje stale posle uspeha (nema `router.refresh()`) | Dodat `router.refresh()` |
+| H-10 | P2 | `getMatchesForMusician` — `experienceScore` koristi fiksno `1.5` (ignoriše bend) → pristrasnost ka srednjem nivou | Neutralizovan na 0.5 |
+| H-11 | P2 | `scoreExperience` — NaN ako `experienceLevel` ikad bude null (nema fallback) | `?? 1` fallback |
+| H-12 | P2/sec | Upload validira samo ekstenziju (ne MIME) | + MIME-prefix provera |
+| H-13 | P2 | `getEventById` ne sakriva događaje banovanih kreatora (vidljivo preko direktnog linka) | `if (creator.bannedAt) return null` |
+| H-14 | P2 | `ChatWindow` useEffect dep `session?.user?.id` → leave/join churn (rizik propuštene poruke); `NotificationBell` tihi fail + stale lista; `InviteButton` stavke nisu disabled (dupli submit) | Sve tri popravljene |
+| H-15 | low | `updateAvatar` ne briše stari fajl (storage leak) | Best-effort `unlink` starog avatara |
+
+**Pregledano i NIJE bag** (audit potvrdio ispravno): admin akcije sve imaju `requireAdmin`; middleware admin guard radi sveže DB čitanje; JWT ban-invalidacija radi; token tip-collision sprečen; haversine/jaccard matematika ispravna; `deleteBand` cascade kompletan; media ownership provere prisutne; email HTML escapovan (bez XSS); path traversal u uploadu sprečen (UUID ime).
+
+**Ostavljeno svesno (operativno/nisko, dokumentovano):** rate-limit je in-memory (treba Redis za multi-instance); media worker „stale PROCESSING" reset samo na startup (ne periodično); upload count-limit ima teoretski race; `saveMedia` (sad mrtav kod) ne briše fajlove. Ovo su skalabilnost/operativne stavke, ne user-facing prekidi.
+
+---
+
 ## Grupe — rezultati (sistematski prolaz)
 
 ### ✅ GRUPA 4 — Pretraga

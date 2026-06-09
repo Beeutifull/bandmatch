@@ -46,7 +46,7 @@ export async function createReview(data: unknown) {
     "REVIEW_RECEIVED",
     `Nova ocena (${parsed.rating}/5)`,
     parsed.text?.substring(0, 100) || "Primio si novu ocenu",
-    `/profil/${session.user.id}`,
+    `/profil/${parsed.reviewedId}`,
   );
 
   revalidatePath(`/profil/${parsed.reviewedId}`);

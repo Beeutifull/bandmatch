@@ -40,9 +40,10 @@ export async function changePassword(
   if (!valid) return { error: "Trenutna lozinka nije tačna" };
 
   const newHash = await bcrypt.hash(parsed.data.newPassword, 12);
+  // tokenVersion++ invalidira SVE sesije (i druge uređaje), ne samo trenutnu.
   await db.user.update({
     where: { id: user.id },
-    data: { passwordHash: newHash },
+    data: { passwordHash: newHash, tokenVersion: { increment: 1 } },
   });
 
   await logSecurityEvent({ userId: user.id, type: "PASSWORD_CHANGED" });
@@ -56,8 +57,7 @@ export async function changePassword(
     });
   } catch (_err) {}
 
-  // Invalidacija trenutne sesije — korisnik mora da se ponovo prijavi sa novom lozinkom.
-  // (Druge aktivne sesije ostaju — pun token invalidation je Stage 6 scope.)
+  // tokenVersion++ (gore) je već invalidirao sve sesije; signOut čisti i trenutni cookie.
   await signOut({ redirect: false });
 
   return { success: true, signedOut: true };
@@ -189,6 +189,8 @@ export async function verifyEmailChange(token: string): Promise<EmailChangeResul
       pendingEmail: null,
       pendingEmailToken: null,
       pendingEmailExpiry: null,
+      // Invalidira sve sesije (uključujući one vezane za staru email adresu).
+      tokenVersion: { increment: 1 },
     },
   });
 

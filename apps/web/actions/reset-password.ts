@@ -61,16 +61,18 @@ export async function resetPassword(
   const passwordHash = await bcrypt.hash(parsed.data.password, 12);
 
   // Auto-verify email: korisnik je dokazao vlasništvo kroz klik na link iz emaila.
+  // tokenVersion++ invalidira SVE postojeće JWT sesije — reset lozinke mora da izbaci
+  // eventualno otetu/staru sesiju (JWT callback proverava tokenVersion).
   const updated = await db.user.update({
     where: { email },
     data: {
       passwordHash,
       emailVerified: new Date(),
+      tokenVersion: { increment: 1 },
     },
   });
 
   await logSecurityEvent({ userId: updated.id, type: "PASSWORD_RESET" });
 
-  // reset flow is unauthenticated, no session to invalidate
   return { success: true };
 }

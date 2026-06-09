@@ -51,7 +51,14 @@ export function InviteButton({ userId }: InviteButtonProps) {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         {bands.map((band) => (
-          <DropdownMenuItem key={band.id} onClick={() => handleInvite(band.id)}>
+          <DropdownMenuItem
+            key={band.id}
+            disabled={isPending}
+            onSelect={(e) => {
+              e.preventDefault();
+              handleInvite(band.id);
+            }}
+          >
             {band.name}
           </DropdownMenuItem>
         ))}

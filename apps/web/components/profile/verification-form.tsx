@@ -1,6 +1,7 @@
 "use client";
 
 import { KeyRound } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { verifyStudentCode } from "@/actions/school";
@@ -20,6 +21,7 @@ interface VerificationFormProps {
 }
 
 export function VerificationForm({}: VerificationFormProps) {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [code, setCode] = useState("");
   const [isPending, startTransition] = useTransition();
@@ -36,6 +38,7 @@ export function VerificationForm({}: VerificationFormProps) {
         toast.success("Uspešno si verifikovan!");
         setOpen(false);
         setCode("");
+        router.refresh();
       } catch (error) {
         toast.error(error instanceof Error ? error.message : "Greška pri verifikaciji");
       }

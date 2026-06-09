@@ -1,9 +1,24 @@
 "use server";
 
+import { unlink } from "node:fs/promises";
+import path from "node:path";
 import { revalidatePath, unstable_cache } from "next/cache";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { musicianProfileSchema } from "@/lib/validators";
+
+/** Best-effort brisanje fajla sa diska po /api/uploads/... URL-u (ne ruši akciju). */
+async function deleteUploadByUrl(url: string | null | undefined) {
+  if (!url?.startsWith("/api/uploads/")) return;
+  const rel = url.replace("/api/uploads/", "");
+  const abs = path.join(process.cwd(), "uploads", rel);
+  if (!abs.startsWith(path.join(process.cwd(), "uploads") + path.sep)) return;
+  try {
+    await unlink(abs);
+  } catch {
+    // fajl možda ne postoji — ignoriši
+  }
+}
 
 export async function upsertMusicianProfile(data: unknown) {
   const session = await auth();
@@ -79,10 +94,18 @@ export async function updateAvatar(imageUrl: string) {
   if (!imageUrl.startsWith("/api/uploads/")) {
     throw new Error("Nevažeća URL adresa slike");
   }
+  const prev = await db.user.findUnique({
+    where: { id: session.user.id },
+    select: { image: true },
+  });
   await db.user.update({
     where: { id: session.user.id },
     data: { image: imageUrl },
   });
+  // Obriši stari avatar fajl sa diska (sprečava gomilanje siročadi).
+  if (prev?.image && prev.image !== imageUrl) {
+    await deleteUploadByUrl(prev.image);
+  }
   revalidatePath("/profil");
 }
 
