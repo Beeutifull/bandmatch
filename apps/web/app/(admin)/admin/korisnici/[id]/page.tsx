@@ -1,7 +1,7 @@
-import Image from "next/image";
 import { notFound } from "next/navigation";
-import { db } from "@/lib/db";
 import { UserTabs } from "@/components/admin/user-tabs";
+import { UserAvatar } from "@/components/shared/user-avatar";
+import { db } from "@/lib/db";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -18,23 +18,17 @@ export default async function UserDetailPage({ params }: PageProps) {
   return (
     <div>
       <div className="flex items-start gap-4 mb-6">
-        {user.image ? (
-          <Image src={user.image} alt="" width={64} height={64} className="rounded-full" />
-        ) : (
-          <div className="w-16 h-16 rounded-full bg-secondary" />
-        )}
-        <div>
-          <h1 className="text-2xl font-semibold">
+        <UserAvatar name={user.name} image={user.image} className="h-16 w-16 shrink-0" />
+        <div className="min-w-0">
+          <h1 className="text-2xl font-semibold break-words">
             {user.name}
             {user.isAdmin && <span className="text-sm text-blue-500 ml-2">(admin)</span>}
           </h1>
-          <p className="text-sm text-muted-foreground">{user.email}</p>
+          <p className="text-sm text-muted-foreground break-all">{user.email}</p>
           {user.musicianProfile ? (
-            <p className="text-xs mt-1">
+            <p className="text-xs mt-1 line-clamp-2">
               {user.musicianProfile.city}
-              {user.musicianProfile.bio && (
-                <> · {user.musicianProfile.bio.slice(0, 100)}…</>
-              )}
+              {user.musicianProfile.bio && <> · {user.musicianProfile.bio.slice(0, 100)}…</>}
             </p>
           ) : null}
           {user.bannedAt ? (

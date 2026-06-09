@@ -25,7 +25,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           </Link>
         </div>
       </aside>
-      <main className="flex-1 p-6 relative isolate">
+      <main className="flex-1 min-w-0 p-6 relative isolate overflow-x-hidden">
         <GlassBackdrop />
         {children}
       </main>

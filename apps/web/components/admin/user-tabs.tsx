@@ -66,12 +66,16 @@ export async function UserTabs({ userId }: { userId: string }) {
 
   return (
     <Tabs defaultValue="actions" className="mt-4">
-      <TabsList>
-        <TabsTrigger value="actions">Akcije</TabsTrigger>
-        <TabsTrigger value="reportsAgainst">Reports protiv ({reportsAgainst.length})</TabsTrigger>
-        <TabsTrigger value="reportsBy">Podneo ({reportsBy.length})</TabsTrigger>
-        <TabsTrigger value="hidden">Sakriven sadržaj ({totalHidden})</TabsTrigger>
-        <TabsTrigger value="audit">Audit ({audit.length})</TabsTrigger>
+      <TabsList className="w-full justify-start overflow-x-auto scrollbar-none">
+        <TabsTrigger value="actions" className="shrink-0">Akcije</TabsTrigger>
+        <TabsTrigger value="reportsAgainst" className="shrink-0">
+          Reports protiv ({reportsAgainst.length})
+        </TabsTrigger>
+        <TabsTrigger value="reportsBy" className="shrink-0">Podneo ({reportsBy.length})</TabsTrigger>
+        <TabsTrigger value="hidden" className="shrink-0">
+          Sakriven sadržaj ({totalHidden})
+        </TabsTrigger>
+        <TabsTrigger value="audit" className="shrink-0">Audit ({audit.length})</TabsTrigger>
       </TabsList>
 
       <TabsContent value="actions" className="pt-4">
