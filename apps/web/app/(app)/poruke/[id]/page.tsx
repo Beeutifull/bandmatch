@@ -1,3 +1,5 @@
+import { ArrowLeft } from "lucide-react";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getConversations, getMessages } from "@/actions/messages";
 import { ChatWindow } from "@/components/messaging/chat-window";
@@ -17,7 +19,7 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
   const otherUser = currentConv?.participants.find((p) => p.user.id !== session.user.id)?.user;
 
   return (
-    <div className="relative isolate h-[calc(100vh-5rem)]">
+    <div className="relative isolate h-[calc(100dvh-9.5rem)] lg:h-[calc(100vh-5rem)]">
       <GlassBackdrop />
       <div className="grid h-full md:grid-cols-[300px_1fr] gap-4">
         <div className="hidden md:block bg-card/80 backdrop-blur-xl border border-border rounded-2xl p-2 overflow-y-auto">
@@ -25,11 +27,16 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
         </div>
         <div className="flex flex-col bg-card/80 backdrop-blur-xl border border-border rounded-2xl overflow-hidden">
           {/* Chat header */}
-          <div className="border-b border-border p-4 flex items-center gap-3">
-            <div className="flex items-center gap-2">
-              <h2 className="font-semibold text-sm">{otherUser?.name ?? "Konverzacija"}</h2>
-              <span className="w-2 h-2 rounded-full bg-green-500" />
-            </div>
+          <div className="border-b border-border p-4 flex items-center gap-2">
+            <Link
+              href="/poruke"
+              className="md:hidden -ml-1 mr-1 inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-muted"
+              aria-label="Nazad na poruke"
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </Link>
+            <h2 className="font-semibold text-sm">{otherUser?.name ?? "Konverzacija"}</h2>
+            <span className="w-2 h-2 rounded-full bg-green-500" />
           </div>
           <ChatWindow conversationId={id} initialMessages={messages} />
         </div>

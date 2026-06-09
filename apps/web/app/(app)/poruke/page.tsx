@@ -32,7 +32,7 @@ export default async function MessagesPage({
       <h1 className="text-2xl font-bold flex items-center gap-2">
         <MessageCircle className="h-6 w-6" /> Poruke
       </h1>
-      <div className="h-[calc(100vh-8rem)]">
+      <div className="h-[calc(100dvh-13rem)] lg:h-[calc(100vh-8rem)]">
         <div className="grid h-full md:grid-cols-[300px_1fr] gap-4">
           <div className="bg-card/80 backdrop-blur-xl border border-border rounded-2xl p-2 overflow-y-auto">
             {conversations.length === 0 ? (

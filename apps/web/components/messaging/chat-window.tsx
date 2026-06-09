@@ -24,12 +24,14 @@ export function ChatWindow({ conversationId, initialMessages }: ChatWindowProps)
   const [messages, setMessages] = useState<Message[]>(initialMessages);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
-  // Auto-scroll to bottom
+  // Auto-scroll to bottom — scroll the messages CONTAINER, not the document.
+  // (scrollIntoView na sentinelu je skrolovao celu stranicu i gurao mobilni heder
+  // ispod sticky navbara.)
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    const c = scrollContainerRef.current;
+    if (c) c.scrollTop = c.scrollHeight;
   }, [messages]);
 
   // Connect to Socket.io
@@ -95,7 +97,6 @@ export function ChatWindow({ conversationId, initialMessages }: ChatWindowProps)
             />
           ))
         )}
-        <div ref={messagesEndRef} />
       </div>
 
       {/* Input area */}

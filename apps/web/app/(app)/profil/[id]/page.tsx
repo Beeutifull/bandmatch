@@ -74,14 +74,14 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
 
       {/* ═══════════════ HERO ═══════════════ */}
       <div className="rounded-2xl bg-gradient-to-br from-foreground/[0.08] to-foreground/[0.02] backdrop-blur-xl border border-border p-6 md:p-8">
-        <div className="flex flex-col sm:flex-row gap-6">
+        <div className="flex flex-row items-start gap-4 sm:gap-6">
           {/* Avatar */}
           <div className="relative shrink-0">
             <UserAvatar
               name={user.name}
               image={user.image}
-              className="h-28 w-28 rounded-2xl shadow-lg"
-              fallbackClassName="text-3xl rounded-2xl"
+              className="h-20 w-20 sm:h-28 sm:w-28 rounded-2xl shadow-lg"
+              fallbackClassName="text-2xl sm:text-3xl rounded-2xl"
             />
             {isOwnProfile && (
               <Link
@@ -97,9 +97,11 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
           {/* Identity + actions */}
           <div className="flex-1 min-w-0">
             <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-              <div className="space-y-2.5">
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <h1 className="font-bold text-2xl tracking-tight">{user.name}</h1>
+              <div className="space-y-2.5 min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h1 className="font-bold text-xl sm:text-2xl tracking-tight break-words">
+                    {user.name}
+                  </h1>
                   {user.schoolVerification && (
                     <span
                       className="bg-[#e7c021] text-black rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold"
@@ -115,8 +117,8 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
                   )}
                 </div>
 
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <MapPin className="h-3.5 w-3.5" />
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+                  <MapPin className="h-3.5 w-3.5 shrink-0" />
                   <span>{profile.city}</span>
                   {age && (
                     <>
@@ -148,18 +150,6 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
                     </span>
                   ))}
                 </div>
-
-                {/* Genres */}
-                <div className="flex flex-wrap gap-1.5">
-                  {profile.genres.map((g) => (
-                    <span
-                      key={g.genreId}
-                      className="text-xs text-foreground/50 bg-secondary/30 rounded-md px-2 py-0.5"
-                    >
-                      {g.genre.name}
-                    </span>
-                  ))}
-                </div>
               </div>
 
               {/* Actions — desktop */}
@@ -188,34 +178,51 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
               </div>
             </div>
 
-            {/* Mobile actions */}
-            <div className="flex sm:hidden items-center gap-2 mt-4">
-              {isOwnProfile && (
-                <Button asChild variant="outline" className="flex-1 border-border">
-                  <Link href="/profil/izmeni">
-                    <Pencil className="h-4 w-4 mr-1.5" />
-                    Izmeni profil
+          </div>
+        </div>
+
+        {/* Genres + actions — full width (fills the space under the avatar) */}
+        <div className="mt-4 space-y-4">
+          {profile.genres.length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {profile.genres.map((g) => (
+                <span
+                  key={g.genreId}
+                  className="text-xs text-foreground/50 bg-secondary/30 rounded-md px-2 py-0.5"
+                >
+                  {g.genre.name}
+                </span>
+              ))}
+            </div>
+          )}
+
+          {/* Mobile actions */}
+          <div className="flex sm:hidden items-center gap-2">
+            {isOwnProfile && (
+              <Button asChild variant="outline" className="flex-1 border-border">
+                <Link href="/profil/izmeni">
+                  <Pencil className="h-4 w-4 mr-1.5" />
+                  Izmeni profil
+                </Link>
+              </Button>
+            )}
+            {!isOwnProfile && (
+              <>
+                <Button asChild className="flex-1">
+                  <Link href={`/poruke?to=${user.id}`}>
+                    <MessageCircle className="h-4 w-4 mr-1.5" />
+                    Poruka
                   </Link>
                 </Button>
-              )}
-              {!isOwnProfile && (
-                <>
-                  <Button asChild className="flex-1">
-                    <Link href={`/poruke?to=${user.id}`}>
-                      <MessageCircle className="h-4 w-4 mr-1.5" />
-                      Poruka
-                    </Link>
-                  </Button>
-                  <SaveButton userId={user.id} initialSaved={saved} />
-                  <InviteButton userId={user.id} />
-                </>
-              )}
-            </div>
+                <SaveButton userId={user.id} initialSaved={saved} />
+                <InviteButton userId={user.id} />
+              </>
+            )}
           </div>
         </div>
 
         {/* Bio — full width below avatar row */}
-        <div className="mt-5 pt-5 border-t border-border">
+        <div className="mt-3 pt-3 border-t border-border">
           <p className="text-sm leading-[1.7] text-foreground/70">{profile.bio}</p>
         </div>
       </div>

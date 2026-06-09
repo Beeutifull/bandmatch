@@ -1,8 +1,9 @@
 "use client";
 
+import { SlidersHorizontal } from "lucide-react";
 import { Search } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useRef } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -41,6 +42,12 @@ export function FilterBar({ genres, instruments }: FilterBarProps) {
   const city = searchParams.get("city") ?? "";
   const level = searchParams.get("level") ?? "";
   const sort = searchParams.get("sort") ?? "relevance";
+
+  const [showFilters, setShowFilters] = useState(false);
+  const activeCount =
+    selectedGenres.length +
+    [city, level, selectedInstrument].filter(Boolean).length +
+    (sort !== "relevance" ? 1 : 0);
 
   const debounceRef = useRef<NodeJS.Timeout>(null);
 
@@ -100,6 +107,27 @@ export function FilterBar({ genres, instruments }: FilterBarProps) {
         />
       </div>
 
+      {/* Mobile-only: toggle to reveal filters (results stay near the top) */}
+      <button
+        type="button"
+        onClick={() => setShowFilters((v) => !v)}
+        className="sm:hidden flex w-full items-center justify-between rounded-md border border-border bg-secondary/50 px-4 py-2.5 text-sm font-medium"
+        aria-expanded={showFilters}
+      >
+        <span className="flex items-center gap-2">
+          <SlidersHorizontal className="h-4 w-4" />
+          Filteri
+          {activeCount > 0 && (
+            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground">
+              {activeCount}
+            </span>
+          )}
+        </span>
+        <span className="text-muted-foreground">{showFilters ? "Sakrij" : "Prikaži"}</span>
+      </button>
+
+      {/* Filters — collapsed on mobile (toggle above), always shown on sm+ */}
+      <div className={`${showFilters ? "block" : "hidden"} sm:block space-y-5`}>
       {/* Filter dropdowns row */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-1.5">
@@ -211,6 +239,7 @@ export function FilterBar({ genres, instruments }: FilterBarProps) {
             );
           })}
         </div>
+      </div>
       </div>
     </div>
   );
