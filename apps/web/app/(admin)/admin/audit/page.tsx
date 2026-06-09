@@ -35,11 +35,11 @@ export default async function AuditPage({ searchParams }: PageProps) {
         <table className="w-full text-sm">
           <thead className="border-b text-xs text-muted-foreground">
             <tr>
-              <th className="p-3 text-left">Vreme</th>
+              <th className="p-3 text-left hidden md:table-cell">Vreme</th>
               <th className="p-3 text-left">Admin</th>
               <th className="p-3 text-left">Akcija</th>
               <th className="p-3 text-left">Target</th>
-              <th className="p-3 text-left">Razlog</th>
+              <th className="p-3 text-left hidden md:table-cell">Razlog</th>
             </tr>
           </thead>
           <tbody>
@@ -52,7 +52,7 @@ export default async function AuditPage({ searchParams }: PageProps) {
             ) : (
               entries.map((e) => (
                 <tr key={e.id} className="border-b last:border-0">
-                  <td className="p-3 text-xs whitespace-nowrap">
+                  <td className="p-3 text-xs whitespace-nowrap hidden md:table-cell">
                     {e.createdAt.toLocaleString("sr-Latn")}
                   </td>
                   <td className="p-3">{e.actor.name}</td>
@@ -70,7 +70,7 @@ export default async function AuditPage({ searchParams }: PageProps) {
                       `${e.targetType}#${e.targetId.slice(0, 8)}`
                     )}
                   </td>
-                  <td className="p-3 text-xs">{e.reason ?? ""}</td>
+                  <td className="p-3 text-xs hidden md:table-cell">{e.reason ?? ""}</td>
                 </tr>
               ))
             )}

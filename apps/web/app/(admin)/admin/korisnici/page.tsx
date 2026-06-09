@@ -44,11 +44,11 @@ export default async function KorisniciPage({ searchParams }: PageProps) {
           <thead>
             <tr className="border-b text-left text-xs text-muted-foreground">
               <th className="p-3">Ime</th>
-              <th className="p-3">Email</th>
-              <th className="p-3">Grad</th>
+              <th className="p-3 hidden md:table-cell">Email</th>
+              <th className="p-3 hidden md:table-cell">Grad</th>
               <th className="p-3">Status</th>
-              <th className="p-3">Kreiran</th>
-              <th className="p-3">Aktivan</th>
+              <th className="p-3 hidden md:table-cell">Kreiran</th>
+              <th className="p-3 hidden md:table-cell">Aktivan</th>
               <th className="p-3"></th>
             </tr>
           </thead>
@@ -58,8 +58,8 @@ export default async function KorisniciPage({ searchParams }: PageProps) {
                 <td className="p-3">
                   {u.name} {u.isAdmin && <span className="text-xs text-blue-500 ml-1">(admin)</span>}
                 </td>
-                <td className="p-3 text-muted-foreground">{u.email}</td>
-                <td className="p-3">{u.musicianProfile?.city ?? "—"}</td>
+                <td className="p-3 text-muted-foreground hidden md:table-cell">{u.email}</td>
+                <td className="p-3 hidden md:table-cell">{u.musicianProfile?.city ?? "—"}</td>
                 <td className="p-3">
                   {u.bannedAt ? (
                     <span className="text-red-500">Banovan</span>
@@ -69,8 +69,12 @@ export default async function KorisniciPage({ searchParams }: PageProps) {
                     <span className="text-muted-foreground">—</span>
                   )}
                 </td>
-                <td className="p-3 text-xs">{u.createdAt.toLocaleDateString("sr-Latn")}</td>
-                <td className="p-3 text-xs">{u.lastActiveAt.toLocaleDateString("sr-Latn")}</td>
+                <td className="p-3 text-xs hidden md:table-cell">
+                  {u.createdAt.toLocaleDateString("sr-Latn")}
+                </td>
+                <td className="p-3 text-xs hidden md:table-cell">
+                  {u.lastActiveAt.toLocaleDateString("sr-Latn")}
+                </td>
                 <td className="p-3">
                   <Link href={`/admin/korisnici/${u.id}`} className="text-xs underline">Detalji</Link>
                 </td>
