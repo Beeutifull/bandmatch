@@ -276,6 +276,22 @@ Nađeno i **popravljeno 14 dodatnih pravih bagova** (2026-06-09). Svaki potvrđe
 - T-NOT-05 ✅ badge se očisti po otvaranju (mark-read).
 - T-NOT-03 (realtime) / T-NOT-04 (email) ⛔ traže 2 naloga / inbox.
 
+## 🤖 Automatizovani E2E (Playwright) — `apps/web/e2e/`
+
+Pokretanje: `pnpm --filter web test:e2e` (dev server se reuse-uje ako već radi).
+**27/27 prolazi** (2026-06-14). Login preko `auth.setup.ts` (storageState), `workers: 1` (deljena baza).
+
+| Spec | Pokriva |
+|---|---|
+| `auth.spec.ts` (7) | pogrešna lozinka, slaba lozinka, zauzet email, reset-request, nevažeći reset token, zaštita ruta (`callbackUrl`), banovan profil → 404 |
+| `search.spec.ts` (3) | filter po žanru, **B-4** self-exclusion, bendovi tab |
+| `events.spec.ts` (3) | happy create+delete, **R-8** datum u prošlosti, **R-1** RSVP blokiran na otkazanom |
+| `bands.spec.ts` (3) | lista mojih bendova, **H-1** wizard ima 5 koraka (ne 6), validacija koraka 1 |
+| `messages.spec.ts` (2) | lista konverzacija, chat header + input |
+| `validation.spec.ts` (2) | report dialog disabled bez razloga, self-review/report blokiran na svom profilu |
+| `admin.spec.ts` (3) | dashboard statistika, red prijava + tabovi, korisnici + audit log |
+| `regression.spec.ts` (3) | **B-2** uploads se serviraju (200, `image/`), **B-3** rodno-osetljiv pozdrav, match kartica na profilu |
+
 ## 📌 Preostalo za ručno (nije automatizovano u ovoj sesiji)
 - Email tokovi (verifikacija/reset/promena email-a) — treba pristup inbox-u.
 - Realtime poruke/notifikacije sa 2 naloga istovremeno.
