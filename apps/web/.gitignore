@@ -43,3 +43,10 @@ next-env.d.ts
 /app/generated/prisma
 # Storage dir for uploaded media (anchored — must NOT match app/api/uploads route code)
 /uploads/
+
+# Playwright
+/e2e/.auth/
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
