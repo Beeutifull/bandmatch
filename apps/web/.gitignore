@@ -46,6 +46,7 @@ next-env.d.ts
 
 # Playwright
 /e2e/.auth/
+/e2e/.fixtures.json
 /test-results/
 /playwright-report/
 /blob-report/

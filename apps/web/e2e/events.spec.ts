@@ -1,7 +1,4 @@
-import { expect, test } from "@playwright/test";
-
-// Seeded cancelled event ("Proba + druženje" — cancelled by admin).
-const CANCELLED_EVENT_ID = "cmom1ne0g0013c95lizd9o5m0";
+import { expect, test } from "./test";
 
 async function selectType(page: import("@playwright/test").Page, label: string) {
   await page.getByRole("combobox").first().click();
@@ -44,8 +41,8 @@ test.describe("Events", () => {
     await expect(page).toHaveURL(/\/dogadjaji\/novi/);
   });
 
-  test("RSVP is blocked on a cancelled event (R-1 regression)", async ({ page }) => {
-    await page.goto(`/dogadjaji/${CANCELLED_EVENT_ID}`);
+  test("RSVP is blocked on a cancelled event (R-1 regression)", async ({ page, seed }) => {
+    await page.goto(`/dogadjaji/${seed.cancelledEventId}`);
     await expect(page.getByText(/otkazan/i).first()).toBeVisible();
     await expect(page.getByRole("button", { name: "Dolazim", exact: true })).toBeDisabled();
     await expect(page.getByText(/prijave nisu moguće/i)).toBeVisible();

@@ -1,0 +1,94 @@
+name: E2E
+
+on:
+  push:
+  pull_request:
+
+# Cancel superseded runs on the same ref (e.g. rapid pushes to a branch).
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: bandmatch
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      # App + Prisma read these via apps/web/.env (written below). The Postgres
+      # service is local and unencrypted, so no sslmode.
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/bandmatch
+      DIRECT_URL: postgresql://postgres:postgres@localhost:5432/bandmatch
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Write apps/web/.env
+        working-directory: apps/web
+        run: |
+          cat > .env <<EOF
+          DATABASE_URL=$DATABASE_URL
+          DIRECT_URL=$DIRECT_URL
+          AUTH_SECRET=ci-e2e-secret-not-for-production
+          AUTH_TRUST_HOST=true
+          NEXT_PUBLIC_APP_URL=http://localhost:3000
+          RESEND_API_KEY=re_ci_dummy
+          ADMIN_EMAILS=demo1@bandmatch.test
+          SUPPORT_EMAIL=support@bandmatch.test
+          EOF
+
+      - name: Prisma generate + migrate
+        working-directory: apps/web
+        run: |
+          pnpm exec prisma generate
+          pnpm exec prisma migrate deploy
+
+      - name: Seed database
+        working-directory: apps/web
+        run: pnpm seed
+
+      - name: Install Playwright browser
+        working-directory: apps/web
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run E2E tests
+        working-directory: apps/web
+        run: pnpm test:e2e
+
+      - name: Upload Playwright report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            apps/web/playwright-report/
+            apps/web/test-results/
+          retention-days: 7
+          if-no-files-found: ignore

@@ -1,8 +1,16 @@
 import { defineConfig, devices } from "@playwright/test";
 
+// Load DATABASE_URL etc. into the test process so the `setup` project can use
+// Prisma to resolve seed fixtures. In CI the .env file is written before the run.
+try {
+  process.loadEnvFile(".env");
+} catch {
+  // No .env present — env may be provided directly; Prisma reads process.env.
+}
+
 /**
- * E2E test config. Runs against the dev server (reused if already running).
- * Seeded DB expected (pnpm prisma db seed) — demo accounts: demoN@bandmatch.test / Demo123!.
+ * E2E test config. Runs against the dev server (reused locally if already running).
+ * Seeded DB expected (pnpm seed) — demo accounts: demoN@bandmatch.test / Demo123!.
  */
 export default defineConfig({
   testDir: "./e2e",
@@ -20,10 +28,11 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   projects: [
-    { name: "setup", testMatch: /auth\.setup\.ts/ },
+    // Resolves seed fixtures + saves an authenticated storageState.
+    { name: "setup", testMatch: /\.setup\.ts$/ },
     {
       name: "authed",
-      testIgnore: /auth\.setup\.ts/,
+      testIgnore: /\.setup\.ts$/,
       dependencies: ["setup"],
       use: { ...devices["Desktop Chrome"], storageState: "e2e/.auth/admin.json" },
     },
@@ -31,7 +40,8 @@ export default defineConfig({
   webServer: {
     command: "pnpm dev",
     url: "http://localhost:3000/prijava",
-    reuseExistingServer: true,
-    timeout: 120_000,
+    reuseExistingServer: !process.env.CI,
+    // CI cold-starts the dev server and compiles routes on first hit — allow more time.
+    timeout: process.env.CI ? 180_000 : 120_000,
   },
 });
