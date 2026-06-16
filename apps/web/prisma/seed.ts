@@ -686,6 +686,35 @@ async function main() {
   }
   console.log(`📅 seeded ${eventsData.length} events across multiple cities`);
 
+  // === CONVERSATIONS ===
+  // One seeded thread (Milica ↔ Nikola) so the messaging flow has data on a fresh DB.
+  await prisma.conversation.deleteMany({});
+  const milica = demoMusicians.find((u) => u.email === "demo1@bandmatch.test");
+  const nikola = demoMusicians.find((u) => u.email === "demo2@bandmatch.test");
+  if (milica && nikola) {
+    const base = Date.now();
+    const at = (offsetMs: number) => new Date(base + offsetMs);
+    await prisma.conversation.create({
+      data: {
+        lastMessageAt: at(2000),
+        participants: {
+          create: [
+            { userId: milica.id, lastReadAt: at(2000) },
+            { userId: nikola.id }, // Nikola hasn't read the last message
+          ],
+        },
+        messages: {
+          create: [
+            { senderId: milica.id, content: "Zdravo Nikola! Video sam tvoj profil — tražim bubnjara za projekat.", createdAt: at(0) },
+            { senderId: nikola.id, content: "Ćao Milice! Zvuči zanimljivo — koji žanr sviraš?", createdAt: at(1000) },
+            { senderId: milica.id, content: "Indie rock, probe u Beogradu. Možemo da se čujemo?", createdAt: at(2000) },
+          ],
+        },
+      },
+    });
+    console.log("💬 seeded 1 conversation (Milica ↔ Nikola)");
+  }
+
   // === REPORTS ===
   await prisma.report.deleteMany({});
 

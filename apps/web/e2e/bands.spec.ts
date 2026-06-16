@@ -4,6 +4,7 @@ test.describe("Bands", () => {
   test("my bands list loads", async ({ page }) => {
     await page.goto("/bend");
     await expect(page.getByRole("heading", { name: "Moji bendovi" })).toBeVisible();
+    // Milica is a seeded member of "Zvučni Talasi".
     await expect(page.getByText("Zvučni Talasi")).toBeVisible();
   });
 
