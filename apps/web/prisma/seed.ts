@@ -652,12 +652,13 @@ async function main() {
     { title: "Audicija za klavijature", type: "AUDITION" as const, city: "Subotica", venue: "Klub Elektronika", startsAt: daysFromNow(28, 19), description: "Pop-rock projekat traži klavijaturistu. Obavezno znanje analognih sintisajzera.", creatorIdx: 0, rsvpIdxs: [8] },
 
     // Čačak — 1 događaj
-    { title: "Proba + druženje", type: "REHEARSAL" as const, city: "Čačak", venue: "DOM Kulture", startsAt: daysFromNow(22, 19), description: "Otvorena proba kluba — posle druženja.", creatorIdx: 2, rsvpIdxs: [10, 14] },
+    { title: "Proba + druženje", type: "REHEARSAL" as const, city: "Čačak", venue: "DOM Kulture", startsAt: daysFromNow(22, 19), description: "Otvorena proba kluba — posle druženja.", creatorIdx: 2, rsvpIdxs: [10, 14], cancelled: true },
   ];
 
   for (const e of eventsData) {
     const creator = demoMusicians[e.creatorIdx];
     if (!creator) continue;
+    const cancelled = "cancelled" in e && e.cancelled === true;
     await prisma.event.create({
       data: {
         title: e.title,
@@ -667,6 +668,14 @@ async function main() {
         venue: e.venue,
         startsAt: e.startsAt,
         creatorId: creator.id,
+        // Jedan otkazan događaj — pokriva RSVP-blokadu (R-1) i čini stanje realnim.
+        ...(cancelled
+          ? {
+              cancelledAt: new Date(),
+              cancelledById: creator.id,
+              cancelledReason: "Termin otkazan zbog drugih obaveza.",
+            }
+          : {}),
         rsvps: {
           create: e.rsvpIdxs
             .filter((i) => demoMusicians[i] && demoMusicians[i].id !== creator.id)

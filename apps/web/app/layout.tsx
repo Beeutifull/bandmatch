@@ -16,7 +16,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="sr-Latn" suppressHydrationWarning>
-      <body className={inter.className}>
+      {/* suppressHydrationWarning: browser extensions (npr. ColorZilla -> cz-shortcut-listen)
+          ubacuju atribute na <body> pre hidracije; to nije app mismatch. */}
+      <body className={inter.className} suppressHydrationWarning>
         <Providers>
           <Navbar />
           <main>{children}</main>
