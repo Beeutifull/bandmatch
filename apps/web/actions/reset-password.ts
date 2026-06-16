@@ -3,7 +3,7 @@
 import bcrypt from "bcryptjs";
 import { PasswordReset } from "@/emails/password-reset";
 import { db } from "@/lib/db";
-import { sendEmail } from "@/lib/email";
+import { logDevEmailLink, sendEmail } from "@/lib/email";
 import { rateLimit } from "@/lib/rate-limit";
 import { logSecurityEvent } from "@/lib/security-events";
 import { consumeToken, createToken, invalidateTokens, TOKEN_TYPES } from "@/lib/tokens";
@@ -29,6 +29,7 @@ export async function requestPasswordReset(email: string): Promise<{ success: tr
     await invalidateTokens(TOKEN_TYPES.RESET_PASSWORD, normalized);
     const token = await createToken(TOKEN_TYPES.RESET_PASSWORD, normalized, RESET_EXPIRY_MINUTES);
     const resetUrl = `${process.env.NEXT_PUBLIC_APP_URL}/nova-lozinka/${token}`;
+    logDevEmailLink(`reset lozinke → ${normalized}`, resetUrl);
 
     try {
       await sendEmail({

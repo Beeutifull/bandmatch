@@ -3,7 +3,7 @@
 import bcrypt from "bcryptjs";
 import { VerifyEmail } from "@/emails/verify-email";
 import { db } from "@/lib/db";
-import { sendEmail } from "@/lib/email";
+import { logDevEmailLink, sendEmail } from "@/lib/email";
 import { rateLimit } from "@/lib/rate-limit";
 import { createToken, invalidateTokens, TOKEN_TYPES } from "@/lib/tokens";
 import { registerSchema } from "@/lib/validators";
@@ -48,6 +48,7 @@ export async function register(formData: FormData) {
     await invalidateTokens(TOKEN_TYPES.VERIFY_EMAIL, email);
     const token = await createToken(TOKEN_TYPES.VERIFY_EMAIL, email, VERIFY_EXPIRY_MINUTES);
     const verifyUrl = `${process.env.NEXT_PUBLIC_APP_URL}/verifikuj-email/${token}`;
+    logDevEmailLink(`verifikacija → ${email}`, verifyUrl);
 
     await sendEmail({
       to: email,

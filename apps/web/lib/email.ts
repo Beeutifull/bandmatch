@@ -1,7 +1,10 @@
 import type { ReactElement } from "react";
 import { Resend } from "resend";
 
-const FROM_ADDRESS = "BandMatch <onboarding@resend.dev>";
+// From-adresa je env-driven da prelaz na verifikovan domen (npr.
+// "BandMatch <noreply@send.tvojdomen.rs>") bude samo promena env-a, bez koda.
+// Default je Resend sandbox sender koji šalje samo na vlasnika Resend naloga.
+const FROM_ADDRESS = process.env.EMAIL_FROM ?? "BandMatch <onboarding@resend.dev>";
 
 let resend: Resend | null = null;
 
@@ -10,6 +13,16 @@ function getResend(): Resend | null {
     resend = new Resend(process.env.RESEND_API_KEY);
   }
   return resend;
+}
+
+/**
+ * U development-u ispisuje verify/reset link u konzolu servera, da test-nalozi
+ * (npr. email+1@) mogu da se verifikuju bez pravog slanja (Resend sandbox šalje
+ * samo na vlasnika naloga). U produkciji ne radi ništa.
+ */
+export function logDevEmailLink(label: string, url: string): void {
+  if (process.env.NODE_ENV === "production") return;
+  console.log(`\n🔗 [DEV email] ${label}\n   ${url}\n`);
 }
 
 export async function sendNotificationEmail(

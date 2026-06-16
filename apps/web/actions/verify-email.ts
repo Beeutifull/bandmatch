@@ -2,7 +2,7 @@
 
 import { VerifyEmail } from "@/emails/verify-email";
 import { db } from "@/lib/db";
-import { sendEmail } from "@/lib/email";
+import { logDevEmailLink, sendEmail } from "@/lib/email";
 import { rateLimit } from "@/lib/rate-limit";
 import { consumeToken, createToken, invalidateTokens, TOKEN_TYPES } from "@/lib/tokens";
 
@@ -44,6 +44,7 @@ export async function resendVerificationEmail(email: string): Promise<{ success:
     await invalidateTokens(TOKEN_TYPES.VERIFY_EMAIL, normalized);
     const token = await createToken(TOKEN_TYPES.VERIFY_EMAIL, normalized, VERIFY_EXPIRY_MINUTES);
     const verifyUrl = `${process.env.NEXT_PUBLIC_APP_URL}/verifikuj-email/${token}`;
+    logDevEmailLink(`verifikacija (resend) → ${normalized}`, verifyUrl);
 
     await sendEmail({
       to: normalized,

@@ -7,7 +7,7 @@ import { EmailChanged } from "@/emails/email-changed";
 import { PasswordChanged } from "@/emails/password-changed";
 import { auth, signOut } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { sendEmail } from "@/lib/email";
+import { logDevEmailLink, sendEmail } from "@/lib/email";
 import { rateLimit } from "@/lib/rate-limit";
 import { logSecurityEvent } from "@/lib/security-events";
 import { changePasswordSchema, deleteAccountSchema, emailChangeSchema } from "@/lib/validators";
@@ -114,6 +114,7 @@ export async function requestEmailChange(
   });
 
   const confirmUrl = `${process.env.NEXT_PUBLIC_APP_URL}/potvrdi-novi-email/${token}`;
+  logDevEmailLink(`potvrda nove email adrese → ${normalized}`, confirmUrl);
 
   try {
     await sendEmail({
