@@ -5,7 +5,9 @@ import { useTheme } from "next-themes";
 import { useEffect, useRef, useState } from "react";
 
 export function ThemeToggle() {
-  const { theme, setTheme } = useTheme();
+  // resolvedTheme = stvarno primenjena tema ("light"/"dark"), čak i kad je
+  // podešavanje "system" — tako switch tačno odražava prikazanu temu.
+  const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   const ref = useRef<HTMLButtonElement>(null);
 
@@ -13,7 +15,7 @@ export function ThemeToggle() {
 
   if (!mounted) return <div className="h-7 w-12" />;
 
-  const isDark = theme === "dark";
+  const isDark = resolvedTheme === "dark";
 
   function handleToggle() {
     const newTheme = isDark ? "light" : "dark";
