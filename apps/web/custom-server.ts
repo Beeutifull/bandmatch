@@ -64,9 +64,30 @@ app.prepare().then(async () => {
     }
   });
 
+  // Presence: broj aktivnih konekcija po korisniku (više tabova = > 1).
+  const onlineUsers = new Map<string, number>();
+
   io.on("connection", (socket) => {
+    const userId: string = socket.data.userId;
     // Join user-specific room for notifications
-    socket.join(`user:${socket.data.userId}`);
+    socket.join(`user:${userId}`);
+
+    // Presence: označi korisnika online (prva konekcija → broadcast).
+    const prevCount = onlineUsers.get(userId) ?? 0;
+    onlineUsers.set(userId, prevCount + 1);
+    if (prevCount === 0) {
+      io.emit("presence:update", { userId, online: true });
+    }
+    // Trenutno online lista za ovaj socket (init).
+    socket.emit("presence:init", Array.from(onlineUsers.keys()));
+
+    // Direktan upit za status određenog korisnika (socket je možda već bio konektovan).
+    socket.on("presence:get", (targetId: string) => {
+      socket.emit("presence:update", {
+        userId: targetId,
+        online: (onlineUsers.get(targetId) ?? 0) > 0,
+      });
+    });
 
     socket.on("join-conversation", async (conversationId: string) => {
       // Verify user is participant before allowing room join
@@ -91,7 +112,24 @@ app.prepare().then(async () => {
       });
     });
 
-    socket.on("disconnect", () => {});
+    socket.on("disconnect", async () => {
+      const count = (onlineUsers.get(userId) ?? 1) - 1;
+      if (count > 0) {
+        onlineUsers.set(userId, count);
+        return;
+      }
+      // Poslednja konekcija — korisnik je sad offline.
+      onlineUsers.delete(userId);
+      const lastSeenAt = new Date();
+      await socketDb.user
+        .update({ where: { id: userId }, data: { lastActiveAt: lastSeenAt } })
+        .catch(() => {});
+      io.emit("presence:update", {
+        userId,
+        online: false,
+        lastSeenAt: lastSeenAt.toISOString(),
+      });
+    });
   });
 
   httpServer.listen(port, () => {

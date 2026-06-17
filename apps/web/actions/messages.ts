@@ -169,7 +169,7 @@ export async function getConversations() {
     },
     include: {
       participants: {
-        include: { user: { select: { id: true, name: true, image: true } } },
+        include: { user: { select: { id: true, name: true, image: true, lastActiveAt: true } } },
       },
       messages: {
         orderBy: { createdAt: "desc" },

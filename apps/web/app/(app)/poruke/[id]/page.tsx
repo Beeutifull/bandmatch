@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { getConversations, getMessages } from "@/actions/messages";
 import { ChatWindow } from "@/components/messaging/chat-window";
 import { ConversationList } from "@/components/messaging/conversation-list";
+import { OnlineStatus } from "@/components/messaging/online-status";
 import { GlassBackdrop } from "@/components/shared/glass-backdrop";
 import { auth } from "@/lib/auth";
 
@@ -35,8 +36,15 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
             >
               <ArrowLeft className="h-5 w-5" />
             </Link>
-            <h2 className="font-semibold text-sm">{otherUser?.name ?? "Konverzacija"}</h2>
-            <span className="w-2 h-2 rounded-full bg-green-500" />
+            <div className="flex flex-col leading-tight">
+              <h2 className="font-semibold text-sm">{otherUser?.name ?? "Konverzacija"}</h2>
+              {otherUser && (
+                <OnlineStatus
+                  userId={otherUser.id}
+                  initialLastSeenAt={otherUser.lastActiveAt?.toISOString() ?? null}
+                />
+              )}
+            </div>
           </div>
           <ChatWindow conversationId={id} initialMessages={messages} />
         </div>
