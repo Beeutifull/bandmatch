@@ -1,7 +1,7 @@
 "use client";
 
-import { Play, Star } from "lucide-react";
-import { useState } from "react";
+import { Play, Star, X } from "lucide-react";
+import { useEffect, useState } from "react";
 import { ReportButton } from "@/components/profile/report-button";
 
 interface MediaItem {
@@ -22,8 +22,10 @@ interface Props {
   viewerId?: string;
 }
 
+type LightboxItem = { url: string; kind: "image" | "video"; poster?: string };
+
 export function MediaShowcase({ media, ownerId, viewerId }: Props) {
-  const [playingId, setPlayingId] = useState<string | null>(null);
+  const [lightbox, setLightbox] = useState<LightboxItem | null>(null);
 
   // Filter to READY only, sort featured first then by sortOrder (already sorted by DB)
   const ready = media.filter((m) => m.status === "READY");
@@ -48,9 +50,13 @@ export function MediaShowcase({ media, ownerId, viewerId }: Props) {
               <div key={item.id} className="relative">
                 <VideoCard
                   item={item}
-                  playing={playingId === item.id}
-                  onPlay={() => setPlayingId(item.id)}
-                  onClose={() => setPlayingId(null)}
+                  onOpen={() =>
+                    setLightbox({
+                      url: item.url,
+                      kind: "video",
+                      poster: item.thumbnailUrl ?? undefined,
+                    })
+                  }
                 />
                 {item.hiddenAt ? (
                   <div className="absolute top-2 left-2 z-10 bg-red-500/90 text-white text-xs px-2 py-1 rounded shadow">
@@ -78,12 +84,19 @@ export function MediaShowcase({ media, ownerId, viewerId }: Props) {
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
             {images.map((item) => (
               <div key={item.id} className="relative">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={item.url}
-                  alt=""
-                  className="w-full aspect-[9/16] object-cover rounded-xl"
-                />
+                <button
+                  type="button"
+                  onClick={() => setLightbox({ url: item.url, kind: "image" })}
+                  className="block w-full cursor-pointer"
+                  aria-label="Otvori sliku"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={item.url}
+                    alt=""
+                    className="w-full aspect-[9/16] object-cover rounded-xl"
+                  />
+                </button>
                 {item.hiddenAt ? (
                   <div className="absolute top-2 left-2 z-10 bg-red-500/90 text-white text-xs px-2 py-1 rounded shadow">
                     Sakriveno{item.hiddenReason ? `: ${item.hiddenReason}` : ""}
@@ -102,39 +115,74 @@ export function MediaShowcase({ media, ownerId, viewerId }: Props) {
           </div>
         </div>
       )}
+
+      {lightbox && <Lightbox item={lightbox} onClose={() => setLightbox(null)} />}
     </div>
   );
 }
 
-function VideoCard({
-  item,
-  playing,
-  onPlay,
-  onClose,
-}: {
-  item: MediaItem;
-  playing: boolean;
-  onPlay: () => void;
-  onClose: () => void;
-}) {
-  if (playing) {
-    return (
-      <div className="relative rounded-xl overflow-hidden bg-black aspect-[9/16]">
+function Lightbox({ item, onClose }: { item: LightboxItem; onClose: () => void }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKey);
+    // Spreči skrol pozadine dok je modal otvoren
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [onClose]);
+
+  return (
+    <div
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4"
+      role="dialog"
+      aria-modal="true"
+    >
+      {/* Backdrop — klik zatvara (dugme radi i tastaturom) */}
+      <button
+        type="button"
+        onClick={onClose}
+        className="absolute inset-0 cursor-zoom-out"
+        aria-label="Zatvori"
+      />
+      <button
+        type="button"
+        onClick={onClose}
+        className="absolute top-4 right-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors cursor-pointer"
+        aria-label="Zatvori"
+      >
+        <X className="h-5 w-5" />
+      </button>
+      {item.kind === "video" ? (
         <video
           src={item.url}
+          poster={item.poster}
           controls
           autoPlay
-          className="w-full h-full object-contain"
-          onEnded={onClose}
+          playsInline
+          className="relative max-h-full max-w-full object-contain rounded-lg bg-black"
         />
-      </div>
-    );
-  }
+      ) : (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={item.url}
+          alt=""
+          className="relative max-h-full max-w-full object-contain rounded-lg"
+        />
+      )}
+    </div>
+  );
+}
 
+function VideoCard({ item, onOpen }: { item: MediaItem; onOpen: () => void }) {
   return (
     <button
       type="button"
-      onClick={onPlay}
+      onClick={onOpen}
       className="relative group rounded-xl overflow-hidden bg-card border border-border aspect-[9/16] w-full"
       aria-label="Pusti video"
     >
