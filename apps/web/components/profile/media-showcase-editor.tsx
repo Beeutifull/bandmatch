@@ -50,7 +50,7 @@ export function MediaShowcaseEditor({ videos, images }: Props) {
     <div className="space-y-8">
       <Section
         title="Video showcase"
-        subtitle={`${videos.length} / ${MEDIA_LIMITS.MAX_VIDEOS_PER_USER} videa • Max 60s, prihvataju se svi formati (transkodirani automatski)`}
+        subtitle={`${videos.length} / ${MEDIA_LIMITS.MAX_VIDEOS_PER_USER} videa • Max ${Math.round(MEDIA_LIMITS.MAX_VIDEO_DURATION_SECONDS / 60)} min, prihvataju se svi formati (transkodirani automatski)`}
         items={videos}
         type="video"
         maxItems={MEDIA_LIMITS.MAX_VIDEOS_PER_USER}
@@ -127,7 +127,7 @@ function Section({
         return;
       }
       if (type === "video" && data.status === "PROCESSING") {
-        toast.success("Video se obrađuje. Proces traje 1-2 minuta.");
+        toast.success("Video se obrađuje — za duže snimke može potrajati nekoliko minuta.");
       } else {
         toast.success("Upload uspešan");
       }

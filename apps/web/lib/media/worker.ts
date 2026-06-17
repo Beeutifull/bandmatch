@@ -1,11 +1,12 @@
 import path from "node:path";
 import { db } from "@/lib/db";
+import { MEDIA_LIMITS } from "@/lib/validators";
 import { MEDIA_PATHS } from "./paths";
 import { probe, transcodeVideo } from "./transcode";
 
 const POLL_INTERVAL_MS = 5000;
-const MAX_VIDEO_DURATION_SECONDS = 60;
-const STALE_PROCESSING_MINUTES = 10;
+const MAX_VIDEO_DURATION_SECONDS = MEDIA_LIMITS.MAX_VIDEO_DURATION_SECONDS;
+const STALE_PROCESSING_MINUTES = 20; // duži snimci (do 3 min) mogu duže da se transkodiraju
 const FAILED_CLEANUP_DELAY_MS = 5000; // koliko dugo user vidi FAILED karticu pre auto-brisanja
 const STALE_FAILED_MINUTES = 1; // na startup obriši sve FAILED starije od ovoga
 

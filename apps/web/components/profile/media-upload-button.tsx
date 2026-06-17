@@ -37,7 +37,7 @@ export function MediaUploadButton({ type, disabled, disabledReason }: Props) {
       }
 
       if (type === "video" && data.status === "PROCESSING") {
-        toast.success("Video se obrađuje. Proces traje 1-2 minuta.");
+        toast.success("Video se obrađuje — za duže snimke može potrajati nekoliko minuta.");
       } else {
         toast.success("Upload uspešan");
       }

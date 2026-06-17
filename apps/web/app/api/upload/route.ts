@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { processImage } from "@/lib/media/image";
 import { MEDIA_PATHS, publicUrl } from "@/lib/media/paths";
 import { rateLimit } from "@/lib/rate-limit";
+import { MEDIA_LIMITS } from "@/lib/validators";
 
 const MAX_VIDEO_PER_USER = 4;
 const MAX_IMAGE_PER_USER = 4;
@@ -25,7 +26,7 @@ const ALLOWED_TYPES: Record<string, { extensions: string[]; maxSize: number; fol
   video: {
     // Prihvata sve što ffmpeg može da transkodira.
     extensions: [".mp4", ".mov", ".webm", ".mkv", ".avi"],
-    maxSize: 200 * 1024 * 1024, // 200MB raw (pre transcoding-a)
+    maxSize: MEDIA_LIMITS.MAX_VIDEO_SIZE_BYTES, // sirovo, pre transcoding-a
     folder: "video-source", // privremeni source lokacija
   },
   image: {
