@@ -14,7 +14,6 @@ import {
 import {
   EQUIPMENT_CATEGORIES,
   type EquipmentItem,
-  getCategoryIcon,
   getCategoryLabel,
 } from "@/lib/equipment";
 
@@ -55,7 +54,7 @@ export function EquipmentEditor({ items, onChange }: Props) {
             <SelectContent>
               {EQUIPMENT_CATEGORIES.map((c) => (
                 <SelectItem key={c.value} value={c.value}>
-                  {c.icon} {c.label}
+                  {c.label}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -85,7 +84,6 @@ export function EquipmentEditor({ items, onChange }: Props) {
               key={i}
               className="inline-flex items-center gap-2 rounded-md border border-border bg-secondary/50 px-3 py-2 text-sm"
             >
-              <span>{getCategoryIcon(item.category)}</span>
               <span>
                 <span className="font-medium">{getCategoryLabel(item.category)}:</span>{" "}
                 {item.description}

@@ -74,6 +74,12 @@ export default async function OnboardingPage() {
       websiteUrl: p?.websiteUrl ?? "",
       instagramHandle: p?.instagramHandle ?? "",
       youtubeUrl: p?.youtubeUrl ?? "",
+      tiktokHandle: p?.tiktokHandle ?? "",
+      phonePublic: p?.phonePublic ?? false,
+      websitePublic: p?.websitePublic ?? true,
+      instagramPublic: p?.instagramPublic ?? true,
+      youtubePublic: p?.youtubePublic ?? true,
+      tiktokPublic: p?.tiktokPublic ?? true,
     },
   };
 

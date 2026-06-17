@@ -72,6 +72,12 @@ export const musicianProfileSchema = z.object({
     (v) => (typeof v === "string" && v.startsWith("http") ? v : undefined),
     z.string().url().optional(),
   ),
+  tiktokHandle: z.preprocess((v) => (v === "" ? undefined : v), z.string().optional()),
+  phonePublic: z.boolean().optional(),
+  websitePublic: z.boolean().optional(),
+  instagramPublic: z.boolean().optional(),
+  youtubePublic: z.boolean().optional(),
+  tiktokPublic: z.boolean().optional(),
   instrumentIds: z
     .array(
       z.object({
@@ -173,7 +179,7 @@ export const reportSchema = z.object({
 export const MEDIA_LIMITS = {
   MAX_VIDEOS_PER_USER: 4,
   MAX_IMAGES_PER_USER: 4,
-  MAX_VIDEO_DURATION_SECONDS: 60,
-  MAX_VIDEO_SIZE_BYTES: 200 * 1024 * 1024,
+  MAX_VIDEO_DURATION_SECONDS: 180, // 3 min
+  MAX_VIDEO_SIZE_BYTES: 500 * 1024 * 1024, // 500MB sirovo (pre transcoding-a)
   MAX_IMAGE_SIZE_BYTES: 10 * 1024 * 1024,
 } as const;

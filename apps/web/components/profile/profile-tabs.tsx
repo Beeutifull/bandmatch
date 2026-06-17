@@ -7,7 +7,9 @@ import {
   Globe,
   GraduationCap,
   Headphones,
+  Lock,
   Music,
+  Music2,
   Package,
   Phone,
   PlayCircle,
@@ -19,7 +21,6 @@ import { ReportButton } from "@/components/profile/report-button";
 import { ReviewForm } from "@/components/profile/review-form";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import {
-  getCategoryIcon,
   getCategoryLabel,
   type EquipmentItem,
   parseEquipment,
@@ -77,6 +78,12 @@ interface ProfileTabsProps {
     instagramHandle: string | null;
     youtubeUrl: string | null;
     websiteUrl: string | null;
+    tiktokHandle: string | null;
+    phonePublic: boolean;
+    instagramPublic: boolean;
+    youtubePublic: boolean;
+    websitePublic: boolean;
+    tiktokPublic: boolean;
     musicEducation: string | null;
     commitment: string | null;
     travelRadius: string | null;
@@ -124,8 +131,18 @@ export function ProfileTabs({
 }: ProfileTabsProps) {
   const [activeTab, setActiveTab] = useState<TabId>("pregled");
   const equipmentItems = parseEquipment(profile.equipment);
+  // Vlasnik vidi sve svoje kontakte; ostali samo one označene kao javne.
+  const canSee = (value: string | null, isPublic: boolean) =>
+    !!value && (isOwnProfile || isPublic);
+  const contact = {
+    phone: canSee(profile.phone, profile.phonePublic),
+    instagram: canSee(profile.instagramHandle, profile.instagramPublic),
+    youtube: canSee(profile.youtubeUrl, profile.youtubePublic),
+    website: canSee(profile.websiteUrl, profile.websitePublic),
+    tiktok: canSee(profile.tiktokHandle, profile.tiktokPublic),
+  };
   const hasContactInfo =
-    profile.phone || profile.instagramHandle || profile.youtubeUrl || profile.websiteUrl;
+    contact.phone || contact.instagram || contact.youtube || contact.website || contact.tiktok;
   const hasEquipmentOrContact = equipmentItems.length > 0 || (isLoggedIn && hasContactInfo);
   const hasReviewContent = reviews.length > 0 || (!isOwnProfile && !alreadyReviewed);
 
@@ -353,7 +370,6 @@ export function ProfileTabs({
                     key={i}
                     className="flex items-center gap-3 p-3.5 rounded-lg bg-card border border-border"
                   >
-                    <span className="text-xl shrink-0">{getCategoryIcon(item.category)}</span>
                     <div className="min-w-0">
                       <p className="text-[10px] uppercase tracking-wider text-muted-foreground/60">
                         {getCategoryLabel(item.category)}
@@ -372,7 +388,7 @@ export function ProfileTabs({
                 Kontakt i linkovi
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {profile.phone && (
+                {contact.phone && (
                   <a
                     href={`tel:${profile.phone}`}
                     className="flex items-center gap-3 p-4 rounded-lg bg-card border border-border hover:bg-secondary/50 transition-colors group"
@@ -381,14 +397,14 @@ export function ProfileTabs({
                       <Phone className="h-4 w-4 text-emerald-400" />
                     </div>
                     <div>
-                      <p className="text-[10px] uppercase tracking-wider text-muted-foreground/60">Telefon</p>
+                      <ContactLabel text="Telefon" private={isOwnProfile && !profile.phonePublic} />
                       <p className="text-sm font-medium">{profile.phone}</p>
                     </div>
                   </a>
                 )}
-                {profile.instagramHandle && (
+                {contact.instagram && (
                   <a
-                    href={`https://instagram.com/${profile.instagramHandle.replace("@", "")}`}
+                    href={`https://instagram.com/${profile.instagramHandle?.replace("@", "")}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center gap-3 p-4 rounded-lg bg-card border border-border hover:bg-secondary/50 transition-colors group"
@@ -397,15 +413,32 @@ export function ProfileTabs({
                       <AtSign className="h-4 w-4 text-pink-400" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-[10px] uppercase tracking-wider text-muted-foreground/60">Instagram</p>
+                      <ContactLabel text="Instagram" private={isOwnProfile && !profile.instagramPublic} />
                       <p className="text-sm font-medium truncate">{profile.instagramHandle}</p>
                     </div>
                     <ExternalLink className="h-3.5 w-3.5 text-muted-foreground/30 group-hover:text-muted-foreground/60 transition-colors shrink-0" />
                   </a>
                 )}
-                {profile.youtubeUrl && (
+                {contact.tiktok && (
                   <a
-                    href={profile.youtubeUrl}
+                    href={`https://tiktok.com/@${profile.tiktokHandle?.replace("@", "")}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-3 p-4 rounded-lg bg-card border border-border hover:bg-secondary/50 transition-colors group"
+                  >
+                    <div className="flex items-center justify-center h-10 w-10 rounded-lg bg-foreground/10">
+                      <Music2 className="h-4 w-4 text-foreground" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <ContactLabel text="TikTok" private={isOwnProfile && !profile.tiktokPublic} />
+                      <p className="text-sm font-medium truncate">{profile.tiktokHandle}</p>
+                    </div>
+                    <ExternalLink className="h-3.5 w-3.5 text-muted-foreground/30 group-hover:text-muted-foreground/60 transition-colors shrink-0" />
+                  </a>
+                )}
+                {contact.youtube && (
+                  <a
+                    href={profile.youtubeUrl ?? "#"}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center gap-3 p-4 rounded-lg bg-card border border-border hover:bg-secondary/50 transition-colors group"
@@ -414,15 +447,15 @@ export function ProfileTabs({
                       <PlayCircle className="h-4 w-4 text-red-400" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-[10px] uppercase tracking-wider text-muted-foreground/60">YouTube</p>
+                      <ContactLabel text="YouTube" private={isOwnProfile && !profile.youtubePublic} />
                       <p className="text-sm font-medium truncate">{profile.youtubeUrl}</p>
                     </div>
                     <ExternalLink className="h-3.5 w-3.5 text-muted-foreground/30 group-hover:text-muted-foreground/60 transition-colors shrink-0" />
                   </a>
                 )}
-                {profile.websiteUrl && (
+                {contact.website && (
                   <a
-                    href={profile.websiteUrl}
+                    href={profile.websiteUrl ?? "#"}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center gap-3 p-4 rounded-lg bg-card border border-border hover:bg-secondary/50 transition-colors group"
@@ -431,7 +464,7 @@ export function ProfileTabs({
                       <Globe className="h-4 w-4 text-blue-400" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-[10px] uppercase tracking-wider text-muted-foreground/60">Website</p>
+                      <ContactLabel text="Website" private={isOwnProfile && !profile.websitePublic} />
                       <p className="text-sm font-medium truncate">{profile.websiteUrl}</p>
                     </div>
                     <ExternalLink className="h-3.5 w-3.5 text-muted-foreground/30 group-hover:text-muted-foreground/60 transition-colors shrink-0" />
@@ -490,5 +523,19 @@ export function ProfileTabs({
         </div>
       )}
     </div>
+  );
+}
+
+function ContactLabel({ text, private: isPrivate }: { text: string; private: boolean }) {
+  return (
+    <p className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-muted-foreground/60">
+      {text}
+      {isPrivate && (
+        <span className="inline-flex items-center gap-0.5 text-muted-foreground/50" title="Vidljivo samo tebi">
+          <Lock className="h-2.5 w-2.5" />
+          skriveno
+        </span>
+      )}
+    </p>
   );
 }

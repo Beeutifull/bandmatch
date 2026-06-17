@@ -127,6 +127,13 @@ model MusicianProfile {
   websiteUrl            String?         @map("website_url")
   instagramHandle       String?         @map("instagram_handle")
   youtubeUrl            String?         @map("youtube_url")
+  tiktokHandle          String?         @map("tiktok_handle")
+  // Per-kontakt vidljivost na javnom profilu (telefon privatan po defaultu).
+  phonePublic           Boolean         @default(false) @map("phone_public")
+  websitePublic         Boolean         @default(true) @map("website_public")
+  instagramPublic       Boolean         @default(true) @map("instagram_public")
+  youtubePublic         Boolean         @default(true) @map("youtube_public")
+  tiktokPublic          Boolean         @default(true) @map("tiktok_public")
   onboardingCompletedAt DateTime?       @map("onboarding_completed_at")
 
   user        User                 @relation(fields: [userId], references: [id], onDelete: Cascade)

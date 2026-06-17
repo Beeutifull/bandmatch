@@ -52,6 +52,13 @@ export const stepMediaSchema = z.object({
     (v) => (typeof v === "string" && v.startsWith("http") ? v : undefined),
     z.string().url().optional(),
   ),
+  tiktokHandle: z.preprocess((v) => (v === "" ? undefined : v), z.string().optional()),
+  // Per-kontakt vidljivost (switch u formi šalje konkretnu vrednost).
+  phonePublic: z.boolean().optional(),
+  websitePublic: z.boolean().optional(),
+  instagramPublic: z.boolean().optional(),
+  youtubePublic: z.boolean().optional(),
+  tiktokPublic: z.boolean().optional(),
 });
 
 export type StepNumber = 1 | 2 | 3 | 4;

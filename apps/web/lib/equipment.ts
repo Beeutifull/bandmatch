@@ -4,23 +4,19 @@ export interface EquipmentItem {
 }
 
 export const EQUIPMENT_CATEGORIES = [
-  { value: "GUITAR", label: "Gitara", icon: "🎸" },
-  { value: "BASS", label: "Bas gitara", icon: "🎸" },
-  { value: "AMP", label: "Pojačalo", icon: "🔊" },
-  { value: "DRUMS", label: "Bubnjevi", icon: "🥁" },
-  { value: "KEYS", label: "Klavijatura", icon: "🎹" },
-  { value: "MIC", label: "Mikrofon", icon: "🎤" },
-  { value: "EFFECTS", label: "Efekti / Pedale", icon: "🎛️" },
-  { value: "PA", label: "PA / Ozvučenje", icon: "📢" },
-  { value: "OTHER", label: "Ostalo", icon: "📦" },
+  { value: "GUITAR", label: "Gitara" },
+  { value: "BASS", label: "Bas gitara" },
+  { value: "AMP", label: "Pojačalo" },
+  { value: "DRUMS", label: "Bubnjevi" },
+  { value: "KEYS", label: "Klavijatura" },
+  { value: "MIC", label: "Mikrofon" },
+  { value: "EFFECTS", label: "Efekti / Pedale" },
+  { value: "PA", label: "PA / Ozvučenje" },
+  { value: "OTHER", label: "Ostalo" },
 ] as const;
 
 export function getCategoryLabel(value: string): string {
   return EQUIPMENT_CATEGORIES.find((c) => c.value === value)?.label ?? value;
-}
-
-export function getCategoryIcon(value: string): string {
-  return EQUIPMENT_CATEGORIES.find((c) => c.value === value)?.icon ?? "📦";
 }
 
 /** Parse equipment JSON string → items. Handles legacy plain text gracefully. */

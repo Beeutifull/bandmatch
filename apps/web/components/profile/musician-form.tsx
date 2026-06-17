@@ -12,6 +12,7 @@ import { parseEquipment, serializeEquipment } from "@/lib/equipment";
 import { ImageCropDialog } from "@/components/ui/image-crop-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import {
   Select,
   SelectContent,
@@ -41,6 +42,12 @@ interface MusicianFormProps {
     websiteUrl: string | null;
     instagramHandle: string | null;
     youtubeUrl: string | null;
+    tiktokHandle: string | null;
+    phonePublic: boolean;
+    websitePublic: boolean;
+    instagramPublic: boolean;
+    youtubePublic: boolean;
+    tiktokPublic: boolean;
     instruments: {
       instrumentId: string;
       skillLevel: string;
@@ -203,7 +210,14 @@ export function MusicianForm({
   const [websiteUrl, setWebsiteUrl] = useState(existing?.websiteUrl ?? "");
   const [instagramHandle, setInstagramHandle] = useState(existing?.instagramHandle ?? "");
   const [youtubeUrl, setYoutubeUrl] = useState(existing?.youtubeUrl ?? "");
+  const [tiktokHandle, setTiktokHandle] = useState(existing?.tiktokHandle ?? "");
   const [phone, setPhone] = useState(existing?.phone ?? "");
+  // Per-kontakt vidljivost
+  const [phonePublic, setPhonePublic] = useState(existing?.phonePublic ?? false);
+  const [websitePublic, setWebsitePublic] = useState(existing?.websitePublic ?? true);
+  const [instagramPublic, setInstagramPublic] = useState(existing?.instagramPublic ?? true);
+  const [youtubePublic, setYoutubePublic] = useState(existing?.youtubePublic ?? true);
+  const [tiktokPublic, setTiktokPublic] = useState(existing?.tiktokPublic ?? true);
 
   function validate(): boolean {
     const newErrors: Record<string, string> = {};
@@ -336,6 +350,12 @@ export function MusicianForm({
       websiteUrl: websiteUrl || undefined,
       instagramHandle: instagramHandle || undefined,
       youtubeUrl: youtubeUrl || undefined,
+      tiktokHandle: tiktokHandle || undefined,
+      phonePublic,
+      websitePublic,
+      instagramPublic,
+      youtubePublic,
+      tiktokPublic,
       instrumentIds: selectedInstruments.map((i) => ({
         instrumentId: i.instrumentId,
         skillLevel: i.skillLevel,
@@ -806,7 +826,7 @@ export function MusicianForm({
         <div className="mb-6">
           <h2 className="text-lg font-semibold">Linkovi i kontakt</h2>
           <p className="text-sm text-muted-foreground mt-1">
-            Telefon i društvene mreže — vidljivo drugim ulogovanim muzičarima.
+            Prekidačem biraš šta je vidljivo drugim izvođačima na tvom profilu.
           </p>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -819,15 +839,10 @@ export function MusicianForm({
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
             />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="websiteUrl">Web sajt</Label>
-            <Input
-              id="websiteUrl"
-              type="url"
-              placeholder="https://..."
-              value={websiteUrl}
-              onChange={(e) => setWebsiteUrl(e.target.value)}
+            <VisibilitySwitch
+              id="phone-public"
+              checked={phonePublic}
+              onCheckedChange={setPhonePublic}
             />
           </div>
           <div className="space-y-2">
@@ -838,6 +853,25 @@ export function MusicianForm({
               value={instagramHandle}
               onChange={(e) => setInstagramHandle(e.target.value)}
             />
+            <VisibilitySwitch
+              id="instagram-public"
+              checked={instagramPublic}
+              onCheckedChange={setInstagramPublic}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="tiktokHandle">TikTok</Label>
+            <Input
+              id="tiktokHandle"
+              placeholder="@korisničko_ime"
+              value={tiktokHandle}
+              onChange={(e) => setTiktokHandle(e.target.value)}
+            />
+            <VisibilitySwitch
+              id="tiktok-public"
+              checked={tiktokPublic}
+              onCheckedChange={setTiktokPublic}
+            />
           </div>
           <div className="space-y-2">
             <Label htmlFor="youtubeUrl">YouTube</Label>
@@ -847,6 +881,26 @@ export function MusicianForm({
               placeholder="https://youtube.com/..."
               value={youtubeUrl}
               onChange={(e) => setYoutubeUrl(e.target.value)}
+            />
+            <VisibilitySwitch
+              id="youtube-public"
+              checked={youtubePublic}
+              onCheckedChange={setYoutubePublic}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="websiteUrl">Web sajt</Label>
+            <Input
+              id="websiteUrl"
+              type="url"
+              placeholder="https://..."
+              value={websiteUrl}
+              onChange={(e) => setWebsiteUrl(e.target.value)}
+            />
+            <VisibilitySwitch
+              id="website-public"
+              checked={websitePublic}
+              onCheckedChange={setWebsitePublic}
             />
           </div>
         </div>
@@ -869,5 +923,25 @@ export function MusicianForm({
         </div>
       </div>
     </div>
+  );
+}
+
+function VisibilitySwitch({
+  id,
+  checked,
+  onCheckedChange,
+}: {
+  id: string;
+  checked: boolean;
+  onCheckedChange: (v: boolean) => void;
+}) {
+  return (
+    <label
+      htmlFor={id}
+      className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer select-none"
+    >
+      <Switch id={id} checked={checked} onCheckedChange={onCheckedChange} />
+      Vidljivo drugim izvođačima
+    </label>
   );
 }

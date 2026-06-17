@@ -68,6 +68,12 @@ export function Wizard({ initialStep, initialData, userName, instruments, genres
     websiteUrl: initialData.media.websiteUrl ?? "",
     instagramHandle: initialData.media.instagramHandle ?? "",
     youtubeUrl: initialData.media.youtubeUrl ?? "",
+    tiktokHandle: initialData.media.tiktokHandle ?? "",
+    phonePublic: initialData.media.phonePublic ?? false,
+    websitePublic: initialData.media.websitePublic ?? true,
+    instagramPublic: initialData.media.instagramPublic ?? true,
+    youtubePublic: initialData.media.youtubePublic ?? true,
+    tiktokPublic: initialData.media.tiktokPublic ?? true,
   });
   const [errors, setErrors] = useState<ErrorMap>({});
   const [isPending, startTransition] = useTransition();
