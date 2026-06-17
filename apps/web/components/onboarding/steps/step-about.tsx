@@ -19,7 +19,14 @@ export interface StepAboutData {
   city: string;
   bio: string;
   birthYear: number | null;
+  gender: string | null;
 }
+
+const GENDER_OPTIONS = [
+  { value: "MALE", label: "Muški" },
+  { value: "FEMALE", label: "Ženski" },
+  { value: "PREFER_NOT_TO_SAY", label: "Ne želim da kažem" },
+];
 
 interface Props {
   defaultValues: Partial<StepAboutData>;
@@ -32,12 +39,14 @@ export function StepAbout({ defaultValues, userName, errors, onChange }: Props) 
   const [city, setCity] = useState(defaultValues.city ?? "");
   const [bio, setBio] = useState(defaultValues.bio ?? "");
   const [birthYear, setBirthYear] = useState<number | null>(defaultValues.birthYear ?? null);
+  const [gender, setGender] = useState<string | null>(defaultValues.gender ?? null);
 
   const update = (next: Partial<StepAboutData>) => {
-    const merged: StepAboutData = { city, bio, birthYear, ...next };
+    const merged: StepAboutData = { city, bio, birthYear, gender, ...next };
     setCity(merged.city);
     setBio(merged.bio);
     setBirthYear(merged.birthYear);
+    setGender(merged.gender);
     onChange(merged);
   };
 
@@ -88,6 +97,31 @@ export function StepAbout({ defaultValues, userName, errors, onChange }: Props) 
           {bio.length}/{BIO_MIN_CHARS} karaktera minimum
         </p>
         {errors?.bio && <p className="text-sm text-destructive">{errors.bio}</p>}
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="gender">Pol</Label>
+        <p className="text-xs text-muted-foreground">
+          Opciono — koristi se za pozdrav (Dobrodošao/Dobrodošla).
+        </p>
+        <Select
+          value={gender ?? "__none__"}
+          onValueChange={(v) => update({ gender: v === "__none__" ? null : v })}
+        >
+          <SelectTrigger id="gender">
+            <SelectValue placeholder="Izaberi" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="__none__">
+              <span className="text-muted-foreground">Neodređeno</span>
+            </SelectItem>
+            {GENDER_OPTIONS.map((g) => (
+              <SelectItem key={g.value} value={g.value}>
+                {g.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
       <div className="space-y-2">

@@ -53,6 +53,7 @@ export default async function OnboardingPage() {
       city: p?.city ?? "",
       bio: p?.bio ?? "",
       birthYear: user.birthYear ?? null,
+      gender: user.gender ?? null,
     },
     music: {
       experienceLevel: p?.experienceLevel ?? "",

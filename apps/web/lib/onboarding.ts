@@ -15,6 +15,7 @@ export const stepAboutSchema = z.object({
     .max(CURRENT_YEAR - 5, "Nevažeća godina rođenja")
     .nullable()
     .optional(),
+  gender: z.enum(["MALE", "FEMALE", "OTHER", "PREFER_NOT_TO_SAY"]).nullable().optional(),
 });
 
 export const stepMusicSchema = z.object({

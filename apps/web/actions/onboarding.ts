@@ -31,11 +31,11 @@ export async function saveOnboardingStep(
       if (!parsed.success) {
         return { error: parsed.error.issues.map((i) => i.message).join(", ") };
       }
-      const { birthYear, ...profileFields } = parsed.data;
+      const { birthYear, gender, ...profileFields } = parsed.data;
       await db.$transaction(async (tx) => {
         await tx.user.update({
           where: { id: userId },
-          data: { birthYear: birthYear ?? null },
+          data: { birthYear: birthYear ?? null, gender: gender ?? null },
         });
         await tx.musicianProfile.upsert({
           where: { userId },
