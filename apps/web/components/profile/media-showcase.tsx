@@ -43,7 +43,7 @@ export function MediaShowcase({ media, ownerId, viewerId }: Props) {
       {sortedVideos.length > 0 && (
         <div className="space-y-3">
           <h3 className="text-xl font-semibold text-primary">Video showcase</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
             {sortedVideos.map((item) => (
               <div key={item.id} className="relative">
                 <VideoCard
@@ -75,14 +75,14 @@ export function MediaShowcase({ media, ownerId, viewerId }: Props) {
       {images.length > 0 && (
         <div className="space-y-3">
           <h3 className="text-xl font-semibold text-primary">Slike</h3>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
             {images.map((item) => (
               <div key={item.id} className="relative">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={item.url}
                   alt=""
-                  className="w-full aspect-square object-cover rounded-xl"
+                  className="w-full aspect-[9/16] object-cover rounded-xl"
                 />
                 {item.hiddenAt ? (
                   <div className="absolute top-2 left-2 z-10 bg-red-500/90 text-white text-xs px-2 py-1 rounded shadow">
@@ -119,8 +119,14 @@ function VideoCard({
 }) {
   if (playing) {
     return (
-      <div className="relative rounded-xl overflow-hidden bg-black aspect-video">
-        <video src={item.url} controls autoPlay className="w-full h-full" onEnded={onClose} />
+      <div className="relative rounded-xl overflow-hidden bg-black aspect-[9/16]">
+        <video
+          src={item.url}
+          controls
+          autoPlay
+          className="w-full h-full object-contain"
+          onEnded={onClose}
+        />
       </div>
     );
   }
@@ -129,7 +135,7 @@ function VideoCard({
     <button
       type="button"
       onClick={onPlay}
-      className="relative group rounded-xl overflow-hidden bg-card border border-border aspect-video w-full"
+      className="relative group rounded-xl overflow-hidden bg-card border border-border aspect-[9/16] w-full"
       aria-label="Pusti video"
     >
       {item.thumbnailUrl ? (
