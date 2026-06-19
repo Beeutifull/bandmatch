@@ -5,6 +5,7 @@ import { PrismaClient } from "@prisma/client";
 import next from "next";
 import { Server as SocketIOServer } from "socket.io";
 import { startMediaWorker } from "./lib/media/worker";
+import { ensureReferenceData } from "./lib/seed-reference";
 
 const dev = process.env.NODE_ENV !== "production";
 const hostname = "localhost";
@@ -134,5 +135,10 @@ app.prepare().then(async () => {
 
   httpServer.listen(port, () => {
     startMediaWorker();
+    // Obezbedi referentni katalog (žanrovi/instrumenti/škole) — bitno na svežoj
+    // produkcionoj bazi gde je pokrenut samo `migrate deploy`, bez seed-a.
+    ensureReferenceData(socketDb).catch((err) =>
+      console.error("[seed-reference] greška pri obezbeđivanju kataloga:", err),
+    );
   });
 });
