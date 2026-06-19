@@ -54,7 +54,8 @@ export function MediaUploadButton({ type, disabled, disabledReason }: Props) {
   const accept =
     type === "video"
       ? "video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm,.mkv,.avi"
-      : "image/jpeg,image/png,image/webp,image/heic,.jpg,.jpeg,.png,.webp,.gif,.heic,.heif";
+      : // Bez HEIC/HEIF — browser ih ne renderuje u kropere; iOS sam konvertuje u JPEG.
+        "image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp";
 
   const Icon = type === "video" ? Video : ImageIcon;
   const label = type === "video" ? "Dodaj video" : "Dodaj sliku";

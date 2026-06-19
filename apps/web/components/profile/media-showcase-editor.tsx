@@ -147,7 +147,9 @@ function Section({
   const accept =
     type === "video"
       ? "video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm,.mkv,.avi"
-      : "image/jpeg,image/png,image/webp,image/heic,.jpg,.jpeg,.png,.webp,.gif,.heic,.heif";
+      : // Bez HEIC/HEIF — browser ih ne renderuje u <img>/kropere (crn preview).
+        // Na iOS-u ovaj accept tera Safari da HEIC sam konvertuje u JPEG pri izboru.
+        "image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp";
 
   const triggerUpload = () => fileInputRef.current?.click();
   const Icon = type === "video" ? Video : ImageIcon;
