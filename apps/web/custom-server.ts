@@ -148,5 +148,12 @@ app.prepare().then(async () => {
         .then((n) => console.log(`[seed-demo] kreirano ${n} demo profila`))
         .catch((err) => console.error("[seed-demo] greška:", err));
     }
+    // Brisanje demo profila: upali UNSEED_DEMO=true, restartuj, pa ugasi.
+    if (process.env.UNSEED_DEMO === "true") {
+      socketDb.user
+        .deleteMany({ where: { email: { endsWith: "@bandmatch.test" } } })
+        .then((r) => console.log(`[unseed-demo] obrisano ${r.count} demo naloga`))
+        .catch((err) => console.error("[unseed-demo] greška:", err));
+    }
   });
 });
