@@ -12,6 +12,8 @@
     "type-check": "tsc --noEmit",
     "knip": "knip",
     "seed": "tsx --env-file=.env --env-file-if-exists=.env.local prisma/seed.ts",
+    "seed:demo": "tsx prisma/seed-demo.ts",
+    "unseed:demo": "tsx prisma/unseed-demo.ts",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui"
   },
