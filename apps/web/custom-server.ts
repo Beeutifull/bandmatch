@@ -5,6 +5,7 @@ import { PrismaClient } from "@prisma/client";
 import next from "next";
 import { Server as SocketIOServer } from "socket.io";
 import { startMediaWorker } from "./lib/media/worker";
+import { seedDemoProfiles } from "./lib/seed-demo-data";
 import { ensureReferenceData } from "./lib/seed-reference";
 
 const dev = process.env.NODE_ENV !== "production";
@@ -140,5 +141,12 @@ app.prepare().then(async () => {
     ensureReferenceData(socketDb).catch((err) =>
       console.error("[seed-reference] greška pri obezbeđivanju kataloga:", err),
     );
+    // Jednokratni demo seed na produkciji — upali SEED_DEMO=true u env-u, restartuj,
+    // pa ugasi. Idempotentno (preskače postojeće), pa je bezbedno i ako ostane uključeno.
+    if (process.env.SEED_DEMO === "true") {
+      seedDemoProfiles(socketDb)
+        .then((n) => console.log(`[seed-demo] kreirano ${n} demo profila`))
+        .catch((err) => console.error("[seed-demo] greška:", err));
+    }
   });
 });
