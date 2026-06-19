@@ -66,6 +66,11 @@ export async function transcodeVideo(sourcePath: string): Promise<TranscodeResul
   // Transcode video
   await new Promise<void>((resolve, reject) => {
     const command = ffmpeg(sourcePath)
+      // Mapiraj samo prvi video + prvi audio (audio opcioni). Telefonski snimci
+      // (npr. iPhone .mov) nose i data/metadata stream sa kodekom koji ffmpeg ne
+      // ume da dekodira ("Decoder (codec none) not found for input stream #0:2")
+      // — bez ovog mapiranja transcode puca. -dn izbacuje data stream-ove.
+      .outputOptions(["-map", "0:v:0", "-map", "0:a:0?", "-dn"])
       .videoCodec("libx264")
       .addOption("-crf", String(VIDEO_CRF))
       .addOption("-preset", VIDEO_PRESET)
@@ -92,6 +97,7 @@ export async function transcodeVideo(sourcePath: string): Promise<TranscodeResul
     const timestamp = probed.duration >= 2 ? "00:00:01" : "00:00:00";
     ffmpeg(sourcePath)
       .seekInput(timestamp)
+      .outputOptions(["-map", "0:v:0"])
       .frames(1)
       .size("?x720")
       .output(thumbPath)
