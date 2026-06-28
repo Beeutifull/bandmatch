@@ -6,7 +6,7 @@ dotenv.config({ path: path.resolve(__dirname, "../.env.local"), override: true }
 
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@prisma/client";
-import { DEMO, seedDemoProfiles } from "../lib/seed-demo-data";
+import { seedDemoAll } from "../lib/seed-demo-data";
 
 const connectionString = process.env.DIRECT_URL || process.env.DATABASE_URL;
 if (!connectionString) {
@@ -15,9 +15,11 @@ if (!connectionString) {
 }
 const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
 
-seedDemoProfiles(prisma)
-  .then(async (created) => {
-    console.log(`🌱 demo seed gotov — kreirano ${created}, ukupno ${DEMO.length} definisano.`);
+seedDemoAll(prisma)
+  .then(async (r) => {
+    console.log(
+      `🌱 demo seed gotov — profili:+${r.profiles}, media:+${r.media}, bendovi:+${r.bands}, konverzacije:+${r.conversations}, događaji:+${r.events}`,
+    );
     await prisma.$disconnect();
   })
   .catch(async (e) => {
