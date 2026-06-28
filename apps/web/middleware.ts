@@ -84,5 +84,6 @@ export const config = {
   // Isključi /api/upload i /api/uploads iz matcher-a:
   // 1) middleware ne treba da ih protectuje (route handler ima svoj auth + rate limit),
   // 2) Next 15 ima default 10MB middlewareClientMaxBodySize koji bi blokirao velike video fajlove.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|api/upload|api/uploads).*)"],
+  // /api/health je javni liveness probe (Coolify health check) — mora da vrati 200 bez auth redirect-a.
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|api/upload|api/uploads|api/health).*)"],
 };
