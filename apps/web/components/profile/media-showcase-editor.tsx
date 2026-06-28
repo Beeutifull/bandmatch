@@ -17,15 +17,36 @@ import {
   useSortable,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { AlertCircle, Clock, GripVertical, ImageIcon, Loader2, Star, Trash2, Video } from "lucide-react";
+import {
+  AlertCircle,
+  Clock,
+  GripVertical,
+  ImageIcon,
+  Loader2,
+  RotateCcw,
+  Star,
+  Trash2,
+  Video,
+  X,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { deleteMedia, reorderMedia, setFeaturedMedia } from "@/actions/media";
 import { Button } from "@/components/ui/button";
+import { CircularProgress } from "@/components/ui/circular-progress";
 import { ImageCropDialog } from "@/components/ui/image-crop-dialog";
 import { useMediaRealtime } from "@/hooks/use-media-realtime";
+import { uploadVideoWithProgress } from "@/lib/upload/video-upload";
 import { MEDIA_LIMITS } from "@/lib/validators";
+
+/** In-flight video upload tracked client-side (before a server Media row exists). */
+interface UploadJob {
+  file: File;
+  progress: number;
+  phase: "uploading" | "error";
+  error?: string;
+}
 
 interface MediaItem {
   id: string;
@@ -82,6 +103,8 @@ function Section({
   const router = useRouter();
   const [order, setOrder] = useState(items.map((i) => i.id));
   const [uploading, setUploading] = useState(false);
+  const [uploadJob, setUploadJob] = useState<UploadJob | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
   const [imageCropFile, setImageCropFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -114,23 +137,20 @@ function Section({
     });
   }
 
-  async function handleFile(file: File) {
+  // Images: buffered upload via the shared /api/upload endpoint (small, fast).
+  async function handleImageFile(file: File) {
     setUploading(true);
     try {
       const formData = new FormData();
       formData.append("file", file);
-      formData.append("type", type);
+      formData.append("type", "image");
       const res = await fetch("/api/upload", { method: "POST", body: formData });
       const data = await res.json();
       if (!res.ok) {
         toast.error(data.error ?? "Greška pri upload-u");
         return;
       }
-      if (type === "video" && data.status === "PROCESSING") {
-        toast.success("Video se obrađuje — za duže snimke može potrajati nekoliko minuta.");
-      } else {
-        toast.success("Upload uspešan");
-      }
+      toast.success("Upload uspešan");
       router.refresh();
     } catch {
       toast.error("Greška pri upload-u");
@@ -139,11 +159,46 @@ function Section({
     }
   }
 
+  // Video: streamed upload with real progress (XHR). Phases: uploading → (server
+  // PROCESSING row takes over via realtime) | error (retry/dismiss).
+  function startVideoUpload(file: File) {
+    const controller = new AbortController();
+    abortRef.current = controller;
+    setUploadJob({ file, progress: 0, phase: "uploading" });
+
+    uploadVideoWithProgress(file, {
+      signal: controller.signal,
+      onProgress: (percent) => setUploadJob((job) => (job ? { ...job, progress: percent } : job)),
+    })
+      .then(() => {
+        setUploadJob(null);
+        toast.success("Video se obrađuje — za duže snimke može potrajati nekoliko minuta.");
+        router.refresh();
+      })
+      .catch((err: unknown) => {
+        if (err instanceof DOMException && err.name === "AbortError") {
+          setUploadJob(null); // user canceled — silent
+          return;
+        }
+        const message = err instanceof Error ? err.message : "Greška pri upload-u";
+        setUploadJob((job) => (job ? { ...job, phase: "error", error: message } : job));
+      });
+  }
+
+  const cancelUpload = () => abortRef.current?.abort();
+  const retryUpload = () => {
+    if (uploadJob) startVideoUpload(uploadJob.file);
+  };
+  const dismissError = () => setUploadJob(null);
+
   const ordered = order
     .map((id) => items.find((i) => i.id === id))
     .filter((i): i is MediaItem => !!i);
 
-  const canUpload = items.length < maxItems;
+  // A live video job occupies one slot conceptually, so it counts toward the cap.
+  const jobActive = type === "video" && !!uploadJob;
+  const busy = uploading || jobActive;
+  const canUpload = items.length + (jobActive ? 1 : 0) < maxItems && !busy;
   const accept =
     type === "video"
       ? "video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm,.mkv,.avi"
@@ -168,12 +223,12 @@ function Section({
             if (type === "image") {
               setImageCropFile(file);
             } else {
-              handleFile(file);
+              startVideoUpload(file);
             }
           }
           e.target.value = "";
         }}
-        disabled={!canUpload || uploading}
+        disabled={!canUpload}
       />
 
       {type === "image" && (
@@ -191,7 +246,7 @@ function Section({
           outputHeight={1920}
           onCropped={(f) => {
             setImageCropFile(null);
-            handleFile(f);
+            handleImageFile(f);
           }}
         />
       )}
@@ -203,12 +258,12 @@ function Section({
         <Button
           type="button"
           variant="outline"
-          disabled={!canUpload || uploading}
+          disabled={!canUpload}
           onClick={triggerUpload}
           title={!canUpload ? `Dosegao si limit od ${maxItems}` : undefined}
         >
           <Icon className="h-4 w-4 mr-2" />
-          {uploading ? "Uploadovanje..." : label}
+          {busy ? "Uploadovanje..." : label}
         </Button>
       </div>
 
@@ -218,11 +273,21 @@ function Section({
             {ordered.map((item) => (
               <SortableCard key={item.id} item={item} />
             ))}
-            {Array.from({ length: Math.max(0, maxItems - ordered.length) }).map((_, i) => (
+            {jobActive && uploadJob && (
+              <UploadingCard
+                job={uploadJob}
+                onCancel={cancelUpload}
+                onRetry={retryUpload}
+                onDismiss={dismissError}
+              />
+            )}
+            {Array.from({
+              length: Math.max(0, maxItems - ordered.length - (jobActive ? 1 : 0)),
+            }).map((_, i) => (
               <EmptySlot
                 key={`empty-${i}`}
                 type={type}
-                onClick={canUpload && !uploading ? triggerUpload : undefined}
+                onClick={canUpload ? triggerUpload : undefined}
                 uploading={uploading}
               />
             ))}
@@ -355,6 +420,51 @@ function SortableCard({ item }: { item: MediaItem }) {
           <Trash2 className="h-3.5 w-3.5" />
         </button>
       </div>
+    </div>
+  );
+}
+
+function UploadingCard({
+  job,
+  onCancel,
+  onRetry,
+  onDismiss,
+}: {
+  job: UploadJob;
+  onCancel: () => void;
+  onRetry: () => void;
+  onDismiss: () => void;
+}) {
+  return (
+    <div className="relative aspect-[9/16] rounded-xl border border-border bg-card overflow-hidden">
+      {job.phase === "uploading" ? (
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-3">
+          <button
+            type="button"
+            onClick={onCancel}
+            className="absolute top-2 right-2 p-1.5 rounded bg-black/60 text-white hover:bg-black/80"
+            aria-label="Otkaži upload"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+          <CircularProgress value={job.progress} />
+          <p className="text-xs text-muted-foreground">Slanje...</p>
+        </div>
+      ) : (
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-destructive/10 p-3 text-center">
+          <AlertCircle className="h-6 w-6 text-destructive" />
+          <p className="text-xs text-destructive">{job.error ?? "Greška pri upload-u"}</p>
+          <div className="flex gap-2 mt-1">
+            <Button type="button" size="sm" variant="outline" onClick={onRetry}>
+              <RotateCcw className="h-3.5 w-3.5 mr-1" />
+              Pokušaj ponovo
+            </Button>
+            <Button type="button" size="sm" variant="ghost" onClick={onDismiss}>
+              Odbaci
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
