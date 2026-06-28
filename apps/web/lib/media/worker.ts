@@ -7,7 +7,6 @@ import { probe, transcodeVideo } from "./transcode";
 const POLL_INTERVAL_MS = 5000;
 const MAX_VIDEO_DURATION_SECONDS = MEDIA_LIMITS.MAX_VIDEO_DURATION_SECONDS;
 const STALE_PROCESSING_MINUTES = 20; // duži snimci (do 3 min) mogu duže da se transkodiraju
-const FAILED_CLEANUP_DELAY_MS = 5000; // koliko dugo user vidi FAILED karticu pre auto-brisanja
 const STALE_FAILED_MINUTES = 1; // na startup obriši sve FAILED starije od ovoga
 
 let polling = false;
@@ -45,21 +44,6 @@ export function startMediaWorker() {
     .catch((_err) => {});
 
   setInterval(processNextJob, POLL_INTERVAL_MS);
-}
-
-/**
- * Nakon N sekundi, obriše FAILED Media red i obavesti klijenta
- * (emit re-trigger-uje router.refresh() pa kartica nestane iz UI).
- */
-function scheduleFailedCleanup(mediaId: string, userId: string) {
-  setTimeout(async () => {
-    try {
-      await db.media.delete({ where: { id: mediaId } });
-      emitMediaEvent(userId, "media:failed", { mediaId });
-    } catch (_err) {
-      // Ako je već obrisan (npr. user kliknuo Trash), ignoriši.
-    }
-  }, FAILED_CLEANUP_DELAY_MS);
 }
 
 async function processNextJob() {
@@ -100,7 +84,6 @@ async function processNextJob() {
         const { unlink } = await import("node:fs/promises");
         await unlink(sourcePath).catch(() => undefined);
         emitMediaEvent(claimed.userId, "media:failed", { mediaId: claimed.id });
-        scheduleFailedCleanup(claimed.id, claimed.userId);
         return;
       }
 
@@ -125,6 +108,9 @@ async function processNextJob() {
         thumbnailUrl: result.thumbnailUrl,
       });
     } catch (err) {
+      // Log the raw ffmpeg/ffprobe output for debugging, but show the user a
+      // short, readable reason (the raw stderr dump is huge and meaningless to them).
+      console.error("[media-worker] transcode failed:", err);
       // Clean up orphan source file to prevent storage leak
       try {
         const sourcePath = decodeSourcePath(claimed.url);
@@ -137,11 +123,10 @@ async function processNextJob() {
         where: { id: claimed.id },
         data: {
           status: "FAILED",
-          errorMessage: err instanceof Error ? err.message : "Transcoding failed",
+          errorMessage: "Nije moguće obraditi video. Proveri da je fajl ispravan video snimak.",
         },
       });
       emitMediaEvent(claimed.userId, "media:failed", { mediaId: claimed.id });
-      scheduleFailedCleanup(claimed.id, claimed.userId);
     }
   } finally {
     polling = false;
