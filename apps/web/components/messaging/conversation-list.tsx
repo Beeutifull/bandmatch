@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect } from "react";
 import { UserAvatar } from "@/components/shared/user-avatar";
+import { getSocket } from "@/lib/socket-client";
 
 interface Conversation {
   id: string;
@@ -21,6 +23,21 @@ interface ConversationListProps {
 
 export function ConversationList({ conversations, currentUserId }: ConversationListProps) {
   const pathname = usePathname();
+  const router = useRouter();
+
+  // Realtime: kad stigne nova poruka (notification:new → NEW_MESSAGE), osveži
+  // listu da se redosled, poslednja poruka i indikator nepročitanog ažuriraju
+  // bez ručnog refresh-a.
+  useEffect(() => {
+    const socket = getSocket();
+    const onNotification = (n: { type?: string } | null) => {
+      if (n?.type === "NEW_MESSAGE") router.refresh();
+    };
+    socket.on("notification:new", onNotification);
+    return () => {
+      socket.off("notification:new", onNotification);
+    };
+  }, [router]);
 
   return (
     <div className="space-y-1">
