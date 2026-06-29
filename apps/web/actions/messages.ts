@@ -7,6 +7,36 @@ import { getIO } from "@/lib/socket";
 import { messageSchema } from "@/lib/validators";
 import { createNotification } from "./notifications";
 
+/**
+ * Ukupan broj nepročitanih poruka za trenutnog korisnika (poruke tuđih
+ * pošiljalaca novije od `lastReadAt` u svakoj konverzaciji). Koristi se za
+ * badge na sidebar/bottom-nav i za dashboard „nova poruka" baner.
+ */
+export async function getUnreadMessageCount(): Promise<number> {
+  const session = await auth();
+  if (!session?.user?.id) return 0;
+  const userId = session.user.id;
+
+  const convs = await db.conversationParticipant.findMany({
+    where: { userId },
+    select: { conversationId: true, lastReadAt: true },
+  });
+  if (convs.length === 0) return 0;
+
+  const counts = await Promise.all(
+    convs.map((c) =>
+      db.message.count({
+        where: {
+          conversationId: c.conversationId,
+          senderId: { not: userId },
+          createdAt: { gt: c.lastReadAt ?? new Date(0) },
+        },
+      }),
+    ),
+  );
+  return counts.reduce((sum, x) => sum + x, 0);
+}
+
 export async function getOrCreateConversation(otherUserId: string) {
   const session = await auth();
   if (!session?.user) throw new Error("Unauthorized");
