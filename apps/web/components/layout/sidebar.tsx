@@ -1,18 +1,13 @@
 "use client";
 
-import {
-  LogOut,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Settings,
-  User,
-} from "lucide-react";
+import { LogOut, PanelLeftClose, PanelLeftOpen, Settings, User } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
 import { NotificationBell } from "@/components/layout/notification-bell";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { useSidebar } from "@/hooks/use-sidebar";
+import { useUnreadMessages } from "@/hooks/use-unread-messages";
 import { getPrimaryNavItems } from "@/lib/nav-items";
 import { cn } from "@/lib/utils";
 
@@ -26,6 +21,7 @@ export function Sidebar() {
   const pathname = usePathname();
   const { data: session } = useSession();
   const navItems = getPrimaryNavItems(Boolean(session?.user?.isAdmin));
+  const unread = useUnreadMessages();
 
   function resolveHref(href: string) {
     if (href === "__profile__" && session?.user?.id) {
@@ -91,22 +87,38 @@ export function Sidebar() {
 
       {/* Primary nav */}
       <nav className="flex-1 py-4 space-y-1 px-2 overflow-y-auto">
-        {navItems.map((item) => (
-          <Link
-            key={item.href}
-            href={item.href}
-            className={cn(
-              "flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-colors",
-              isActive(item.href)
-                ? "bg-primary/10 text-primary"
-                : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
-            )}
-            title={collapsed ? item.label : undefined}
-          >
-            <item.icon className="h-5 w-5 shrink-0" />
-            {!collapsed && <span className="truncate">{item.label}</span>}
-          </Link>
-        ))}
+        {navItems.map((item) => {
+          const showBadge = Boolean(item.badge) && unread > 0;
+          const badgeText = unread > 9 ? "9+" : String(unread);
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={cn(
+                "flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-colors",
+                isActive(item.href)
+                  ? "bg-primary/10 text-primary"
+                  : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+              )}
+              title={collapsed ? item.label : undefined}
+            >
+              <span className="relative shrink-0">
+                <item.icon className="h-5 w-5" />
+                {showBadge && collapsed && (
+                  <span className="absolute -top-2 -right-2 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-primary-foreground text-[10px] font-bold flex items-center justify-center tabular-nums ring-2 ring-card animate-in zoom-in duration-200">
+                    {badgeText}
+                  </span>
+                )}
+              </span>
+              {!collapsed && <span className="truncate">{item.label}</span>}
+              {showBadge && !collapsed && (
+                <span className="ml-auto min-w-[20px] h-5 px-1.5 rounded-full bg-primary text-primary-foreground text-xs font-bold flex items-center justify-center tabular-nums animate-in zoom-in duration-200">
+                  {badgeText}
+                </span>
+              )}
+            </Link>
+          );
+        })}
 
         <div className="my-3 border-t border-border" />
 
@@ -151,7 +163,6 @@ export function Sidebar() {
           <LogOut className="h-5 w-5 shrink-0" />
           {!collapsed && <span>Odjavi se</span>}
         </button>
-
       </div>
     </aside>
   );
