@@ -4,6 +4,7 @@ import { LogOut, PanelLeftClose, PanelLeftOpen, Settings, User } from "lucide-re
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
+import { useEffect, useRef } from "react";
 import { NotificationBell } from "@/components/layout/notification-bell";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { useSidebar } from "@/hooks/use-sidebar";
@@ -22,6 +23,21 @@ export function Sidebar() {
   const { data: session } = useSession();
   const navItems = getPrimaryNavItems(Boolean(session?.user?.isAdmin));
   const unread = useUnreadMessages();
+  const asideRef = useRef<HTMLElement>(null);
+
+  // Kad je sidebar proširen, klik van njega ga skuplja (desktop overlay ponašanje).
+  useEffect(() => {
+    if (collapsed) return;
+    const onPointerDown = (e: PointerEvent) => {
+      // samo na desktopu (sidebar je sakriven ispod lg)
+      if (!window.matchMedia("(min-width: 1024px)").matches) return;
+      if (asideRef.current && !asideRef.current.contains(e.target as Node)) {
+        toggle();
+      }
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [collapsed, toggle]);
 
   function resolveHref(href: string) {
     if (href === "__profile__" && session?.user?.id) {
@@ -37,6 +53,7 @@ export function Sidebar() {
 
   return (
     <aside
+      ref={asideRef}
       className={cn(
         "hidden lg:flex flex-col fixed top-0 left-0 h-screen border-r border-border bg-card/50 backdrop-blur-sm z-50 transition-[width] duration-300 ease-in-out",
         collapsed ? "w-16" : "w-60",
