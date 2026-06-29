@@ -139,7 +139,7 @@ export async function sendMessage(data: { conversationId: string; content: strin
     await createNotification(
       r.userId,
       "NEW_MESSAGE",
-      `Poruka od ${message.sender.name}`,
+      `Nova poruka — ${message.sender.name}`,
       parsed.content.substring(0, 100),
       `/poruke/${parsed.conversationId}`,
     );
