@@ -306,6 +306,8 @@ export async function deleteAccount(
     db.conversation.deleteMany({ where: { id: { in: convIds } } }),
     db.user.delete({ where: { id: userId } }),
   ]);
+  // Obrisan nalog ne sme da zadrži otvorenu socket konekciju (prima poruke uživo).
+  disconnectUserSockets(userId);
 
   // Sign out after delete — server-side signOut invalidates JWT on next request
   await signOut({ redirect: false });

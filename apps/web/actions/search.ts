@@ -9,6 +9,19 @@ import { searchSchema } from "@/lib/validators";
 
 type SearchInput = z.input<typeof searchSchema>;
 
+// Rezultati pretrage idu u client komponentu (SearchTabs), pa sve što vratimo
+// završi u browseru. Kontakti imaju svoje *Public flagove i prikazuju se samo
+// na profilu; koordinate otkrivaju gde neko živi. Kartica ništa od toga ne koristi.
+const PRIVATE_PROFILE_FIELDS = {
+  phone: true,
+  websiteUrl: true,
+  instagramHandle: true,
+  youtubeUrl: true,
+  tiktokHandle: true,
+  latitude: true,
+  longitude: true,
+} as const satisfies Prisma.MusicianProfileOmit;
+
 export async function searchMusicians(input: SearchInput) {
   const {
     query,
@@ -100,10 +113,23 @@ export async function searchMusicians(input: SearchInput) {
     });
 
     // Attach distance and sort by it if requested
-    const withDistance = filtered.map((profile) => ({
-      ...profile,
-      distance: haversine(latitude!, longitude!, profile.latitude!, profile.longitude!),
-    }));
+    const withDistance = filtered.map((profile) => {
+      const {
+        phone: _phone,
+        websiteUrl: _websiteUrl,
+        instagramHandle: _instagramHandle,
+        youtubeUrl: _youtubeUrl,
+        tiktokHandle: _tiktokHandle,
+        latitude: lat,
+        longitude: lng,
+        ...publicProfile
+      } = profile;
+      return {
+        ...publicProfile,
+        // Zaokruženo na ceo km: dovoljno za sortiranje, ne otkriva tačnu lokaciju.
+        distance: Math.round(haversine(latitude!, longitude!, lat!, lng!)),
+      };
+    });
 
     if (sortBy === "distance") {
       withDistance.sort((a, b) => a.distance - b.distance);
@@ -123,6 +149,7 @@ export async function searchMusicians(input: SearchInput) {
       orderBy,
       skip: (page - 1) * perPage,
       take: perPage,
+      omit: PRIVATE_PROFILE_FIELDS,
       include: {
         user: { select: { id: true, name: true, image: true, createdAt: true } },
         instruments: { include: { instrument: true } },

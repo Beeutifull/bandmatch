@@ -128,37 +128,6 @@ export async function updateAvatar(imageUrl: string) {
   revalidatePath("/profil");
 }
 
-export async function saveMedia(
-  files: Array<{ url: string; title: string; type: "AUDIO" | "VIDEO" | "IMAGE" }>,
-) {
-  const session = await auth();
-  if (!session?.user) throw new Error("Unauthorized");
-
-  // Validate all URLs are from our upload endpoint
-  for (const f of files) {
-    if (!f.url.startsWith("/api/uploads/")) {
-      throw new Error("Nevažeća URL adresa fajla");
-    }
-  }
-
-  await db.$transaction(async (tx) => {
-    await tx.media.deleteMany({ where: { userId: session.user!.id } });
-    if (files.length > 0) {
-      await tx.media.createMany({
-        data: files.map((f, i) => ({
-          userId: session.user!.id,
-          type: f.type,
-          url: f.url,
-          title: f.title,
-          sortOrder: i,
-        })),
-      });
-    }
-  });
-
-  revalidatePath("/profil");
-}
-
 const GENRES_CACHE_TTL_SECONDS = 5 * 60;
 const INSTRUMENTS_CACHE_TTL_SECONDS = 5 * 60;
 
@@ -197,8 +166,11 @@ export async function getMyProfile() {
   });
 }
 
-export async function getPublicProfile(userId: string, viewerId?: string) {
-  const isOwner = viewerId === userId;
+export async function getPublicProfile(userId: string) {
+  // Posmatrač se uzima iz sesije, ne od pozivaoca: ovo je javna server akcija,
+  // pa bi prosleđen viewerId = userId otkrio sakrivene medije i recenzije.
+  const session = await auth();
+  const isOwner = session?.user?.id === userId;
   const user = await db.user.findUnique({
     where: { id: userId },
     include: {
