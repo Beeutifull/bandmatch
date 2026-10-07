@@ -1,6 +1,6 @@
+import { ChartBarBig, ChartLine, FileWarning, ScrollText, Shield, Users } from "lucide-react";
 import Link from "next/link";
-import { ReactNode } from "react";
-import { ChartBarBig, FileWarning, Shield, Users, ScrollText } from "lucide-react";
+import type { ReactNode } from "react";
 import { GlassBackdrop } from "@/components/shared/glass-backdrop";
 import { requireAdmin } from "@/lib/admin";
 
@@ -14,10 +14,21 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           <span className="font-semibold">Admin</span>
         </div>
         <nav className="space-y-1 text-sm">
-          <AdminNavLink href="/admin" icon={ChartBarBig}>Pregled</AdminNavLink>
-          <AdminNavLink href="/admin/prijave" icon={FileWarning}>Prijave</AdminNavLink>
-          <AdminNavLink href="/admin/korisnici" icon={Users}>Korisnici</AdminNavLink>
-          <AdminNavLink href="/admin/audit" icon={ScrollText}>Audit log</AdminNavLink>
+          <AdminNavLink href="/admin" icon={ChartBarBig}>
+            Pregled
+          </AdminNavLink>
+          <AdminNavLink href="/admin/analitika" icon={ChartLine}>
+            Analitika
+          </AdminNavLink>
+          <AdminNavLink href="/admin/prijave" icon={FileWarning}>
+            Prijave
+          </AdminNavLink>
+          <AdminNavLink href="/admin/korisnici" icon={Users}>
+            Korisnici
+          </AdminNavLink>
+          <AdminNavLink href="/admin/audit" icon={ScrollText}>
+            Audit log
+          </AdminNavLink>
         </nav>
         <div className="mt-6">
           <Link href="/dashboard" className="text-xs text-muted-foreground hover:underline">

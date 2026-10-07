@@ -10,7 +10,7 @@ export default async function AdminDashboardPage() {
         <StatCard label="Pending prijave" value={stats.pendingReports} />
         <StatCard label="Banovani korisnici" value={stats.bannedUsers} />
         <StatCard label="Akcije (24h)" value={stats.last24hActions} />
-        <StatCard label="Aktivni korisnici" value={stats.totalActiveUsers} />
+        <StatCard label="Korisnici bez bana" value={stats.totalActiveUsers} />
       </div>
     </div>
   );

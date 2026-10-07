@@ -27,6 +27,8 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-viz-1: var(--viz-1);
+  --color-viz-2: var(--viz-2);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -67,6 +69,9 @@
   --chart-3: #e7c021;
   --chart-4: #2563eb;
   --chart-5: #dc2626;
+  /* Admin analitika: validirano dataviz validatorom (CVD, kontrast) na --card */
+  --viz-1: #9d44cc;
+  --viz-2: #6a9e0a;
   --sidebar: #ffffff;
   --sidebar-foreground: #1a1523;
   --sidebar-primary: #9d44cc;
@@ -102,6 +107,8 @@
   --chart-3: #e7c021;
   --chart-4: #60a5fa;
   --chart-5: #f87171;
+  --viz-1: #a650d6;
+  --viz-2: #6ea60a;
   --sidebar: #161222;
   --sidebar-foreground: #f5f0fa;
   --sidebar-primary: #c36fef;

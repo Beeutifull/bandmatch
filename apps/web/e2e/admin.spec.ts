@@ -5,7 +5,21 @@ test.describe("Admin", () => {
     await page.goto("/admin");
     await expect(page.getByRole("heading", { name: "Pregled" })).toBeVisible();
     await expect(page.getByText("Pending prijave")).toBeVisible();
-    await expect(page.getByText("Aktivni korisnici")).toBeVisible();
+    await expect(page.getByText("Korisnici bez bana")).toBeVisible();
+  });
+
+  test("analytics page shows KPIs, charts and filters supply/demand by city", async ({ page }) => {
+    await page.goto("/admin/analitika");
+    await expect(page.getByRole("heading", { name: "Analitika" })).toBeVisible();
+    await expect(page.getByText("Aktivni u 7 dana")).toBeVisible();
+    await expect(page.getByRole("list", { name: "Registracije po nedelji" })).toBeVisible();
+    await expect(page.getByRole("list", { name: "Aktivacioni levak" })).toBeVisible();
+    const supply = page.getByRole("list", { name: "Ponuda i potražnja po instrumentu" });
+    await expect(supply).toBeVisible();
+
+    await page.getByLabel("Grad").selectOption("Beograd");
+    await expect(page).toHaveURL(/grad=Beograd/);
+    await expect(supply).toBeVisible();
   });
 
   test("report queue loads with status tabs", async ({ page }) => {
