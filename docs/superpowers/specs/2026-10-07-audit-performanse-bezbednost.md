@@ -70,6 +70,36 @@ Merenja imaju šum od ±1 upita zbog pozadinskog media worker-a. Ovo su brojevi 
 
 Dockerfile pokreće `prisma migrate deploy` tokom build-a. **Deploy ove grane primenjuje novu migraciju sa indeksima na produkcijsku bazu.** Migracija samo dodaje indekse; na trenutnoj veličini tabela traje kratko.
 
+## 2b. Drugi, nezavisni prolaz (isti dan)
+
+Drugi agent je samo čitanjem koda proverio popravke iz sekcije 2 i tražio nove propuste.
+
+**Popravke iz sekcije 2 su potvrđene kao ispravne.** Ispravke i dopune prvog dokumenta:
+- Keširanje `auth()` važi za render stranice. Server akcije i route handleri i dalje rade po jedan upit za sesiju po pozivu, jer React `cache` tamo ne kešira.
+- `createNotification` je verovatno bila manje izložena nego što je napisano, jer je nijedna klijentska komponenta nije uvozila. Popravka ostaje ispravna.
+- Ograničenje prijave ima kompromise: napadač može na 15 minuta da zaključa tuđi email; iza Cloudflare-a bi korisnici delili IP adrese; mapa u memoriji nema gornju granicu. Bolje rešenje: brojati samo neuspele pokušaje, ključ email + IP, uz višu granicu samo po emailu.
+- Migracija nije `CONCURRENTLY` i primenjuje se tokom `docker build`, pre nego što je build uspeo. Na ovoj veličini baze to je zanemarljivo, ali proces treba popraviti.
+
+**Popravljeno odmah (grana `fix/security-perf-quick-wins`, potvrđeno na lokalnoj bazi):**
+
+| Problem | Ozbiljnost | Popravka |
+|---|---|---|
+| Rezultati pretrage slali su u pregledač **telefon, društvene mreže i koordinate** svih muzičara, i one koje je vlasnik označio kao privatne | Visoko | Pretraga ne vraća kontakte ni koordinate; udaljenost zaokružena na km |
+| Stranica profila slala je **privatne kontakte** u payload, a sakrivala ih tek u pregledaču | Visoko | Filtriranje na serveru; vlasnik i dalje vidi sve, ostali samo javne |
+| `getPublicProfile` je verovao prosleđenom ID-u posmatrača | Srednje | Posmatrač se uzima iz sesije |
+| Neiskorišćena akcija `saveMedia` + brisanje fajlova bez provere putanje: **brisanje proizvoljnog fajla** na serveru (latentno) | Kritično, latentno | `saveMedia` obrisana; brisanje prihvata samo `uuid.ext` unutar upload foldera |
+| Obrisan nalog zadržavao je socket konekciju | Nisko | Prekid konekcija pri brisanju naloga |
+
+**Novi nalazi koji ostaju:**
+- **Disk DoS kroz upload:** limit broja videa se proverava pre strimovanja, pa paralelni zahtevi prolaze; audio i avatari nemaju limit ni čišćenje.
+- **Nema security header-a:** CSP, zaštita od clickjacking-a, `nosniff`, HSTS. Fajlovi iz `/api/uploads` se serviraju bez `nosniff`.
+- **Email i notifikacioni spam:** email za svaku poruku; recenzije, prijave, pozivnice i registracija bez limita po korisniku ili IP-u.
+- **Polja bez maksimalne dužine** u zod šemama (ime, grad, telefon, opisi, nizovi žanrova i instrumenata).
+- **Brisanje naloga je nepotpuno:** OAuth korisnici ne mogu da obrišu nalog; fajlovi ostaju na disku; brišu se i prijave protiv korisnika.
+- **Admin stranice štiti samo layout i middleware;** treba `requireAdmin()` i u samim stranicama ili data funkcijama.
+- Sitnije: middleware preskače proveru za svaku putanju sa tačkom; onboarding vraća poruke grešaka; nevalidni parametri pretrage i događaja daju 500; presence otkriva online status bilo kog korisnika; WebSocket bez provere `Origin`; razlika u odgovorima otkriva da li email postoji; HTML entiteti u naslovu notifikacionog emaila.
+- Ostale javne server akcije bez provere sesije koje treba premestiti u `lib/`: `getBand`, `getEvents`, `getEventById`, `getUpcomingEventsInCity`, `getBandOpeningsInCity`, `getSchoolBySlug`, plus funkcije koje i dalje vraćaju cele User redove (`getSavedProfiles`, `getSchoolBySlug`, `getMyProfile`).
+
 ## 3. Šta ostaje (poređano po prioritetu)
 
 ### Visok prioritet
