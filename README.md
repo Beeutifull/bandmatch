@@ -13,6 +13,7 @@ Monorepo (pnpm workspaces + Turbo):
   - `superpowers/plans/` — implementacioni plan-ovi po feature-u
   - `superpowers/specs/` — design spec-ovi po feature-u
   - `qa/user-test-plan.md` — manual QA checklist
+  - `strategy/` — poslovna strategija (npr. freemium model sa SuperVoice-om)
 
 ## Tech stack
 

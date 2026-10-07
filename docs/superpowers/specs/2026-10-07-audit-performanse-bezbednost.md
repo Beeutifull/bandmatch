@@ -1,0 +1,121 @@
+# Audit koda: performanse, bezbednost i kvalitet
+
+**Datum:** 2026-10-07
+**Grana sa popravkama:** `fix/security-perf-quick-wins` (lokalno, nije pushovana)
+**Povezano:** [`2026-04-12-performance-optimization.md`](./2026-04-12-performance-optimization.md), [`2026-04-12-code-quality-refactor.md`](./2026-04-12-code-quality-refactor.md), [`2026-10-07-admin-panel-analiza.md`](./2026-10-07-admin-panel-analiza.md)
+
+---
+
+## 1. Kako je mereno
+
+- Lokalni Postgres 16 u Dockeru, migracije i `pnpm seed`. Neon baza nije korišćena za testove.
+- Produkcijski build (`next build`) i custom server na posebnom portu.
+- Broj SQL upita po stranici: Postgres sa `log_statement = all`, brojanje izvršenih upita za jedan zahtev ulogovanog demo korisnika.
+- Kašnjenje do Neon baze sa razvojne mašine: oko **45 ms po upitu** (Frankfurt). U produkciji zavisi od lokacije servera u odnosu na bazu.
+- E2E: kompletan Playwright paket pre i posle izmena.
+
+**Zaključak merenja:** veličina JS bundle-ova je umerena (zajednički deo 102 kB, najveća stranica 234 kB). Glavni trošak je **broj upita po stranici**. Prisma 7 bez `relationJoins` svaku relaciju u `include` učitava zasebnim upitom.
+
+## 2. Šta je popravljeno na grani
+
+### Bezbednost
+
+| Problem | Ozbiljnost | Popravka |
+|---|---|---|
+| Promena avatara je mogla da obriše **tuđi fajl** sa diska. Napadač postavi tuđi video kao avatar, pa ga sledeća promena avatara obriše | Kritično | Strog format adrese avatara (samo `avatars/<uuid>.<ext>`), odbijanje fajla koji koristi drugi korisnik, brisanje samo fajla koji niko drugi ne koristi |
+| Stranica za upravljanje bendom slala je **heš lozinke, email i interna polja** svih članova u HTML (potvrđeno na starom buildu) | Visoko | `select` samo javnih polja (id, ime, slika) za članove, kreatora benda i pošiljaoca pozivnice |
+| Grana `trigger === "update"` u JWT callback-u mogla je da oživi **opozvanu sesiju** | Visoko | Grana uklonjena; aplikacija nigde ne poziva `update()` |
+| Socket je prihvatao **opozvane sesije i banovane** korisnike | Visoko | Provera verzije tokena i bana pri povezivanju; prekid svih konekcija pri banu, promeni lozinke, promeni emaila i resetu lozinke |
+| Događaj „kuca…“ mogao se poslati u **tuđi razgovor** | Nisko | Emituje se samo u sobu u koju je socket ušao |
+| **Nema ograničenja pokušaja prijave** (brute force) | Visoko | 10 pokušaja po emailu i 30 po IP adresi u 15 minuta, poruka na stranici prijave |
+| `createNotification` je bila **javna server akcija** bez provere | Srednje | Premeštena u interni modul `lib/notifications.ts` |
+| Greška pri čuvanju profila vraćala je **Prisma detalje** klijentu | Nisko | Generička poruka; detalji ostaju u server logu |
+
+### Performanse
+
+| Problem | Popravka |
+|---|---|
+| Sesija se čitala iz baze 4–6 puta po stranici | `auth()` umotan u React `cache()`: jednom po renderu |
+| Middleware je radio dodatni upit za admin proveru | Koristi `isAdmin` koji je JWT callback već osvežio u istom zahtevu |
+| Brojanje nepročitanih poruka: 1 + N upita | Jedan SQL upit, deljen između badge-a i dashboarda |
+| Slanje poruke: šest upita jedan za drugim, pa **čekanje email API-ja** pre nego što sagovornik vidi poruku | Socket emit odmah posle upisa, nezavisni upisi paralelno, email u pozadini |
+| Preporuke su iste kandidate učitavale dvaput, sa celim redovima | Jedno učitavanje sa `select` samo potrebnih polja; ocene provereno identične |
+| Početna strana: 3 upita na svaki hit, od kojih jedan nekorišćen | Statistika keširana 5 minuta, nekorišćeno brojanje gradova izbačeno |
+| Naslov na početnoj stizao je nevidljiv do hidracije JS-a (lošiji LCP) | CSS animacija koja samo pomera tekst, bez skrivanja |
+| Nedostajali indeksi za strane ključeve i sortiranje | Migracija sa 16 indeksa (samo `CREATE INDEX`) |
+
+### Broj SQL upita po stranici
+
+| Stranica | Pre | Posle |
+|---|---|---|
+| `/` | 4 | 0–1 |
+| `/dashboard` | 46 | 37 |
+| `/pretraga` | 21 | 17 |
+| `/poruke` | 10 | 9 |
+| `/poruke/[id]` | 15 | 12 |
+| `/bend` | 10 | 8 |
+
+Merenja imaju šum od ±1 upita zbog pozadinskog media worker-a. Ovo su brojevi za jedan render; uz to, svaki full load ranije je okidao i badge akcije sa svojim upitima.
+
+### Verifikacija
+
+- `tsc --noEmit` prolazi.
+- E2E: **28/28 prolazi** i pre i posle izmena.
+- Procenti poklapanja na dashboardu i u pretrazi identični pre i posle refaktora matchinga.
+- Socket: važeća sesija se povezuje, posle povećanja verzije tokena odbija se, posle vraćanja ponovo se povezuje.
+- Ograničenje prijave: 11. pogrešan pokušaj vraća kod `TooManyAttempts`.
+- **Nije automatski testirano:** prekid postojećih socket konekcija pri banu i promena avatara sa tuđim URL-om. Regex je proveren ručno na primerima.
+
+### Važno za deploy
+
+Dockerfile pokreće `prisma migrate deploy` tokom build-a. **Deploy ove grane primenjuje novu migraciju sa indeksima na produkcijsku bazu.** Migracija samo dodaje indekse; na trenutnoj veličini tabela traje kratko.
+
+## 3. Šta ostaje (poređano po prioritetu)
+
+### Visok prioritet
+
+1. **Školska verifikacija prihvata izmišljene kodove.** Treba tabela izdatih kodova sa atomskom potrošnjom. Zahteva promenu šeme i admin UI; vidi analizu admin panela.
+2. **Fajlovi se čuvaju na disku kontejnera** (`uploads/`). Bez trajnog volumena gube se pri svakom redeploy-u; horizontalno skaliranje nije moguće. Kratkoročno: volume. Srednjoročno: R2 ili S3 sa CDN-om.
+3. **Runtime koristi `DIRECT_URL`** umesto Neon poolera, a postoje tri nezavisna pg pool-a po instanci (do 30 konekcija). Treba jedan klijent na pooled URL-u, `DIRECT_URL` samo za migracije.
+4. **Media worker polluje bazu na svakih 5 s**, pa Neon compute nikad ne ide u autosuspend. Treba okidanje posle upload-a i ređi fallback poll.
+5. **`relationJoins`** u Prismi bi spojio relacije u jedan upit i najviše smanjio broj upita na dashboardu. Treba ga uključiti i proći e2e.
+
+### Srednji prioritet
+
+- Upload ruta učitava ceo fajl u RAM pre provere veličine; avatar ne prolazi kroz sharp (EXIF i GPS ostaju); nema provere stvarnog tipa fajla.
+- Stari statički ffmpeg (oko 2018) bez `-protocol_whitelist` obrađuje nepouzdan ulaz.
+- Sakriveni medij i fajlovi obrisanog naloga i dalje se serviraju na svom URL-u.
+- Promena emaila ne traži lozinku; tokeni za verifikaciju i reset čuvaju se kao čist tekst.
+- `maxAttendees` na događaju se nigde ne proverava.
+- Server akcije bacaju greške sa porukama za korisnika, a Next ih u produkciji zamenjuje generičkim tekstom.
+- Middleware i dalje radi upit za onboarding na svakoj navigaciji.
+- Email za **svaku** poruku; treba slati samo kad je primalac offline i ne češće od jednom u X minuta.
+- Pretraga: `ILIKE '%x%'` po gradu ne koristi indeks (treba `pg_trgm` ili normalizovan grad); geo grana nema limit.
+- Lista razgovora nema limit; `/skola/[slug]` učitava sve verifikacije sa celim redovima.
+- Presence se šalje svim konektovanim korisnicima.
+
+### Frontend
+
+- Hero video od 3,9 MB i četiri portretna videa od ukupno 2,8 MB učitavaju se odmah, i na mobilnom.
+- Ceo landing je klijentski sa framer-motion; može u server komponente sa malim klijentskim ostrvima.
+- Galerija koristi slike od 1600 px u ćelijama od oko 200 px, bez lazy učitavanja.
+- Nema nijednog `loading.tsx`, pa navigacija nema povratnu informaciju.
+- Zvono za notifikacije i brojač poruka montirani su dvaput (desktop i mobilni), pa se akcije pozivaju duplo.
+- `backdrop-blur-xl` na desetinama kartica opterećuje GPU na slabijim telefonima.
+- Framer animacije ignorišu `prefers-reduced-motion`.
+
+### Kvalitet koda
+
+- Nema unit testova; `lib/matching.ts` je čista logika i lako se pokriva Vitest-om.
+- Fajlovi preko 400 linija: `musician-form.tsx` (947), `profile-tabs.tsx` (541), `band-form.tsx` (538), `media-showcase-editor.tsx` (506), `matching.ts`.
+- `getMatchesForMusician` u `lib/matching.ts` je mrtav kod.
+- Lint: 2 postojeće greške (e2e fixture i `any` u seed-u) i upozorenja.
+
+## 4. Napomena o okruženju
+
+Lokalni `apps/web/.env` pokazuje na Neon bazu koja sadrži demo naloge i prave gmail naloge, što liči na produkcijsku bazu. Tokom ovog audita produkcijski build je kratko pokrenut sa tom konfiguracijom (pre nego što je to uočeno). Pri startu server radi idempotentno obezbeđivanje kataloga i čišćenje media poslova:
+- zaglavljeni PROCESSING poslovi stariji od 20 min postaju FAILED;
+- FAILED redovi stariji od 1 min se brišu;
+- worker može da preuzme posao u obradi čiji fajl lokalno ne postoji.
+
+Isto se dešava pri svakom startu produkcijskog servera. Stanje media tabele na Neon-u nije provereno. **Preporuka:** lokalni razvoj na zasebnoj Neon grani ili lokalnom Postgresu, a produkcijski URL samo u okruženju za deploy.
