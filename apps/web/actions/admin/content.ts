@@ -2,10 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { logAdminAction, notifyReporter, requireSuperAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
-import { logAdminAction, notifyReporter, requireAdmin } from "@/lib/admin";
 
-const reasonSchema = z.string().min(5, "Razlog mora imati najmanje 5 karaktera").max(2000, "Razlog ne sme biti duži od 2000 karaktera");
+const reasonSchema = z
+  .string()
+  .min(5, "Razlog mora imati najmanje 5 karaktera")
+  .max(2000, "Razlog ne sme biti duži od 2000 karaktera");
 
 function parseReason(raw: string): string {
   const result = reasonSchema.safeParse(raw);
@@ -37,7 +40,7 @@ async function maybeResolveReport(reportId: string | undefined) {
 // === MEDIA ===
 
 export async function hideMedia(input: { mediaId: string; reason: string; reportId?: string }) {
-  const admin = await requireAdmin();
+  const admin = await requireSuperAdmin();
   const reason = parseReason(input.reason);
 
   const media = await db.media.update({
@@ -64,7 +67,7 @@ export async function hideMedia(input: { mediaId: string; reason: string; report
 }
 
 export async function unhideMedia(input: { mediaId: string }) {
-  const admin = await requireAdmin();
+  const admin = await requireSuperAdmin();
   const media = await db.media.update({
     where: { id: input.mediaId },
     data: { hiddenAt: null, hiddenById: null, hiddenReason: null },
@@ -81,7 +84,7 @@ export async function unhideMedia(input: { mediaId: string }) {
 // === REVIEW ===
 
 export async function hideReview(input: { reviewId: string; reason: string; reportId?: string }) {
-  const admin = await requireAdmin();
+  const admin = await requireSuperAdmin();
   const reason = parseReason(input.reason);
 
   const review = await db.review.update({
@@ -108,7 +111,7 @@ export async function hideReview(input: { reviewId: string; reason: string; repo
 }
 
 export async function unhideReview(input: { reviewId: string }) {
-  const admin = await requireAdmin();
+  const admin = await requireSuperAdmin();
   const review = await db.review.update({
     where: { id: input.reviewId },
     data: { hiddenAt: null, hiddenById: null, hiddenReason: null },
@@ -125,7 +128,7 @@ export async function unhideReview(input: { reviewId: string }) {
 // === EVENT ===
 
 export async function cancelEvent(input: { eventId: string; reason: string; reportId?: string }) {
-  const admin = await requireAdmin();
+  const admin = await requireSuperAdmin();
   const reason = parseReason(input.reason);
 
   const event = await db.event.update({
@@ -153,7 +156,7 @@ export async function cancelEvent(input: { eventId: string; reason: string; repo
 }
 
 export async function restoreEvent(input: { eventId: string }) {
-  const admin = await requireAdmin();
+  const admin = await requireSuperAdmin();
   await db.event.update({
     where: { id: input.eventId },
     data: { cancelledAt: null, cancelledById: null, cancelledReason: null },

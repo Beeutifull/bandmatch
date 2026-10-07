@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { UserTabs } from "@/components/admin/user-tabs";
 import { UserAvatar } from "@/components/shared/user-avatar";
+import { requireSuperAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
 
 interface PageProps {
@@ -8,6 +9,7 @@ interface PageProps {
 }
 
 export default async function UserDetailPage({ params }: PageProps) {
+  await requireSuperAdmin();
   const { id } = await params;
   const user = await db.user.findUnique({
     where: { id },

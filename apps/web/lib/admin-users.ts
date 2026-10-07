@@ -1,5 +1,5 @@
-import { db } from "@/lib/db";
 import type { Prisma } from "@prisma/client";
+import { db } from "@/lib/db";
 
 export type UserListFilter = "all" | "active" | "warned" | "banned";
 
@@ -43,6 +43,7 @@ export async function listAdminUsers(filters: UserListFilters) {
         email: true,
         image: true,
         isAdmin: true,
+        staffSchool: { select: { name: true } },
         bannedAt: true,
         warningCount: true,
         createdAt: true,

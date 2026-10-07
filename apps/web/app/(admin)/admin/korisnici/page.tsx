@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AdminPager } from "@/components/admin/admin-pager";
+import { requireSuperAdmin } from "@/lib/admin";
 import { listAdminUsers, type UserListFilter } from "@/lib/admin-users";
 
 interface PageProps {
@@ -14,6 +15,7 @@ const FILTERS = [
 ];
 
 export default async function KorisniciPage({ searchParams }: PageProps) {
+  await requireSuperAdmin();
   const sp = await searchParams;
   const filter = (sp.filter ?? "all") as UserListFilter;
   const {
@@ -56,7 +58,13 @@ export default async function KorisniciPage({ searchParams }: PageProps) {
             {users.map((u) => (
               <tr key={u.id} className="border-b last:border-0">
                 <td className="p-3">
-                  {u.name} {u.isAdmin && <span className="text-xs text-blue-500 ml-1">(admin)</span>}
+                  {u.name}{" "}
+                  {u.isAdmin && <span className="text-xs text-blue-500 ml-1">(super admin)</span>}
+                  {u.staffSchool && (
+                    <span className="text-xs text-muted-foreground ml-1">
+                      (osoblje: {u.staffSchool.name})
+                    </span>
+                  )}
                 </td>
                 <td className="p-3 text-muted-foreground hidden md:table-cell">{u.email}</td>
                 <td className="p-3 hidden md:table-cell">{u.musicianProfile?.city ?? "—"}</td>
@@ -76,12 +84,18 @@ export default async function KorisniciPage({ searchParams }: PageProps) {
                   {u.lastActiveAt.toLocaleDateString("sr-Latn")}
                 </td>
                 <td className="p-3">
-                  <Link href={`/admin/korisnici/${u.id}`} className="text-xs underline">Detalji</Link>
+                  <Link href={`/admin/korisnici/${u.id}`} className="text-xs underline">
+                    Detalji
+                  </Link>
                 </td>
               </tr>
             ))}
             {users.length === 0 && (
-              <tr><td colSpan={7} className="p-8 text-center text-muted-foreground">Nema korisnika.</td></tr>
+              <tr>
+                <td colSpan={7} className="p-8 text-center text-muted-foreground">
+                  Nema korisnika.
+                </td>
+              </tr>
             )}
           </tbody>
         </table>

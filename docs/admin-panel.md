@@ -67,3 +67,28 @@ Svaka admin akcija je zapisana u `admin_action` tabeli (append-only) sa actor, a
 - Appeals workflow u UI (banovani odgovara na ban email; admin rešava ručno).
 - Auto-moderation (rate limit, profanity filter).
 - Analytics dashboard (Faza 3).
+
+---
+
+## Uloge i škole (2026-10-07)
+
+Admin panel ima dve uloge:
+
+| Uloga | Kako se dobija | Šta vidi |
+|---|---|---|
+| **Super admin** | `ADMIN_EMAILS` u env-u (polje `user.is_admin`) | Sve: pregled, analitika, škole, prijave, korisnici, audit |
+| **Osoblje škole** | Super admin ga dodaje na stranici škole, po emailu postojećeg naloga (`user.staff_school_id`) | Samo „Moja škola“: kodovi i polaznici svoje škole |
+
+Svaka admin stranica sama proverava ulogu (`requireSuperAdmin` ili `requireSchoolManager`); layout i middleware samo puštaju obe uloge u panel. Osoblje ne mora da ima muzičarski profil.
+
+### Tok verifikacije polaznika
+
+1. Super admin pravi školu na `/admin/skole` i dodaje osoblje.
+2. Osoblje (ili super admin) na `/admin/skole/[id]` pravi kodove: broj (1–100), program, rok važenja.
+3. Polaznik na javnoj stranici `/skola/[slug]` unosi kod (oblik `XXXX-XXXX`, velika i mala slova i crtica su svejedno).
+4. Kod se troši atomski i dobija se `SchoolVerification` sa programom iz koda. Bedž se vidi na profilu.
+5. Osoblje može da opozove neiskorišćen kod ili da ukine verifikaciju polazniku koji više ne ide u školu.
+
+Zaštite: unos koda je ograničen na 10 pokušaja u 15 minuta po korisniku; kodovi su iz kriptografskog generatora (31^8 kombinacija); neaktivna škola ne prihvata kodove i nema javnu stranicu. Sve akcije idu u audit log (`SCHOOL_*`).
+
+Verifikacije napravljene pre ovog sistema (izmišljeni `SV-…` kodovi) ostaju; osoblje ih po potrebi ukida sa liste polaznika.

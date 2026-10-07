@@ -9,6 +9,7 @@ import {
 } from "@/components/admin/analytics/primitives";
 import { SupplyDemandChart } from "@/components/admin/analytics/supply-demand-chart";
 import { WeeklySignupsChart } from "@/components/admin/analytics/weekly-signups-chart";
+import { requireSuperAdmin } from "@/lib/admin";
 import {
   getActivationFunnel,
   getAnalyticsCities,
@@ -19,13 +20,12 @@ import {
   getWeeklySignups,
 } from "@/lib/admin-analytics";
 
-// Admin pristup proverava layout (requireAdmin) i middleware.
-
 export default async function AdminAnalyticsPage({
   searchParams,
 }: {
   searchParams: Promise<{ grad?: string }>;
 }) {
+  await requireSuperAdmin();
   const { grad } = await searchParams;
   const city = grad?.trim().slice(0, 80) || null;
 

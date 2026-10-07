@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { logAdminAction, notifyReporter, requireAdmin } from "@/lib/admin";
+import { logAdminAction, notifyReporter, requireSuperAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
 import { sendBannedEmail, sendUnbannedEmail } from "@/lib/email";
 import { disconnectUserSockets } from "@/lib/socket";
@@ -21,7 +21,7 @@ function parseReason(raw: string): string {
 }
 
 export async function warnUser(input: { userId: string; reason: string; reportId?: string }) {
-  const admin = await requireAdmin();
+  const admin = await requireSuperAdmin();
   const reason = parseReason(input.reason);
 
   await db.$transaction(async (tx) => {
@@ -65,7 +65,7 @@ export async function warnUser(input: { userId: string; reason: string; reportId
 }
 
 export async function banUser(input: { userId: string; reason: string; reportId?: string }) {
-  const admin = await requireAdmin();
+  const admin = await requireSuperAdmin();
   const reason = parseReason(input.reason);
 
   if (input.userId === admin.id) {
@@ -186,7 +186,7 @@ export async function banUser(input: { userId: string; reason: string; reportId?
 }
 
 export async function unbanUser(input: { userId: string; reason?: string }) {
-  const admin = await requireAdmin();
+  const admin = await requireSuperAdmin();
 
   if (input.userId === admin.id) {
     throw new Error("Ne možeš menjati status sopstvenog naloga");

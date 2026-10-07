@@ -1,11 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { logAdminAction, notifyReporter, requireSuperAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
-import { logAdminAction, notifyReporter, requireAdmin } from "@/lib/admin";
 
 export async function resolveReport(input: { reportId: string; note?: string }) {
-  const admin = await requireAdmin();
+  const admin = await requireSuperAdmin();
 
   await db.$transaction(async (tx) => {
     await tx.report.update({
@@ -26,7 +26,7 @@ export async function resolveReport(input: { reportId: string; note?: string }) 
 }
 
 export async function dismissReport(input: { reportId: string; note?: string }) {
-  const admin = await requireAdmin();
+  const admin = await requireSuperAdmin();
 
   await db.$transaction(async (tx) => {
     await tx.report.update({
@@ -47,7 +47,7 @@ export async function dismissReport(input: { reportId: string; note?: string }) 
 }
 
 export async function markReportReviewed(input: { reportId: string }) {
-  const admin = await requireAdmin();
+  const admin = await requireSuperAdmin();
 
   await db.$transaction(async (tx) => {
     await tx.report.update({

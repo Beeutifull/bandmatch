@@ -130,9 +130,10 @@ const nextAuth = NextAuth({
         token.id = user.id!;
         const dbUser = await db.user.findUnique({
           where: { id: user.id! },
-          select: { isAdmin: true, tokenVersion: true },
+          select: { isAdmin: true, tokenVersion: true, staffSchoolId: true },
         });
         token.isAdmin = dbUser?.isAdmin ?? false;
+        token.staffSchoolId = dbUser?.staffSchoolId ?? null;
         token.tokenVersion = dbUser?.tokenVersion ?? 0;
         return token;
       }
@@ -142,13 +143,15 @@ const nextAuth = NextAuth({
       if (token.id) {
         const dbUser = await db.user.findUnique({
           where: { id: token.id as string },
-          select: { tokenVersion: true, bannedAt: true, isAdmin: true },
+          select: { tokenVersion: true, bannedAt: true, isAdmin: true, staffSchoolId: true },
         });
         if (!dbUser || dbUser.bannedAt || dbUser.tokenVersion !== token.tokenVersion) {
           return null;
         }
         // Drži isAdmin sinhronizovan na svakom refresh-u (jeftin select)
         token.isAdmin = dbUser.isAdmin;
+        // Uloga osoblja škole se menja bez novog logovanja (super admin je dodeli/ukine).
+        token.staffSchoolId = dbUser.staffSchoolId;
       }
 
       return token;
@@ -157,6 +160,7 @@ const nextAuth = NextAuth({
       if (session.user) {
         session.user.id = token.id as string;
         session.user.isAdmin = (token.isAdmin as boolean) ?? false;
+        session.user.staffSchoolId = (token.staffSchoolId as string | null) ?? null;
       }
       return session;
     },
