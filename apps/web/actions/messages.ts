@@ -2,10 +2,11 @@
 
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { createNotification } from "@/lib/notifications";
 import { rateLimit } from "@/lib/rate-limit";
 import { getIO } from "@/lib/socket";
+import { countUnreadMessages } from "@/lib/unread";
 import { messageSchema } from "@/lib/validators";
-import { createNotification } from "./notifications";
 
 /**
  * Ukupan broj nepročitanih poruka za trenutnog korisnika (poruke tuđih
@@ -15,26 +16,7 @@ import { createNotification } from "./notifications";
 export async function getUnreadMessageCount(): Promise<number> {
   const session = await auth();
   if (!session?.user?.id) return 0;
-  const userId = session.user.id;
-
-  const convs = await db.conversationParticipant.findMany({
-    where: { userId },
-    select: { conversationId: true, lastReadAt: true },
-  });
-  if (convs.length === 0) return 0;
-
-  const counts = await Promise.all(
-    convs.map((c) =>
-      db.message.count({
-        where: {
-          conversationId: c.conversationId,
-          senderId: { not: userId },
-          createdAt: { gt: c.lastReadAt ?? new Date(0) },
-        },
-      }),
-    ),
-  );
-  return counts.reduce((sum, x) => sum + x, 0);
+  return countUnreadMessages(session.user.id);
 }
 
 export async function getOrCreateConversation(otherUserId: string) {
@@ -96,6 +78,7 @@ export async function sendMessage(data: { conversationId: string; content: strin
         userId: session.user.id,
       },
     },
+    select: { userId: true },
   });
   if (!participant) throw new Error("Not a participant");
 
@@ -110,46 +93,46 @@ export async function sendMessage(data: { conversationId: string; content: strin
     },
   });
 
-  // Update conversation timestamp
-  await db.conversation.update({
-    where: { id: parsed.conversationId },
-    data: { lastMessageAt: new Date() },
-  });
+  // Emituj odmah posle upisa: sagovornik vidi poruku bez čekanja na
+  // ostala ažuriranja i notifikacije ispod.
+  getIO()?.to(`conversation:${parsed.conversationId}`).emit("new-message", message);
 
-  // Update sender's last read
-  await db.conversationParticipant.update({
-    where: {
-      conversationId_userId: {
-        conversationId: parsed.conversationId,
-        userId: session.user.id,
+  // Nezavisni upisi idu paralelno umesto jedan za drugim.
+  const now = new Date();
+  const [, , recipients] = await Promise.all([
+    db.conversation.update({
+      where: { id: parsed.conversationId },
+      data: { lastMessageAt: now },
+    }),
+    db.conversationParticipant.update({
+      where: {
+        conversationId_userId: {
+          conversationId: parsed.conversationId,
+          userId: session.user.id,
+        },
       },
-    },
-    data: { lastReadAt: new Date() },
-  });
+      data: { lastReadAt: now },
+    }),
+    db.conversationParticipant.findMany({
+      where: {
+        conversationId: parsed.conversationId,
+        userId: { not: session.user.id },
+      },
+      select: { userId: true },
+    }),
+  ]);
 
-  // Notify recipients
-  const recipients = await db.conversationParticipant.findMany({
-    where: {
-      conversationId: parsed.conversationId,
-      userId: { not: session.user.id },
-    },
-  });
-
-  for (const r of recipients) {
-    await createNotification(
-      r.userId,
-      "NEW_MESSAGE",
-      `Nova poruka — ${message.sender.name}`,
-      parsed.content.substring(0, 100),
-      `/poruke/${parsed.conversationId}`,
-    );
-  }
-
-  // Emit via Socket.io
-  const io = getIO();
-  if (io) {
-    io.to(`conversation:${parsed.conversationId}`).emit("new-message", message);
-  }
+  await Promise.all(
+    recipients.map((r) =>
+      createNotification(
+        r.userId,
+        "NEW_MESSAGE",
+        `Nova poruka — ${message.sender.name}`,
+        parsed.content.substring(0, 100),
+        `/poruke/${parsed.conversationId}`,
+      ),
+    ),
+  );
 
   return message;
 }

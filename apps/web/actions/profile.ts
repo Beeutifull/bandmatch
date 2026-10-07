@@ -7,6 +7,15 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { musicianProfileSchema } from "@/lib/validators";
 
+/**
+ * Avatar URL koji upload ruta vraća: /api/uploads/avatars/<uuid>.<ext>.
+ * Sve ostalo (tuđi video, slike iz galerije, thumbnail-i) se odbija, inače
+ * bi korisnik mogao da "pozajmi" tuđi fajl kao avatar i da ga zatim obriše
+ * sledećom promenom avatara.
+ */
+const AVATAR_URL_RE =
+  /^\/api\/uploads\/avatars\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpe?g|png|webp|gif)$/i;
+
 /** Best-effort brisanje fajla sa diska po /api/uploads/... URL-u (ne ruši akciju). */
 async function deleteUploadByUrl(url: string | null | undefined) {
   if (!url?.startsWith("/api/uploads/")) return;
@@ -82,29 +91,39 @@ export async function upsertMusicianProfile(data: unknown) {
     return { success: true, profileId: session.user.id };
   } catch (error) {
     console.error("Prisma upsert error:", error);
-    return {
-      error: `Greška pri čuvanju: ${error instanceof Error ? error.message : "Nepoznata greška"}`,
-    };
+    // Detalji greške ostaju u server logu; klijent ne treba da vidi Prisma internals.
+    return { error: "Greška pri čuvanju profila. Pokušaj ponovo." };
   }
 }
 
 export async function updateAvatar(imageUrl: string) {
   const session = await auth();
   if (!session?.user) throw new Error("Unauthorized");
-  if (!imageUrl.startsWith("/api/uploads/")) {
+  if (!AVATAR_URL_RE.test(imageUrl)) {
     throw new Error("Nevažeća URL adresa slike");
   }
-  const prev = await db.user.findUnique({
-    where: { id: session.user.id },
-    select: { image: true },
-  });
+  const [prev, takenByOther] = await Promise.all([
+    db.user.findUnique({
+      where: { id: session.user.id },
+      select: { image: true },
+    }),
+    db.user.count({ where: { image: imageUrl, id: { not: session.user.id } } }),
+  ]);
+  if (takenByOther > 0) {
+    throw new Error("Nevažeća URL adresa slike");
+  }
   await db.user.update({
     where: { id: session.user.id },
     data: { image: imageUrl },
   });
   // Obriši stari avatar fajl sa diska (sprečava gomilanje siročadi).
-  if (prev?.image && prev.image !== imageUrl) {
-    await deleteUploadByUrl(prev.image);
+  // Briše se samo fajl iz avatars foldera koji niko drugi ne koristi
+  // (štiti i od avatara postavljenih pre uvođenja AVATAR_URL_RE provere).
+  if (prev?.image && prev.image !== imageUrl && AVATAR_URL_RE.test(prev.image)) {
+    const sharedWithOther = await db.user.count({
+      where: { image: prev.image, id: { not: session.user.id } },
+    });
+    if (sharedWithOther === 0) await deleteUploadByUrl(prev.image);
   }
   revalidatePath("/profil");
 }

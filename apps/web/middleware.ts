@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
+import { authMiddleware } from "@/lib/auth";
 import { db } from "@/lib/db";
 
 const publicRoutes = ["/", "/prijava", "/registracija", "/o-platformi", "/za-skole", "/banovan"];
@@ -12,7 +12,7 @@ const publicRoutePrefixes = [
   "/potvrdi-novi-email/",
 ];
 
-export default auth(async (req) => {
+export default authMiddleware(async (req) => {
   const { pathname } = req.nextUrl;
 
   if (publicRoutes.some((route) => pathname === route)) {
@@ -60,19 +60,11 @@ export default auth(async (req) => {
     }
   }
 
-  // Admin route guard — vraća 404 (stealth) ako user nije admin
-  if (pathname.startsWith("/admin")) {
-    const userId = req.auth.user?.id;
-    if (!userId) {
-      return new NextResponse(null, { status: 404 });
-    }
-    const adminCheck = await db.user.findUnique({
-      where: { id: userId },
-      select: { isAdmin: true },
-    });
-    if (!adminCheck?.isAdmin) {
-      return new NextResponse(null, { status: 404 });
-    }
+  // Admin route guard — vraća 404 (stealth) ako user nije admin.
+  // `isAdmin` je već svež: jwt callback ga u ovom istom zahtevu čita iz baze,
+  // pa poseban upit ovde bi bio duplikat.
+  if (pathname.startsWith("/admin") && !req.auth.user?.isAdmin) {
+    return new NextResponse(null, { status: 404 });
   }
 
   return NextResponse.next();

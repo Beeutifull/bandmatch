@@ -1,9 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createNotification } from "@/actions/notifications";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { PUBLIC_USER_SELECT } from "@/lib/db-selects";
+import { createNotification } from "@/lib/notifications";
 
 export async function sendBandInvite(bandId: string, invitedUserId: string) {
   const session = await auth();
@@ -176,11 +177,11 @@ export async function getPendingInvites() {
             include: { genre: true },
           },
           members: {
-            include: { user: true },
+            include: { user: { select: PUBLIC_USER_SELECT } },
           },
         },
       },
-      invitedBy: true,
+      invitedBy: { select: PUBLIC_USER_SELECT },
     },
     orderBy: { createdAt: "desc" },
   });

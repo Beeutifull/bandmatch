@@ -157,3 +157,16 @@
 @media (min-width: 3840px) {
   html:has(.bm-landing) { font-size: 25px; }
 }
+
+/* Hero ulaz bez opacity:0 — tekst je LCP element i mora biti vidljiv odmah. */
+@keyframes bm-hero-rise {
+  from {
+    transform: translateY(24px);
+  }
+  to {
+    transform: none;
+  }
+}
+.bm-hero-rise {
+  animation: bm-hero-rise 0.7s ease-out both;
+}

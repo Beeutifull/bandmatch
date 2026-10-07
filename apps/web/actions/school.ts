@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { createNotification } from "./notifications";
+import { createNotification } from "@/lib/notifications";
 
 export async function getSchoolBySlug(slug: string) {
   return db.schoolPartner.findUnique({

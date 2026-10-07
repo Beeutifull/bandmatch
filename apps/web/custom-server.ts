@@ -59,6 +59,17 @@ app.prepare().then(async () => {
 
       if (!decoded?.sub) return next(new Error("Invalid session"));
 
+      // Ista provera kao jwt callback u lib/auth.ts: odbij opozvane sesije
+      // (promena lozinke, reset, ban → tokenVersion++) i banovane naloge.
+      // Bez ovoga ukraden cookie i dalje otvara socket i čita poruke uživo.
+      const dbUser = await socketDb.user.findUnique({
+        where: { id: decoded.sub },
+        select: { tokenVersion: true, bannedAt: true },
+      });
+      if (!dbUser || dbUser.bannedAt || dbUser.tokenVersion !== decoded.tokenVersion) {
+        return next(new Error("Invalid session"));
+      }
+
       socket.data.userId = decoded.sub;
       next();
     } catch {
@@ -108,7 +119,10 @@ app.prepare().then(async () => {
     });
 
     socket.on("typing", (data: { conversationId: string; userName: string }) => {
-      socket.to(`conversation:${data.conversationId}`).emit("typing", {
+      // Emituj samo u sobu u koju je socket ušao (join-conversation proverava učešće).
+      const room = `conversation:${data?.conversationId}`;
+      if (!socket.rooms.has(room)) return;
+      socket.to(room).emit("typing", {
         userId: socket.data.userId,
         userName: data.userName,
       });

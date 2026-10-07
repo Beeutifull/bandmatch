@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { logDevEmailLink, sendEmail } from "@/lib/email";
 import { rateLimit } from "@/lib/rate-limit";
 import { logSecurityEvent } from "@/lib/security-events";
+import { disconnectUserSockets } from "@/lib/socket";
 import { consumeToken, createToken, invalidateTokens, TOKEN_TYPES } from "@/lib/tokens";
 import { resetPasswordSchema } from "@/lib/validators";
 
@@ -73,6 +74,7 @@ export async function resetPassword(
     },
   });
 
+  disconnectUserSockets(updated.id);
   await logSecurityEvent({ userId: updated.id, type: "PASSWORD_RESET" });
 
   return { success: true };

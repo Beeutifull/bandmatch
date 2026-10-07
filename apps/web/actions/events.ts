@@ -4,8 +4,8 @@ import { revalidatePath } from "next/cache";
 import type { z } from "zod";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { createNotification } from "@/lib/notifications";
 import { eventSchema } from "@/lib/validators";
-import { createNotification } from "./notifications";
 
 type EventInput = z.input<typeof eventSchema>;
 
@@ -192,11 +192,7 @@ export async function deleteEvent(eventId: string) {
  * city (case-insensitive substring match). Returns up to `limit` events with
  * creator + GOING rsvp count included.
  */
-export async function getUpcomingEventsInCity(
-  city: string | undefined,
-  daysAhead = 7,
-  limit = 4,
-) {
+export async function getUpcomingEventsInCity(city: string | undefined, daysAhead = 7, limit = 4) {
   const now = new Date();
   const until = new Date(now);
   until.setDate(until.getDate() + daysAhead);
@@ -206,9 +202,7 @@ export async function getUpcomingEventsInCity(
       startsAt: { gte: now, lt: until },
       cancelledAt: null,
       creator: { bannedAt: null },
-      ...(city?.trim()
-        ? { city: { contains: city.trim(), mode: "insensitive" as const } }
-        : {}),
+      ...(city?.trim() ? { city: { contains: city.trim(), mode: "insensitive" as const } } : {}),
     },
     orderBy: { startsAt: "asc" },
     take: limit,

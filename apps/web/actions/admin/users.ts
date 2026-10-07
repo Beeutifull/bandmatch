@@ -2,11 +2,15 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { db } from "@/lib/db";
 import { logAdminAction, notifyReporter, requireAdmin } from "@/lib/admin";
+import { db } from "@/lib/db";
 import { sendBannedEmail, sendUnbannedEmail } from "@/lib/email";
+import { disconnectUserSockets } from "@/lib/socket";
 
-const reasonSchema = z.string().min(5, "Razlog mora imati najmanje 5 karaktera").max(2000, "Razlog ne sme biti duži od 2000 karaktera");
+const reasonSchema = z
+  .string()
+  .min(5, "Razlog mora imati najmanje 5 karaktera")
+  .max(2000, "Razlog ne sme biti duži od 2000 karaktera");
 
 function parseReason(raw: string): string {
   const result = reasonSchema.safeParse(raw);
@@ -170,6 +174,8 @@ export async function banUser(input: { userId: string; reason: string; reportId?
     await notifyReporter(input.reportId);
   }
 
+  // Ban važi i za već otvorene socket konekcije, ne samo za nove zahteve.
+  disconnectUserSockets(input.userId);
   sendBannedEmail(input.userId, reason).catch((e) => console.error("[ban-email]", e));
 
   revalidatePath("/admin/prijave");

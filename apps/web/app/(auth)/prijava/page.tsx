@@ -49,6 +49,8 @@ function LoginPageInner() {
         return;
       } else if (code === "EmailNotVerified") {
         setUnverifiedEmail(email);
+      } else if (code === "TooManyAttempts") {
+        setError("Previše pokušaja prijave. Pokušaj ponovo za 15 minuta.");
       } else {
         setError("Pogrešan email ili lozinka");
       }

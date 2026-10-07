@@ -10,6 +10,7 @@ import { GlassBackdrop } from "@/components/shared/glass-backdrop";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getRecommendedMusicians } from "@/lib/matching";
+import { countUnreadMessages } from "@/lib/unread";
 
 const EVENT_TYPE_LABELS: Record<string, string> = {
   JAM_SESSION: "Jam Session",
@@ -97,25 +98,7 @@ export default async function DashboardPage() {
     getBandOpeningsInCity(myCity, myInstrumentIds, 4),
     getMyBands(),
     getPendingInvites(),
-    (async () => {
-      const userConvs = await db.conversationParticipant.findMany({
-        where: { userId },
-        select: { conversationId: true, lastReadAt: true },
-      });
-      if (userConvs.length === 0) return 0;
-      const counts = await Promise.all(
-        userConvs.map((c) =>
-          db.message.count({
-            where: {
-              conversationId: c.conversationId,
-              senderId: { not: userId },
-              createdAt: { gt: c.lastReadAt ?? new Date(0) },
-            },
-          }),
-        ),
-      );
-      return counts.reduce((sum, x) => sum + x, 0);
-    })(),
+    countUnreadMessages(userId),
     db.review.count({
       where: { reviewedId: userId, createdAt: { gte: twoWeeksAgo } },
     }),

@@ -10,6 +10,7 @@ import { db } from "@/lib/db";
 import { logDevEmailLink, sendEmail } from "@/lib/email";
 import { rateLimit } from "@/lib/rate-limit";
 import { logSecurityEvent } from "@/lib/security-events";
+import { disconnectUserSockets } from "@/lib/socket";
 import { changePasswordSchema, deleteAccountSchema, emailChangeSchema } from "@/lib/validators";
 
 const EMAIL_CHANGE_EXPIRY_MINUTES = 24 * 60;
@@ -45,6 +46,7 @@ export async function changePassword(
     where: { id: user.id },
     data: { passwordHash: newHash, tokenVersion: { increment: 1 } },
   });
+  disconnectUserSockets(user.id);
 
   await logSecurityEvent({ userId: user.id, type: "PASSWORD_CHANGED" });
 
@@ -194,6 +196,7 @@ export async function verifyEmailChange(token: string): Promise<EmailChangeResul
       tokenVersion: { increment: 1 },
     },
   });
+  disconnectUserSockets(user.id);
 
   await logSecurityEvent({
     userId: user.id,
