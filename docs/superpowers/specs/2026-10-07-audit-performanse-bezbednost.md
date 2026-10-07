@@ -100,6 +100,27 @@ Drugi agent je samo čitanjem koda proverio popravke iz sekcije 2 i tražio nove
 - Sitnije: middleware preskače proveru za svaku putanju sa tačkom; onboarding vraća poruke grešaka; nevalidni parametri pretrage i događaja daju 500; presence otkriva online status bilo kog korisnika; WebSocket bez provere `Origin`; razlika u odgovorima otkriva da li email postoji; HTML entiteti u naslovu notifikacionog emaila.
 - Ostale javne server akcije bez provere sesije koje treba premestiti u `lib/`: `getBand`, `getEvents`, `getEventById`, `getUpcomingEventsInCity`, `getBandOpeningsInCity`, `getSchoolBySlug`, plus funkcije koje i dalje vraćaju cele User redove (`getSavedProfiles`, `getSchoolBySlug`, `getMyProfile`).
 
+## 2c. Treći prolaz (grana `fix/security-pass-3`)
+
+Treći nezavisni prolaz je potvrdio popravke iz 2b i našao nove probleme. Popravljeno i provereno na lokalnoj bazi:
+
+| Problem | Ozbiljnost | Popravka | Provera |
+|---|---|---|---|
+| **Ranjive zavisnosti:** Next.js (kritičan RCE u optimizaciji slika, SSRF u server akcijama na custom serveru), next-auth (zaobilaženje provere sesije), sharp (libvips, libheif, librsvg), ws i socket.io (DoS pre autentikacije) | Kritično | Next 15.5.27, next-auth beta.32, sharp 0.35.5, socket.io 4.8.4; pnpm override-i za tranzitivne pakete | `pnpm audit --prod`: sa 78 (6 kritičnih) na 1; preostali je u Prisminim dev alatima |
+| **Prijava sa tuđim sadržajem:** napadač prijavi žrtvu uz svoj snimak, admin banuje žrtvu | Visoko | Sadržaj mora pripadati prijavljenom korisniku; tip prijave se validira; 10 prijava na sat | Podmetnut zahtev odbijen, legitiman prihvaćen |
+| **GPS lokacija u objavljenom videu** i sirov izvorni fajl dostupan dok se video obrađuje | Srednje | `-map_metadata -1` u ffmpeg-u; ostali vide samo obrađene medije | Probni video sa lokacijom: izlaz bez tagova |
+| **Transkodovanje bez ograničenja** (lažno trajanje, 8K) | Visoko | Izlaz sečen na 3 min, 2 niti, prekid posle 15 min, odbija se rezolucija preko 4096 px | Kod i probni video |
+| **Decompression bomb** u obradi slika | Srednje | `limitInputPixels` 40 MP | Kod |
+| `getPublicProfile` vraćao ceo korisnički red i privatne kontakte | Srednje | Samo javna polja; filtriranje kontakata i lokacije u samoj funkciji | Tipovi + e2e |
+| Limit prijave po IP-u zaobilazio se lažnim `X-Forwarded-For` | Srednje | Uzima se poslednja adresa (dodaje je proxy) | Kod |
+| Audio upload bez potrošača (besplatan hosting), tip `constructor` rušio upload | Nisko | Audio uklonjen, provera preko `Object.hasOwn` | Kod |
+| Analitika: korelisani upiti bez indeksa | Srednje (na skali) | Indeksi `message(sender_id)`, `message(conversation_id, sender_id)`, `message(created_at)`; keš 5 min; donja granica za registracije | Stranica proverena u Chrome-u |
+| `?grad=a&grad=b` vraćao 500 | Nisko | Prihvata se samo string | Snimak ekrana |
+| Socket: lažno ime u „kuca…“, neproveren tip payload-a | Nisko | Ime sa servera, provera tipova | e2e poruke |
+| RSVP status se nije proveravao u runtime-u | Nisko | Provera vrednosti | Kod |
+
+Ostaje iz trećeg prolaza: notifikacija pri svakoj promeni RSVP-a; ponovljene pozivnice u bend posle odbijanja; `/poruke?to=` pravi razgovor na GET zahtevu; neverifikovan nalog može unapred da zauzme tuđi email; ne postoji „napusti bend“, a brisanje naloga briše bendove sa ostalim članovima; `deepmerge-ts` u Prisminim dev alatima.
+
 ## 3. Šta ostaje (poređano po prioritetu)
 
 ### Visok prioritet

@@ -23,7 +23,10 @@ export async function processImage(sourceBuffer: Buffer): Promise<ImageProcessRe
   const fileName = `${randomUUID()}.webp`;
   const finalPath = path.join(MEDIA_PATHS.IMAGE_FINAL, fileName);
 
-  const processed = await sharp(sourceBuffer)
+  // limitInputPixels: mali fajl može da deklariše ogromnu sliku (decompression
+  // bomb) koja pojede gigabajte RAM-a. 40 MP pokriva svaku telefonsku kameru.
+  // sharp po defaultu ne prepisuje EXIF (GPS) u izlaz.
+  const processed = await sharp(sourceBuffer, { limitInputPixels: 40_000_000 })
     .rotate() // auto-rotate based on EXIF orientation
     .resize(MAX_DIMENSION, MAX_DIMENSION, {
       fit: "inside",

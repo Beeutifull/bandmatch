@@ -1,8 +1,9 @@
 import type { WeeklySignup } from "@/lib/admin-analytics";
 import { EmptyState, HoverTip, numberFormat } from "./primitives";
 
-function formatWeek(d: Date): string {
-  // Postgres vraća početak nedelje u UTC; prikazujemo dan.mesec.
+function formatWeek(iso: string): string {
+  // Početak nedelje je u UTC; prikazujemo dan.mesec.
+  const d = new Date(iso);
   return `${d.getUTCDate()}.${d.getUTCMonth() + 1}.`;
 }
 
@@ -59,7 +60,7 @@ export function WeeklySignupsChart({ data }: { data: WeeklySignup[] }) {
           <ul className="absolute inset-0 flex items-end" aria-label="Registracije po nedelji">
             {data.map((w, i) => (
               <li
-                key={w.weekStart.toISOString()}
+                key={w.weekStart}
                 // biome-ignore lint/a11y/noNoninteractiveTabindex: fokus otvara tooltip za korisnike tastature
                 tabIndex={0}
                 className="group relative flex h-full flex-1 items-end justify-center px-px outline-none"
@@ -89,7 +90,7 @@ export function WeeklySignupsChart({ data }: { data: WeeklySignup[] }) {
       {/* X osa: svaka druga nedelja, da se oznake ne sudaraju */}
       <div className="ml-10 mt-1.5 flex text-[11px] tabular-nums text-muted-foreground">
         {data.map((w, i) => (
-          <span key={w.weekStart.toISOString()} className="flex-1 text-center">
+          <span key={w.weekStart} className="flex-1 text-center">
             {i % 2 === last % 2 ? formatWeek(w.weekStart) : ""}
           </span>
         ))}
@@ -108,7 +109,7 @@ export function WeeklySignupsChart({ data }: { data: WeeklySignup[] }) {
           </thead>
           <tbody>
             {data.map((w) => (
-              <tr key={w.weekStart.toISOString()} className="border-t border-border">
+              <tr key={w.weekStart} className="border-t border-border">
                 <td className="py-1">{formatWeek(w.weekStart)}</td>
                 <td className="py-1 text-right">{w.count}</td>
               </tr>

@@ -4,6 +4,7 @@ import path from "node:path";
 import ffmpegPath from "@ffmpeg-installer/ffmpeg";
 import ffprobePath from "@ffprobe-installer/ffprobe";
 import ffmpeg from "fluent-ffmpeg";
+import { MEDIA_LIMITS } from "@/lib/validators";
 import { MEDIA_PATHS, publicUrl } from "./paths";
 
 ffmpeg.setFfmpegPath(ffmpegPath.path);
@@ -29,6 +30,14 @@ const VIDEO_CRF = 20;
 const VIDEO_PRESET = "medium";
 const AUDIO_BITRATE = "192k";
 const MAX_HEIGHT = 1080;
+
+// Zaštita od napravljenih fajlova: trajanje iz kontejnera kontroliše onaj ko
+// šalje fajl, pa izlaz sečemo na dozvoljenu dužinu bez obzira na metapodatke.
+// ffmpeg deli CPU sa web serverom, pa ga ograničavamo i ubijamo posle roka.
+const MAX_OUTPUT_SECONDS = MEDIA_LIMITS.MAX_VIDEO_DURATION_SECONDS;
+const FFMPEG_THREADS = "2";
+const FFMPEG_TIMEOUT_SECONDS = 15 * 60;
+export const MAX_SOURCE_DIMENSION = 4096;
 
 /**
  * Run ffprobe to get video duration + dimensions.
@@ -65,12 +74,15 @@ export async function transcodeVideo(sourcePath: string): Promise<TranscodeResul
 
   // Transcode video
   await new Promise<void>((resolve, reject) => {
-    const command = ffmpeg(sourcePath)
+    const command = ffmpeg(sourcePath, { timeout: FFMPEG_TIMEOUT_SECONDS })
       // Mapiraj samo prvi video + prvi audio (audio opcioni). Telefonski snimci
       // (npr. iPhone .mov) nose i data/metadata stream sa kodekom koji ffmpeg ne
       // ume da dekodira ("Decoder (codec none) not found for input stream #0:2")
       // — bez ovog mapiranja transcode puca. -dn izbacuje data stream-ove.
       .outputOptions(["-map", "0:v:0", "-map", "0:a:0?", "-dn"])
+      // Bez metapodataka izvora: telefoni upisuju GPS lokaciju snimanja.
+      .outputOptions(["-map_metadata", "-1", "-map_chapters", "-1"])
+      .outputOptions(["-t", String(MAX_OUTPUT_SECONDS), "-threads", FFMPEG_THREADS])
       .videoCodec("libx264")
       .addOption("-crf", String(VIDEO_CRF))
       .addOption("-preset", VIDEO_PRESET)
@@ -95,7 +107,7 @@ export async function transcodeVideo(sourcePath: string): Promise<TranscodeResul
   // Extract thumbnail at 1s (or 0s if video is very short)
   await new Promise<void>((resolve, reject) => {
     const timestamp = probed.duration >= 2 ? "00:00:01" : "00:00:00";
-    ffmpeg(sourcePath)
+    ffmpeg(sourcePath, { timeout: 60 })
       .seekInput(timestamp)
       .outputOptions(["-map", "0:v:0"])
       .frames(1)

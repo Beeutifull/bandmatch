@@ -173,7 +173,15 @@ export async function getPublicProfile(userId: string) {
   const isOwner = session?.user?.id === userId;
   const user = await db.user.findUnique({
     where: { id: userId },
-    include: {
+    // select umesto include: ova funkcija je javna server akcija, pa ne sme da
+    // vrati passwordHash, email, tokene i ostala interna polja.
+    select: {
+      id: true,
+      name: true,
+      image: true,
+      birthYear: true,
+      gender: true,
+      bannedAt: true,
       musicianProfile: {
         include: {
           instruments: { include: { instrument: true } },
@@ -181,7 +189,9 @@ export async function getPublicProfile(userId: string) {
         },
       },
       media: {
-        where: isOwner ? {} : { hiddenAt: null },
+        // Ostali vide samo obrađene i nesakrivene medije. PROCESSING red još
+        // pokazuje na sirov izvorni fajl sa svim metapodacima (npr. GPS).
+        where: isOwner ? {} : { hiddenAt: null, status: "READY" },
         orderBy: { sortOrder: "asc" },
       },
       reviewsReceived: {
@@ -191,13 +201,29 @@ export async function getPublicProfile(userId: string) {
         take: 10,
       },
       schoolVerification: {
-        include: { school: true },
+        include: { school: { select: { id: true, name: true, slug: true } } },
       },
     },
   });
 
-  if (!user) return null;
-  if (user.bannedAt !== null) return null;
+  if (!user || user.bannedAt !== null) return null;
 
-  return user;
+  const { bannedAt: _bannedAt, ...publicUser } = user;
+  const p = publicUser.musicianProfile;
+  if (!p || isOwner) return publicUser;
+
+  // Privatne kontakte i tačnu lokaciju vidi samo vlasnik.
+  return {
+    ...publicUser,
+    musicianProfile: {
+      ...p,
+      phone: p.phonePublic ? p.phone : null,
+      instagramHandle: p.instagramPublic ? p.instagramHandle : null,
+      youtubeUrl: p.youtubePublic ? p.youtubeUrl : null,
+      websiteUrl: p.websitePublic ? p.websiteUrl : null,
+      tiktokHandle: p.tiktokPublic ? p.tiktokHandle : null,
+      latitude: null,
+      longitude: null,
+    },
+  };
 }

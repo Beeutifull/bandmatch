@@ -106,6 +106,10 @@ export async function toggleRSVP(eventId: string, status: "GOING" | "INTERESTED"
   if (!session?.user?.id) {
     return { error: "Morate biti prijavljeni." };
   }
+  // Tip iz TypeScript-a ne važi u runtime-u: akciju može pozvati bilo ko.
+  if (!["GOING", "INTERESTED", "NOT_GOING"].includes(status)) {
+    return { error: "Nevažeći status." };
+  }
 
   const event = await db.event.findUnique({
     where: { id: eventId },

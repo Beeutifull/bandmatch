@@ -24,9 +24,20 @@ const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 const LOGIN_LIMIT_PER_EMAIL = 10;
 const LOGIN_LIMIT_PER_IP = 30;
 
+/**
+ * IP klijenta za rate limit. Prvi unos u X-Forwarded-For upisuje sam klijent
+ * (lažljiv), a reverse proxy (Traefik u Coolify-u) DODAJE stvarnu adresu na
+ * kraj. Zato uzimamo poslednji unos. Ako se ispred doda još jedan proxy
+ * (npr. Cloudflare), ovo treba prebaciti na njegov header (CF-Connecting-IP).
+ */
 function clientIp(request: Request | undefined): string {
   const fwd = request?.headers.get("x-forwarded-for");
-  return fwd?.split(",")[0]?.trim() || request?.headers.get("x-real-ip") || "unknown";
+  const hops =
+    fwd
+      ?.split(",")
+      .map((h) => h.trim())
+      .filter(Boolean) ?? [];
+  return hops.at(-1) || request?.headers.get("x-real-ip") || "unknown";
 }
 
 const nextAuth = NextAuth({

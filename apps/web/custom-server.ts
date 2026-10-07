@@ -64,13 +64,15 @@ app.prepare().then(async () => {
       // Bez ovoga ukraden cookie i dalje otvara socket i čita poruke uživo.
       const dbUser = await socketDb.user.findUnique({
         where: { id: decoded.sub },
-        select: { tokenVersion: true, bannedAt: true },
+        select: { tokenVersion: true, bannedAt: true, name: true },
       });
       if (!dbUser || dbUser.bannedAt || dbUser.tokenVersion !== decoded.tokenVersion) {
         return next(new Error("Invalid session"));
       }
 
       socket.data.userId = decoded.sub;
+      // Ime za "kuca..." dolazi sa servera, ne od klijenta (inače se može lažirati).
+      socket.data.userName = dbUser.name;
       next();
     } catch {
       next(new Error("Auth failed"));
@@ -95,22 +97,30 @@ app.prepare().then(async () => {
     socket.emit("presence:init", Array.from(onlineUsers.keys()));
 
     // Direktan upit za status određenog korisnika (socket je možda već bio konektovan).
-    socket.on("presence:get", (targetId: string) => {
+    socket.on("presence:get", (targetId: unknown) => {
+      if (typeof targetId !== "string" || targetId.length > 64) return;
       socket.emit("presence:update", {
         userId: targetId,
         online: (onlineUsers.get(targetId) ?? 0) > 0,
       });
     });
 
-    socket.on("join-conversation", async (conversationId: string) => {
-      // Verify user is participant before allowing room join
-      const participant = await socketDb.conversationParticipant.findUnique({
-        where: {
-          conversationId_userId: { conversationId, userId: socket.data.userId },
-        },
-      });
-      if (participant) {
-        socket.join(`conversation:${conversationId}`);
+    socket.on("join-conversation", async (conversationId: unknown) => {
+      // Payload dolazi od klijenta: proveri tip pre upita u bazu.
+      if (typeof conversationId !== "string" || conversationId.length > 64) return;
+      try {
+        // Verify user is participant before allowing room join
+        const participant = await socketDb.conversationParticipant.findUnique({
+          where: {
+            conversationId_userId: { conversationId, userId: socket.data.userId },
+          },
+          select: { userId: true },
+        });
+        if (participant) {
+          socket.join(`conversation:${conversationId}`);
+        }
+      } catch (err) {
+        console.error("[socket] join-conversation", err);
       }
     });
 
@@ -118,13 +128,14 @@ app.prepare().then(async () => {
       socket.leave(`conversation:${conversationId}`);
     });
 
-    socket.on("typing", (data: { conversationId: string; userName: string }) => {
+    socket.on("typing", (data: { conversationId?: unknown } | undefined) => {
       // Emituj samo u sobu u koju je socket ušao (join-conversation proverava učešće).
-      const room = `conversation:${data?.conversationId}`;
+      if (typeof data?.conversationId !== "string") return;
+      const room = `conversation:${data.conversationId}`;
       if (!socket.rooms.has(room)) return;
       socket.to(room).emit("typing", {
         userId: socket.data.userId,
-        userName: data.userName,
+        userName: socket.data.userName,
       });
     });
 

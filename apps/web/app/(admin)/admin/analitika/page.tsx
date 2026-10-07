@@ -10,33 +10,26 @@ import {
 import { SupplyDemandChart } from "@/components/admin/analytics/supply-demand-chart";
 import { WeeklySignupsChart } from "@/components/admin/analytics/weekly-signups-chart";
 import { requireSuperAdmin } from "@/lib/admin";
-import {
-  getActivationFunnel,
-  getAnalyticsCities,
-  getAnalyticsKpis,
-  getLookingForBreakdown,
-  getSchoolStats,
-  getSupplyDemand,
-  getWeeklySignups,
-} from "@/lib/admin-analytics";
+import { cachedAnalytics } from "@/lib/admin-analytics";
 
 export default async function AdminAnalyticsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ grad?: string }>;
+  searchParams: Promise<{ grad?: string | string[] }>;
 }) {
   await requireSuperAdmin();
   const { grad } = await searchParams;
-  const city = grad?.trim().slice(0, 80) || null;
+  // ?grad=a&grad=b daje niz; uzimamo samo prost string.
+  const city = (typeof grad === "string" ? grad.trim().slice(0, 80) : "") || null;
 
   const [kpis, weekly, funnel, cities, supplyDemand, lookingFor, schools] = await Promise.all([
-    getAnalyticsKpis(),
-    getWeeklySignups(12),
-    getActivationFunnel(),
-    getAnalyticsCities(),
-    getSupplyDemand(city),
-    getLookingForBreakdown(),
-    getSchoolStats(),
+    cachedAnalytics.kpis(),
+    cachedAnalytics.weeklySignups(12),
+    cachedAnalytics.funnel(),
+    cachedAnalytics.cities(),
+    cachedAnalytics.supplyDemand(city),
+    cachedAnalytics.lookingFor(),
+    cachedAnalytics.schools(),
   ]);
 
   const registered = funnel[0]?.count ?? 0;

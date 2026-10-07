@@ -368,6 +368,12 @@ model Message {
   sender       User         @relation("sender", fields: [senderId], references: [id])
 
   @@index([conversationId, createdAt])
+  /// Levak u analitici (ko je poslao poruku) i FK provera pri brisanju naloga.
+  @@index([senderId])
+  /// "Razgovori sa odgovorom" u analitici: index-only scan umesto čitanja tabele.
+  @@index([conversationId, senderId])
+  /// Poruke u poslednjih 7 dana.
+  @@index([createdAt])
   @@map("message")
 }
 

@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { db } from "@/lib/db";
 
 // Analitika za admin panel. Sve se računa iz postojećih tabela, bez novog
@@ -43,11 +44,12 @@ export async function getAnalyticsKpis(): Promise<AnalyticsKpis> {
   return row;
 }
 
-export type WeeklySignup = { weekStart: Date; count: number };
+/** weekStart je ISO string: rezultat prolazi kroz keš, koji ne čuva Date objekte. */
+export type WeeklySignup = { weekStart: string; count: number };
 
 /** Registracije po nedelji (ponedeljak–nedelja, UTC), uključujući nedelje bez registracija. */
 export async function getWeeklySignups(weeks = 12): Promise<WeeklySignup[]> {
-  return db.$queryRaw<WeeklySignup[]>`
+  const rows = await db.$queryRaw<{ weekStart: Date; count: number }[]>`
     SELECT w.week_start AS "weekStart", count(u.id)::int AS "count"
     FROM generate_series(
       date_trunc('week', now() AT TIME ZONE 'UTC') - make_interval(weeks => ${weeks - 1}::int),
@@ -58,9 +60,12 @@ export async function getWeeklySignups(weeks = 12): Promise<WeeklySignup[]> {
       ON date_trunc('week', u.created_at) = w.week_start
       AND u.banned_at IS NULL
       AND u.is_admin = false
+      -- donja granica koristi indeks na created_at umesto čitanja svih korisnika
+      AND u.created_at >= date_trunc('week', now() AT TIME ZONE 'UTC') - make_interval(weeks => ${weeks - 1}::int)
     GROUP BY w.week_start
     ORDER BY w.week_start
   `;
+  return rows.map((r) => ({ weekStart: r.weekStart.toISOString(), count: r.count }));
 }
 
 export type FunnelStep = { key: string; label: string; count: number };
@@ -226,3 +231,20 @@ export async function getSchoolStats(): Promise<SchoolStatsRow[]> {
     ORDER BY verified DESC, sp.name
   `;
 }
+
+// ── Keširane verzije za stranicu ────────────────────────────────────────
+// Sve su globalni agregati bez podataka vezanih za posmatrača, pa je deljeni
+// keš bezbedan. 5 minuta je dovoljno sveže za admin pregled, a na velikoj
+// bazi upiti se plaćaju najviše jednom u 5 minuta.
+const ANALYTICS_CACHE = { revalidate: 300, tags: ["analytics"] };
+
+export const cachedAnalytics = {
+  kpis: unstable_cache(getAnalyticsKpis, ["analytics-kpis"], ANALYTICS_CACHE),
+  weeklySignups: unstable_cache(getWeeklySignups, ["analytics-weekly"], ANALYTICS_CACHE),
+  funnel: unstable_cache(getActivationFunnel, ["analytics-funnel"], ANALYTICS_CACHE),
+  cities: unstable_cache(getAnalyticsCities, ["analytics-cities"], ANALYTICS_CACHE),
+  // grad je argument, pa je deo ključa keša automatski
+  supplyDemand: unstable_cache(getSupplyDemand, ["analytics-supply"], ANALYTICS_CACHE),
+  lookingFor: unstable_cache(getLookingForBreakdown, ["analytics-looking"], ANALYTICS_CACHE),
+  schools: unstable_cache(getSchoolStats, ["analytics-schools"], ANALYTICS_CACHE),
+};
