@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import type { z } from "zod";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { PUBLIC_USER_SELECT } from "@/lib/db-selects";
 import { bandSchema } from "@/lib/validators";
 
 type BandInput = z.input<typeof bandSchema>;
@@ -154,11 +155,11 @@ export async function getBand(bandId: string) {
       },
       members: {
         include: {
-          user: true,
+          user: { select: PUBLIC_USER_SELECT },
           instrument: true,
         },
       },
-      createdBy: true,
+      createdBy: { select: PUBLIC_USER_SELECT },
     },
   });
 
@@ -180,7 +181,7 @@ export async function getMyBands() {
         include: { genre: true },
       },
       members: {
-        include: { user: true },
+        include: { user: { select: PUBLIC_USER_SELECT } },
       },
       _count: {
         select: {

@@ -20,7 +20,7 @@ interface VerificationFormProps {
   schoolSlug: string;
 }
 
-export function VerificationForm({}: VerificationFormProps) {
+export function VerificationForm({ schoolSlug }: VerificationFormProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [code, setCode] = useState("");
@@ -34,13 +34,17 @@ export function VerificationForm({}: VerificationFormProps) {
 
     startTransition(async () => {
       try {
-        await verifyStudentCode(code.trim());
-        toast.success("Uspešno si verifikovan!");
+        const result = await verifyStudentCode(code.trim(), schoolSlug);
+        if (!result.ok) {
+          toast.error(result.error);
+          return;
+        }
+        toast.success(`Uspešno si verifikovan — ${result.schoolName}`);
         setOpen(false);
         setCode("");
         router.refresh();
-      } catch (error) {
-        toast.error(error instanceof Error ? error.message : "Greška pri verifikaciji");
+      } catch {
+        toast.error("Greška pri verifikaciji. Pokušaj ponovo.");
       }
     });
   }
@@ -62,7 +66,10 @@ export function VerificationForm({}: VerificationFormProps) {
             <Label htmlFor="code">Verifikacioni kod</Label>
             <Input
               id="code"
-              placeholder="SV-XXXX-XXX"
+              placeholder="XXXX-XXXX"
+              autoComplete="off"
+              autoCapitalize="characters"
+              maxLength={12}
               value={code}
               onChange={(e) => setCode(e.target.value)}
             />

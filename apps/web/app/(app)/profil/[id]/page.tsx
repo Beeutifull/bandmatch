@@ -1,11 +1,4 @@
-import {
-  ArrowLeft,
-  Camera,
-  MapPin,
-  MessageCircle,
-  Pencil,
-  Star,
-} from "lucide-react";
+import { ArrowLeft, Camera, MapPin, MessageCircle, Pencil, Star } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPublicProfile } from "@/actions/profile";
@@ -44,7 +37,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
   const { id } = await params;
   const session = await auth();
   const [user, saved, alreadyReviewed, matchMap] = await Promise.all([
-    getPublicProfile(id, session?.user?.id),
+    getPublicProfile(id),
     isProfileSaved(id),
     hasReviewed(id),
     session?.user?.id && session.user.id !== id
@@ -56,6 +49,10 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
   const matchScore: MusicianMatchScore | null = matchMap.get(id) ?? null;
 
   const isOwnProfile = session?.user?.id === id;
+  // Privatni kontakti se filtriraju na serveru: ProfileTabs je client komponenta,
+  // pa bi sve prosleđeno završilo u RSC payload-u čak i kad se ne prikaže.
+  const visibleContact = (value: string | null, isPublic: boolean) =>
+    isOwnProfile || isPublic ? value : null;
   const isLoggedIn = !!session?.user;
   const profile = user.musicianProfile;
   if (!profile) notFound();
@@ -177,7 +174,6 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
                 )}
               </div>
             </div>
-
           </div>
         </div>
 
@@ -240,11 +236,11 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
           availableDays: profile.availableDays,
           influences: profile.influences,
           equipment: profile.equipment,
-          phone: profile.phone,
-          instagramHandle: profile.instagramHandle,
-          youtubeUrl: profile.youtubeUrl,
-          websiteUrl: profile.websiteUrl,
-          tiktokHandle: profile.tiktokHandle,
+          phone: visibleContact(profile.phone, profile.phonePublic),
+          instagramHandle: visibleContact(profile.instagramHandle, profile.instagramPublic),
+          youtubeUrl: visibleContact(profile.youtubeUrl, profile.youtubePublic),
+          websiteUrl: visibleContact(profile.websiteUrl, profile.websitePublic),
+          tiktokHandle: visibleContact(profile.tiktokHandle, profile.tiktokPublic),
           phonePublic: profile.phonePublic,
           instagramPublic: profile.instagramPublic,
           youtubePublic: profile.youtubePublic,

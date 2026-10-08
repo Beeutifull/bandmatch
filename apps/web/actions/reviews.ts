@@ -3,8 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { createNotification } from "@/lib/notifications";
 import { reviewSchema } from "@/lib/validators";
-import { createNotification } from "./notifications";
 
 export async function createReview(data: unknown) {
   const session = await auth();

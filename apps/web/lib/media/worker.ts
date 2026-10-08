@@ -2,7 +2,7 @@ import path from "node:path";
 import { db } from "@/lib/db";
 import { MEDIA_LIMITS } from "@/lib/validators";
 import { MEDIA_PATHS } from "./paths";
-import { probe, transcodeVideo } from "./transcode";
+import { MAX_SOURCE_DIMENSION, probe, transcodeVideo } from "./transcode";
 
 const POLL_INTERVAL_MS = 5000;
 const MAX_VIDEO_DURATION_SECONDS = MEDIA_LIMITS.MAX_VIDEO_DURATION_SECONDS;
@@ -72,12 +72,15 @@ async function processNextJob() {
       const sourcePath = decodeSourcePath(claimed.url);
       // Pre-flight: check duration
       const probed = await probe(sourcePath);
-      if (probed.duration > MAX_VIDEO_DURATION_SECONDS) {
+      const tooLarge = probed.width > MAX_SOURCE_DIMENSION || probed.height > MAX_SOURCE_DIMENSION;
+      if (probed.duration > MAX_VIDEO_DURATION_SECONDS || tooLarge) {
         await db.media.update({
           where: { id: claimed.id },
           data: {
             status: "FAILED",
-            errorMessage: `Video je duži od ${MAX_VIDEO_DURATION_SECONDS}s (${probed.duration}s)`,
+            errorMessage: tooLarge
+              ? `Rezolucija je veća od ${MAX_SOURCE_DIMENSION}px`
+              : `Video je duži od ${MAX_VIDEO_DURATION_SECONDS}s (${probed.duration}s)`,
           },
         });
         // Delete source

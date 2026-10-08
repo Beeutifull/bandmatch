@@ -1,29 +1,28 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
+import { unstable_cache } from "next/cache";
 import { db } from "@/lib/db";
 
 export type LandingStats = {
   musicianCount: number;
   bandCount: number;
-  cityCount: number;
 };
 
-export async function getLandingStats(): Promise<LandingStats> {
-  const [musicianCount, bandCount, cityRows] = await Promise.all([
-    db.musicianProfile.count(),
-    db.band.count(),
-    db.musicianProfile.findMany({
-      select: { city: true },
-      distinct: ["city"],
-    }),
-  ]);
-
-  return {
-    musicianCount,
-    bandCount,
-    cityCount: cityRows.length,
-  };
-}
+/**
+ * Brojevi za hero sekciju. Keširani 5 min u Next data cache-u: stranica ostaje
+ * dinamička (build ne sme da zavisi od baze), ali ne ide u bazu na svaki hit.
+ */
+export const getLandingStats = unstable_cache(
+  async (): Promise<LandingStats> => {
+    const [musicianCount, bandCount] = await Promise.all([
+      db.musicianProfile.count(),
+      db.band.count(),
+    ]);
+    return { musicianCount, bandCount };
+  },
+  ["landing-stats"],
+  { revalidate: 300 },
+);
 
 /**
  * Map of portrait IDs (1..12) to a public URL, or null if no Midjourney asset

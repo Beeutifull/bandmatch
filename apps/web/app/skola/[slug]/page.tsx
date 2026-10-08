@@ -6,6 +6,7 @@ import { VerificationForm } from "@/components/profile/verification-form";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { Badge } from "@/components/ui/badge";
 import { auth } from "@/lib/auth";
+import { db } from "@/lib/db";
 
 export default async function SchoolPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -13,9 +14,16 @@ export default async function SchoolPage({ params }: { params: Promise<{ slug: s
   if (!school) notFound();
 
   const session = await auth();
-  const isVerified = session?.user
-    ? school.verifications.some((v) => v.user.id === session.user!.id)
-    : false;
+  // Posebna provera: lista polaznika je ograničena, pa ne sme da odlučuje o tome.
+  const myVerification = session?.user?.id
+    ? await db.schoolVerification.findUnique({
+        where: { userId: session.user.id },
+        select: { schoolId: true },
+      })
+    : null;
+  const isVerified = myVerification?.schoolId === school.id;
+  // Polaznik druge škole ne vidi formu za kod (jedan polaznik = jedna škola).
+  const verifiedElsewhere = Boolean(myVerification) && !isVerified;
 
   const verifiedStudents = school.verifications.map((v) => v.user);
 
@@ -81,7 +89,7 @@ export default async function SchoolPage({ params }: { params: Promise<{ slug: s
       )}
 
       {/* Verification CTA */}
-      {session?.user && !isVerified && (
+      {session?.user && !isVerified && !verifiedElsewhere && (
         <div className="bg-card border-2 border-dashed border-[#e7c021]/30 rounded-2xl p-6 text-center space-y-4">
           <h3 className="font-semibold">Imas verifikacioni kod?</h3>
           <p className="text-sm text-muted-foreground">

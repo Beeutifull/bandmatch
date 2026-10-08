@@ -7,6 +7,15 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { musicianProfileSchema } from "@/lib/validators";
 
+/**
+ * Avatar URL koji upload ruta vraća: /api/uploads/avatars/<uuid>.<ext>.
+ * Sve ostalo (tuđi video, slike iz galerije, thumbnail-i) se odbija, inače
+ * bi korisnik mogao da "pozajmi" tuđi fajl kao avatar i da ga zatim obriše
+ * sledećom promenom avatara.
+ */
+const AVATAR_URL_RE =
+  /^\/api\/uploads\/avatars\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpe?g|png|webp|gif)$/i;
+
 /** Best-effort brisanje fajla sa diska po /api/uploads/... URL-u (ne ruši akciju). */
 async function deleteUploadByUrl(url: string | null | undefined) {
   if (!url?.startsWith("/api/uploads/")) return;
@@ -82,61 +91,40 @@ export async function upsertMusicianProfile(data: unknown) {
     return { success: true, profileId: session.user.id };
   } catch (error) {
     console.error("Prisma upsert error:", error);
-    return {
-      error: `Greška pri čuvanju: ${error instanceof Error ? error.message : "Nepoznata greška"}`,
-    };
+    // Detalji greške ostaju u server logu; klijent ne treba da vidi Prisma internals.
+    return { error: "Greška pri čuvanju profila. Pokušaj ponovo." };
   }
 }
 
 export async function updateAvatar(imageUrl: string) {
   const session = await auth();
   if (!session?.user) throw new Error("Unauthorized");
-  if (!imageUrl.startsWith("/api/uploads/")) {
+  if (!AVATAR_URL_RE.test(imageUrl)) {
     throw new Error("Nevažeća URL adresa slike");
   }
-  const prev = await db.user.findUnique({
-    where: { id: session.user.id },
-    select: { image: true },
-  });
+  const [prev, takenByOther] = await Promise.all([
+    db.user.findUnique({
+      where: { id: session.user.id },
+      select: { image: true },
+    }),
+    db.user.count({ where: { image: imageUrl, id: { not: session.user.id } } }),
+  ]);
+  if (takenByOther > 0) {
+    throw new Error("Nevažeća URL adresa slike");
+  }
   await db.user.update({
     where: { id: session.user.id },
     data: { image: imageUrl },
   });
   // Obriši stari avatar fajl sa diska (sprečava gomilanje siročadi).
-  if (prev?.image && prev.image !== imageUrl) {
-    await deleteUploadByUrl(prev.image);
+  // Briše se samo fajl iz avatars foldera koji niko drugi ne koristi
+  // (štiti i od avatara postavljenih pre uvođenja AVATAR_URL_RE provere).
+  if (prev?.image && prev.image !== imageUrl && AVATAR_URL_RE.test(prev.image)) {
+    const sharedWithOther = await db.user.count({
+      where: { image: prev.image, id: { not: session.user.id } },
+    });
+    if (sharedWithOther === 0) await deleteUploadByUrl(prev.image);
   }
-  revalidatePath("/profil");
-}
-
-export async function saveMedia(
-  files: Array<{ url: string; title: string; type: "AUDIO" | "VIDEO" | "IMAGE" }>,
-) {
-  const session = await auth();
-  if (!session?.user) throw new Error("Unauthorized");
-
-  // Validate all URLs are from our upload endpoint
-  for (const f of files) {
-    if (!f.url.startsWith("/api/uploads/")) {
-      throw new Error("Nevažeća URL adresa fajla");
-    }
-  }
-
-  await db.$transaction(async (tx) => {
-    await tx.media.deleteMany({ where: { userId: session.user!.id } });
-    if (files.length > 0) {
-      await tx.media.createMany({
-        data: files.map((f, i) => ({
-          userId: session.user!.id,
-          type: f.type,
-          url: f.url,
-          title: f.title,
-          sortOrder: i,
-        })),
-      });
-    }
-  });
-
   revalidatePath("/profil");
 }
 
@@ -178,11 +166,22 @@ export async function getMyProfile() {
   });
 }
 
-export async function getPublicProfile(userId: string, viewerId?: string) {
-  const isOwner = viewerId === userId;
+export async function getPublicProfile(userId: string) {
+  // Posmatrač se uzima iz sesije, ne od pozivaoca: ovo je javna server akcija,
+  // pa bi prosleđen viewerId = userId otkrio sakrivene medije i recenzije.
+  const session = await auth();
+  const isOwner = session?.user?.id === userId;
   const user = await db.user.findUnique({
     where: { id: userId },
-    include: {
+    // select umesto include: ova funkcija je javna server akcija, pa ne sme da
+    // vrati passwordHash, email, tokene i ostala interna polja.
+    select: {
+      id: true,
+      name: true,
+      image: true,
+      birthYear: true,
+      gender: true,
+      bannedAt: true,
       musicianProfile: {
         include: {
           instruments: { include: { instrument: true } },
@@ -190,7 +189,9 @@ export async function getPublicProfile(userId: string, viewerId?: string) {
         },
       },
       media: {
-        where: isOwner ? {} : { hiddenAt: null },
+        // Ostali vide samo obrađene i nesakrivene medije. PROCESSING red još
+        // pokazuje na sirov izvorni fajl sa svim metapodacima (npr. GPS).
+        where: isOwner ? {} : { hiddenAt: null, status: "READY" },
         orderBy: { sortOrder: "asc" },
       },
       reviewsReceived: {
@@ -200,13 +201,29 @@ export async function getPublicProfile(userId: string, viewerId?: string) {
         take: 10,
       },
       schoolVerification: {
-        include: { school: true },
+        include: { school: { select: { id: true, name: true, slug: true } } },
       },
     },
   });
 
-  if (!user) return null;
-  if (user.bannedAt !== null) return null;
+  if (!user || user.bannedAt !== null) return null;
 
-  return user;
+  const { bannedAt: _bannedAt, ...publicUser } = user;
+  const p = publicUser.musicianProfile;
+  if (!p || isOwner) return publicUser;
+
+  // Privatne kontakte i tačnu lokaciju vidi samo vlasnik.
+  return {
+    ...publicUser,
+    musicianProfile: {
+      ...p,
+      phone: p.phonePublic ? p.phone : null,
+      instagramHandle: p.instagramPublic ? p.instagramHandle : null,
+      youtubeUrl: p.youtubePublic ? p.youtubeUrl : null,
+      websiteUrl: p.websitePublic ? p.websiteUrl : null,
+      tiktokHandle: p.tiktokPublic ? p.tiktokHandle : null,
+      latitude: null,
+      longitude: null,
+    },
+  };
 }

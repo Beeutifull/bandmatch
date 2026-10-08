@@ -1,24 +1,18 @@
 import { notFound } from "next/navigation";
-import { db } from "@/lib/db";
-import { warnUser, banUser } from "@/actions/admin/users";
-import {
-  hideMedia,
-  hideReview,
-  cancelEvent,
-} from "@/actions/admin/content";
-import {
-  resolveReport,
-  dismissReport,
-  markReportReviewed,
-} from "@/actions/admin/reports";
+import { cancelEvent, hideMedia, hideReview } from "@/actions/admin/content";
+import { dismissReport, markReportReviewed, resolveReport } from "@/actions/admin/reports";
+import { banUser, warnUser } from "@/actions/admin/users";
 import { AdminActionButton } from "@/components/admin/admin-action-button";
 import { TargetPreview } from "@/components/admin/target-preview";
+import { requireSuperAdmin } from "@/lib/admin";
+import { db } from "@/lib/db";
 
 interface PageProps {
   params: Promise<{ id: string }>;
 }
 
 export default async function ReportDetailPage({ params }: PageProps) {
+  await requireSuperAdmin();
   const { id } = await params;
   const report = await db.report.findUnique({
     where: { id },

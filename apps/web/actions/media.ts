@@ -93,7 +93,12 @@ async function deletePhysicalFiles(url: string, thumbnailUrl: string | null): Pr
       images: MEDIA_PATHS.IMAGE_FINAL,
     };
     const dir = folderMap[folder];
-    return dir ? path.join(dir, fileName) : null;
+    // Samo ime fajla koje pravi upload (uuid.ext): bez "..", "/" i drugih tačaka.
+    // URL potiče iz baze, ali svaka vrednost koja je ikad prošla bez provere
+    // ne sme da obriše fajl van foldera za upload.
+    if (!dir || !/^[A-Za-z0-9-]+\.[A-Za-z0-9]+$/.test(fileName)) return null;
+    const resolved = path.resolve(dir, fileName);
+    return resolved.startsWith(path.resolve(dir) + path.sep) ? resolved : null;
   };
 
   const main = urlToPath(url);

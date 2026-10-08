@@ -1,8 +1,9 @@
+import type { ReportReason, ReportStatus, ReportTargetType } from "@prisma/client";
 import { AdminPager } from "@/components/admin/admin-pager";
 import { QueueFilters } from "@/components/admin/queue-filters";
 import { ReportRow } from "@/components/admin/report-row";
+import { requireSuperAdmin } from "@/lib/admin";
 import { getReportsQueue } from "@/lib/admin-reports";
-import type { ReportReason, ReportStatus, ReportTargetType } from "@prisma/client";
 
 interface PageProps {
   searchParams: Promise<{
@@ -15,9 +16,15 @@ interface PageProps {
 }
 
 export default async function PrijavePage({ searchParams }: PageProps) {
+  await requireSuperAdmin();
   const sp = await searchParams;
   const status = (sp.status as ReportStatus) ?? "PENDING";
-  const { items: reports, total, page, totalPages } = await getReportsQueue({
+  const {
+    items: reports,
+    total,
+    page,
+    totalPages,
+  } = await getReportsQueue({
     status,
     targetType: sp.targetType as ReportTargetType | undefined,
     reason: sp.reason as ReportReason | undefined,

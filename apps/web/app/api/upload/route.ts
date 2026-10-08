@@ -16,11 +16,8 @@ const ALLOWED_TYPES: Record<string, { extensions: string[]; maxSize: number; fol
     maxSize: 2 * 1024 * 1024,
     folder: "avatars",
   },
-  audio: {
-    extensions: [".mp3", ".wav", ".ogg", ".m4a"],
-    maxSize: 20 * 1024 * 1024,
-    folder: "audio",
-  },
+  // Audio je uklonjen 2026-10-07: nijedan deo aplikacije ga ne koristi, a ruta
+  // je bila besplatan javni hosting fajlova (20 MB, bez DB reda i čišćenja).
   // Video se uploaduje preko streaming rute /api/upload/video (real progress,
   // bez učitavanja celog fajla u RAM).
   image: {
@@ -49,7 +46,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Fajl nije pronađen" }, { status: 400 });
   }
 
-  if (!type || !ALLOWED_TYPES[type]) {
+  // Object.hasOwn: "constructor" ili "__proto__" ne smeju da prođu kao tip.
+  if (!type || !Object.hasOwn(ALLOWED_TYPES, type)) {
     return NextResponse.json({ error: "Nevažeći tip uploada" }, { status: 400 });
   }
 
@@ -67,7 +65,6 @@ export async function POST(req: NextRequest) {
   const MIME_PREFIX: Record<string, string> = {
     avatar: "image/",
     image: "image/",
-    audio: "audio/",
   };
   const expectedPrefix = MIME_PREFIX[type];
   if (expectedPrefix && file.type && !file.type.startsWith(expectedPrefix)) {
@@ -129,7 +126,7 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  // === LEGACY: avatar + audio (no DB integration, just URL return as before) ===
+  // === LEGACY: avatar (no DB integration, just URL return as before) ===
   const fileName = `${randomUUID()}${ext}`;
   const folderPath = path.join(process.cwd(), "uploads", config.folder);
   const filePath = path.join(folderPath, fileName);

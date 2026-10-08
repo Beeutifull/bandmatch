@@ -2,11 +2,15 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { logAdminAction, notifyReporter, requireSuperAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
-import { logAdminAction, notifyReporter, requireAdmin } from "@/lib/admin";
 import { sendBannedEmail, sendUnbannedEmail } from "@/lib/email";
+import { disconnectUserSockets } from "@/lib/socket";
 
-const reasonSchema = z.string().min(5, "Razlog mora imati najmanje 5 karaktera").max(2000, "Razlog ne sme biti duži od 2000 karaktera");
+const reasonSchema = z
+  .string()
+  .min(5, "Razlog mora imati najmanje 5 karaktera")
+  .max(2000, "Razlog ne sme biti duži od 2000 karaktera");
 
 function parseReason(raw: string): string {
   const result = reasonSchema.safeParse(raw);
@@ -17,7 +21,7 @@ function parseReason(raw: string): string {
 }
 
 export async function warnUser(input: { userId: string; reason: string; reportId?: string }) {
-  const admin = await requireAdmin();
+  const admin = await requireSuperAdmin();
   const reason = parseReason(input.reason);
 
   await db.$transaction(async (tx) => {
@@ -61,7 +65,7 @@ export async function warnUser(input: { userId: string; reason: string; reportId
 }
 
 export async function banUser(input: { userId: string; reason: string; reportId?: string }) {
-  const admin = await requireAdmin();
+  const admin = await requireSuperAdmin();
   const reason = parseReason(input.reason);
 
   if (input.userId === admin.id) {
@@ -170,6 +174,8 @@ export async function banUser(input: { userId: string; reason: string; reportId?
     await notifyReporter(input.reportId);
   }
 
+  // Ban važi i za već otvorene socket konekcije, ne samo za nove zahteve.
+  disconnectUserSockets(input.userId);
   sendBannedEmail(input.userId, reason).catch((e) => console.error("[ban-email]", e));
 
   revalidatePath("/admin/prijave");
@@ -180,7 +186,7 @@ export async function banUser(input: { userId: string; reason: string; reportId?
 }
 
 export async function unbanUser(input: { userId: string; reason?: string }) {
-  const admin = await requireAdmin();
+  const admin = await requireSuperAdmin();
 
   if (input.userId === admin.id) {
     throw new Error("Ne možeš menjati status sopstvenog naloga");

@@ -1,7 +1,8 @@
+import type { AdminActionType } from "@prisma/client";
 import Link from "next/link";
 import { AdminPager } from "@/components/admin/admin-pager";
+import { requireSuperAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
-import type { AdminActionType } from "@prisma/client";
 
 interface PageProps {
   searchParams: Promise<{ action?: string; targetType?: string; page?: string }>;
@@ -10,6 +11,7 @@ interface PageProps {
 const AUDIT_PAGE_SIZE = 50;
 
 export default async function AuditPage({ searchParams }: PageProps) {
+  await requireSuperAdmin();
   const sp = await searchParams;
   const page = Math.max(1, sp.page ? parseInt(sp.page, 10) : 1);
   const where = {
@@ -65,6 +67,10 @@ export default async function AuditPage({ searchParams }: PageProps) {
                     ) : e.targetType === "report" ? (
                       <Link href={`/admin/prijave/${e.targetId}`} className="underline">
                         report#{e.targetId.slice(0, 8)}
+                      </Link>
+                    ) : e.targetType === "school" ? (
+                      <Link href={`/admin/skole/${e.targetId}`} className="underline">
+                        school#{e.targetId.slice(0, 8)}
                       </Link>
                     ) : (
                       `${e.targetType}#${e.targetId.slice(0, 8)}`

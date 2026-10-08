@@ -3,10 +3,10 @@
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
+import type { PortraitSrcs } from "@/lib/landing/data";
 import { AnimatedGradientBg } from "./AnimatedGradientBg";
 import { MatchCard } from "./MatchCard";
 import { VideoBackground } from "./VideoBackground";
-import type { PortraitSrcs } from "@/lib/landing/data";
 
 type Props = {
   musicianCount: number;
@@ -16,8 +16,18 @@ type Props = {
 
 const HERO_CARDS = [
   { portraitId: 1, name: "Ana P.", role: "Vokal · Pop, R&B", matchPct: 87 },
-  { portraitId: 0, name: "Zvuk BG", role: "Bend · Rock", badge: { label: "Traži vokala", tone: "warm" as const } },
-  { portraitId: 2, name: "Marko D.", role: "Gitara · Rock", badge: { label: "Jam Session", tone: "violet" as const } },
+  {
+    portraitId: 0,
+    name: "Zvuk BG",
+    role: "Bend · Rock",
+    badge: { label: "Traži vokala", tone: "warm" as const },
+  },
+  {
+    portraitId: 2,
+    name: "Marko D.",
+    role: "Gitara · Rock",
+    badge: { label: "Jam Session", tone: "violet" as const },
+  },
 ] as const;
 
 export function HeroSection({ musicianCount, bandCount, portraitSrcs }: Props) {
@@ -38,12 +48,10 @@ export function HeroSection({ musicianCount, bandCount, portraitSrcs }: Props) {
       <div className="absolute bottom-[-150px] left-[-80px] w-[400px] h-[400px] rounded-full bg-[radial-gradient(circle,rgba(136,203,16,0.12)_0%,transparent_70%)] pointer-events-none" />
 
       <div className="relative z-10 max-w-7xl 2xl:max-w-[88rem] mx-auto flex flex-col lg:flex-row items-center gap-12 2xl:gap-20">
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease: "easeOut" }}
-          className="flex-1 max-w-2xl"
-        >
+        {/* LCP blok (naslov + CTA): CSS animacija samo pomera, ne kreće od
+            opacity:0, pa je tekst vidljiv odmah iz server HTML-a, bez čekanja
+            na hidraciju framer-motion-a. */}
+        <div className="flex-1 max-w-2xl bm-hero-rise">
           <div className="inline-flex items-center gap-2 bg-[rgba(136,203,16,0.12)] border border-[rgba(136,203,16,0.25)] text-[#88cb10] px-4 py-1.5 rounded-full text-sm font-medium mb-8">
             <span className="w-2 h-2 rounded-full bg-[#88cb10] animate-pulse" />
             {musicianCount + bandCount} muzičara aktivno traži saradnju
@@ -60,7 +68,8 @@ export function HeroSection({ musicianCount, bandCount, portraitSrcs }: Props) {
           </h1>
 
           <p className="text-lg 2xl:text-xl text-white/55 leading-relaxed mb-10 max-w-lg 2xl:max-w-xl">
-            Prva platforma za povezivanje muzičara u Srbiji. Od prve probe do bine — sve počinje ovde.
+            Prva platforma za povezivanje muzičara u Srbiji. Od prve probe do bine — sve počinje
+            ovde.
           </p>
 
           <div className="flex flex-col sm:flex-row sm:flex-wrap gap-4">
@@ -78,7 +87,7 @@ export function HeroSection({ musicianCount, bandCount, portraitSrcs }: Props) {
               Pretraži muzičare
             </Link>
           </div>
-        </motion.div>
+        </div>
 
         <div className="hidden lg:block relative w-[360px] h-[400px] flex-shrink-0">
           {HERO_CARDS.map((card, i) => (

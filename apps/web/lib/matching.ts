@@ -1,4 +1,4 @@
-import type { ExpLevel, LookingFor, TravelRadius } from "@prisma/client";
+import type { ExpLevel, LookingFor, Prisma, TravelRadius } from "@prisma/client";
 import { haversine } from "@/lib/utils/geo";
 import { db } from "./db";
 
@@ -221,8 +221,7 @@ function scoreInstrument(a: MusicianForScoring, b: MusicianForScoring): number {
   const aLF = new Set(a.lookingFor);
   const bLF = new Set(b.lookingFor);
   const bothBandish =
-    (aLF.has("BAND") || aLF.has("JAM_SESSION")) &&
-    (bLF.has("BAND") || bLF.has("JAM_SESSION"));
+    (aLF.has("BAND") || aLF.has("JAM_SESSION")) && (bLF.has("BAND") || bLF.has("JAM_SESSION"));
   const eitherTeaching = aLF.has("TEACHING") || bLF.has("TEACHING");
 
   if (bothBandish) {
@@ -271,8 +270,7 @@ export function scoreMusicianPair(
 
   const intentA = new Set(viewer.lookingFor);
   const intentB = new Set(candidate.lookingFor);
-  const intent =
-    intentA.size === 0 || intentB.size === 0 ? 0.5 : jaccard(intentA, intentB);
+  const intent = intentA.size === 0 || intentB.size === 0 ? 0.5 : jaccard(intentA, intentB);
 
   const location = scoreLocation(viewer, candidate);
   const instrument = scoreInstrument(viewer, candidate);
@@ -301,6 +299,51 @@ export function scoreMusicianPair(
   };
 }
 
+// Polja potrebna za scoring. `select` umesto `include` da se ne vuče ceo
+// User/MusicianProfile red (passwordHash, bio, ...) za svakog kandidata.
+const SCORING_PROFILE_SELECT = {
+  city: true,
+  latitude: true,
+  longitude: true,
+  experienceLevel: true,
+  lookingFor: true,
+  availableDays: true,
+  travelRadius: true,
+  instruments: { select: { instrumentId: true } },
+  genres: { select: { genreId: true } },
+} satisfies Prisma.MusicianProfileSelect;
+
+type ScoringProfile = Prisma.MusicianProfileGetPayload<{ select: typeof SCORING_PROFILE_SELECT }>;
+
+function toScoring(
+  userId: string,
+  p: Omit<ScoringProfile, "instruments" | "genres"> & {
+    instruments: { instrumentId: string }[];
+    genres: { genreId: string }[];
+  },
+): MusicianForScoring {
+  return {
+    userId,
+    city: p.city,
+    latitude: p.latitude,
+    longitude: p.longitude,
+    experienceLevel: p.experienceLevel,
+    lookingFor: p.lookingFor,
+    availableDays: p.availableDays,
+    travelRadius: p.travelRadius,
+    instrumentIds: p.instruments.map((i) => i.instrumentId),
+    genreIds: p.genres.map((g) => g.genreId),
+  };
+}
+
+async function getViewerForScoring(viewerUserId: string): Promise<MusicianForScoring | null> {
+  const profile = await db.musicianProfile.findUnique({
+    where: { userId: viewerUserId },
+    select: SCORING_PROFILE_SELECT,
+  });
+  return profile ? toScoring(viewerUserId, profile) : null;
+}
+
 /**
  * Fetch the viewer's musician profile + the requested candidates' musician
  * profiles, then score each candidate against the viewer.
@@ -317,58 +360,18 @@ export async function getMusicianMatchesBatch(
   const uniqueIds = Array.from(new Set(candidateUserIds));
   if (uniqueIds.length === 0) return new Map();
 
-  const [viewerUser, candidates] = await Promise.all([
-    db.user.findUnique({
-      where: { id: viewerUserId },
-      include: {
-        musicianProfile: {
-          include: { instruments: true, genres: true },
-        },
-      },
-    }),
-    db.user.findMany({
-      where: { id: { in: uniqueIds }, bannedAt: null },
-      include: {
-        musicianProfile: {
-          include: { instruments: true, genres: true },
-        },
-      },
+  const [viewer, candidates] = await Promise.all([
+    getViewerForScoring(viewerUserId),
+    db.musicianProfile.findMany({
+      where: { userId: { in: uniqueIds }, user: { bannedAt: null } },
+      select: { userId: true, ...SCORING_PROFILE_SELECT },
     }),
   ]);
-
-  const viewerProfile = viewerUser?.musicianProfile;
-  if (!viewerProfile) return new Map();
-
-  const viewer: MusicianForScoring = {
-    userId: viewerUserId,
-    city: viewerProfile.city,
-    latitude: viewerProfile.latitude,
-    longitude: viewerProfile.longitude,
-    experienceLevel: viewerProfile.experienceLevel,
-    lookingFor: viewerProfile.lookingFor,
-    availableDays: viewerProfile.availableDays,
-    travelRadius: viewerProfile.travelRadius,
-    instrumentIds: viewerProfile.instruments.map((i) => i.instrumentId),
-    genreIds: viewerProfile.genres.map((g) => g.genreId),
-  };
+  if (!viewer) return new Map();
 
   const result = new Map<string, MusicianMatchScore>();
   for (const c of candidates) {
-    const p = c.musicianProfile;
-    if (!p) continue;
-    const candidate: MusicianForScoring = {
-      userId: c.id,
-      city: p.city,
-      latitude: p.latitude,
-      longitude: p.longitude,
-      experienceLevel: p.experienceLevel,
-      lookingFor: p.lookingFor,
-      availableDays: p.availableDays,
-      travelRadius: p.travelRadius,
-      instrumentIds: p.instruments.map((i) => i.instrumentId),
-      genreIds: p.genres.map((g) => g.genreId),
-    };
-    result.set(c.id, scoreMusicianPair(viewer, candidate));
+    result.set(c.userId, scoreMusicianPair(viewer, toScoring(c.userId, c)));
   }
   return result;
 }
@@ -378,6 +381,10 @@ export async function getMusicianMatchesBatch(
  * Candidate pool: up to `candidatePoolSize` onboarded users other than the
  * viewer. Each returned entry bundles the candidate's user record + their
  * musician profile + the score breakdown.
+ *
+ * Kandidati se učitavaju jednom, sa poljima za prikaz i za scoring zajedno,
+ * pa se ocena računa iz već učitanih podataka (ranije su se isti kandidati
+ * učitavali dvaput).
  *
  * Returns an empty array if the viewer has no musician profile.
  */
@@ -399,50 +406,59 @@ export async function getRecommendedMusicians(
     breakdown: MusicianBreakdown;
   }>
 > {
-  const candidates = await db.user.findMany({
-    where: {
-      id: { not: viewerUserId },
-      musicianProfile: { isNot: null },
-      bannedAt: null,
-    },
-    // Deterministic pool ordering — bias toward recent users when the user
-    // base exceeds `candidatePoolSize`.
-    orderBy: { createdAt: "desc" },
-    take: candidatePoolSize,
-    include: {
-      musicianProfile: {
-        include: {
-          instruments: { include: { instrument: true } },
-          genres: { include: { genre: true } },
+  const [viewer, candidates] = await Promise.all([
+    getViewerForScoring(viewerUserId),
+    db.user.findMany({
+      where: {
+        id: { not: viewerUserId },
+        musicianProfile: { isNot: null },
+        bannedAt: null,
+      },
+      // Deterministic pool ordering — bias toward recent users when the user
+      // base exceeds `candidatePoolSize`.
+      orderBy: { createdAt: "desc" },
+      take: candidatePoolSize,
+      select: {
+        id: true,
+        name: true,
+        image: true,
+        createdAt: true,
+        musicianProfile: {
+          select: {
+            ...SCORING_PROFILE_SELECT,
+            instruments: {
+              select: {
+                instrumentId: true,
+                isPrimary: true,
+                instrument: { select: { name: true } },
+              },
+            },
+            genres: { select: { genreId: true, genre: { select: { name: true } } } },
+          },
         },
       },
-    },
-  });
+    }),
+  ]);
 
-  if (candidates.length === 0) return [];
-
-  const scoreMap = await getMusicianMatchesBatch(
-    viewerUserId,
-    candidates.map((c) => c.id),
-  );
-  if (scoreMap.size === 0) return [];
+  if (!viewer || candidates.length === 0) return [];
 
   const scored = candidates
     .map((c) => {
-      const s = scoreMap.get(c.id);
-      if (!s || !c.musicianProfile) return null;
+      const p = c.musicianProfile;
+      if (!p) return null;
+      const s = scoreMusicianPair(viewer, toScoring(c.id, p));
       return {
         userId: c.id,
         name: c.name,
         image: c.image,
         createdAt: c.createdAt,
-        city: c.musicianProfile.city,
-        experienceLevel: c.musicianProfile.experienceLevel,
-        instruments: c.musicianProfile.instruments.map((i) => ({
+        city: p.city,
+        experienceLevel: p.experienceLevel,
+        instruments: p.instruments.map((i) => ({
           instrument: { name: i.instrument.name },
           isPrimary: i.isPrimary,
         })),
-        genres: c.musicianProfile.genres.map((g) => ({ genre: { name: g.genre.name } })),
+        genres: p.genres.map((g) => ({ genre: { name: g.genre.name } })),
         score: s.score,
         breakdown: s.breakdown,
       };
@@ -452,4 +468,3 @@ export async function getRecommendedMusicians(
   scored.sort((a, b) => b.score - a.score);
   return scored.slice(0, limit);
 }
-

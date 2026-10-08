@@ -1,7 +1,13 @@
+import { redirect } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { requireAdminPanelAccess, requireSuperAdmin } from "@/lib/admin";
 import { getAdminDashboardStats } from "@/lib/admin-stats";
 
 export default async function AdminDashboardPage() {
+  // Osoblje škole nema pregled moderacije: šalji ga na stranicu njegove škole.
+  const user = await requireAdminPanelAccess();
+  if (!user.isAdmin && user.staffSchoolId) redirect(`/admin/skole/${user.staffSchoolId}`);
+  await requireSuperAdmin();
   const stats = await getAdminDashboardStats();
   return (
     <div>
@@ -10,7 +16,7 @@ export default async function AdminDashboardPage() {
         <StatCard label="Pending prijave" value={stats.pendingReports} />
         <StatCard label="Banovani korisnici" value={stats.bannedUsers} />
         <StatCard label="Akcije (24h)" value={stats.last24hActions} />
-        <StatCard label="Aktivni korisnici" value={stats.totalActiveUsers} />
+        <StatCard label="Korisnici bez bana" value={stats.totalActiveUsers} />
       </div>
     </div>
   );
