@@ -4,7 +4,7 @@ import path from "node:path";
 import { type NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { processImage } from "@/lib/media/image";
+import { processAvatar, processImage } from "@/lib/media/image";
 import { MEDIA_PATHS } from "@/lib/media/paths";
 import { rateLimit } from "@/lib/rate-limit";
 
@@ -126,13 +126,19 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  // === LEGACY: avatar (no DB integration, just URL return as before) ===
-  const fileName = `${randomUUID()}${ext}`;
+  // === Avatar (bez DB reda, vraća samo URL) ===
+  let avatar: Buffer;
+  try {
+    avatar = await processAvatar(Buffer.from(bytes));
+  } catch {
+    return NextResponse.json({ error: "Fajl nije ispravna slika" }, { status: 400 });
+  }
+  const fileName = `${randomUUID()}.webp`;
   const folderPath = path.join(process.cwd(), "uploads", config.folder);
   const filePath = path.join(folderPath, fileName);
   await mkdir(folderPath, { recursive: true });
-  await writeFile(filePath, Buffer.from(bytes));
+  await writeFile(filePath, avatar);
 
   const url = `/api/uploads/${config.folder}/${fileName}`;
-  return NextResponse.json({ url, fileName, size: file.size });
+  return NextResponse.json({ url, fileName, size: avatar.length });
 }

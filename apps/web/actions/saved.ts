@@ -32,28 +32,6 @@ export async function toggleSave(savedId: string) {
   return { saved: !existing };
 }
 
-export async function getSavedProfiles() {
-  const session = await auth();
-  if (!session?.user) return [];
-
-  return db.savedProfile.findMany({
-    where: { saverId: session.user.id, saved: { bannedAt: null } },
-    include: {
-      saved: {
-        include: {
-          musicianProfile: {
-            include: {
-              instruments: { include: { instrument: true } },
-              genres: { include: { genre: true } },
-            },
-          },
-        },
-      },
-    },
-    orderBy: { createdAt: "desc" },
-  });
-}
-
 export async function isProfileSaved(savedId: string) {
   const session = await auth();
   if (!session?.user) return false;

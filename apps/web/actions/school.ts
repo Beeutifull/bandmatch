@@ -1,5 +1,6 @@
 "use server";
 
+import { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -70,34 +71,44 @@ export async function verifyStudentCode(input: string, schoolSlug: string): Prom
   if (existing) return { ok: false, error: "Već si verifikovan." };
 
   const now = new Date();
-  const result = await db.$transaction(async (tx) => {
-    const found = await tx.schoolCode.findUnique({
-      where: { code },
-      select: {
-        id: true,
-        program: true,
-        school: { select: { id: true, name: true, slug: true, isActive: true } },
-      },
-    });
-    if (!found || !found.school.isActive || found.school.slug !== schoolSlug) return null;
+  // Dva koda poslata istovremeno: drugi insert pada na unique(user_id). Tada se
+  // transakcija vraća (kod ostaje slobodan), a korisnik dobija poruku, ne 500.
+  const result = await db
+    .$transaction(async (tx) => {
+      const found = await tx.schoolCode.findUnique({
+        where: { code },
+        select: {
+          id: true,
+          program: true,
+          school: { select: { id: true, name: true, slug: true, isActive: true } },
+        },
+      });
+      if (!found || !found.school.isActive || found.school.slug !== schoolSlug) return null;
 
-    const claimed = await tx.schoolCode.updateMany({
-      where: {
-        id: found.id,
-        usedAt: null,
-        revokedAt: null,
-        OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
-      },
-      data: { usedAt: now, usedById: userId },
-    });
-    if (claimed.count === 0) return null;
+      const claimed = await tx.schoolCode.updateMany({
+        where: {
+          id: found.id,
+          usedAt: null,
+          revokedAt: null,
+          OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
+        },
+        data: { usedAt: now, usedById: userId },
+      });
+      if (claimed.count === 0) return null;
 
-    await tx.schoolVerification.create({
-      data: { userId, schoolId: found.school.id, code, program: found.program },
+      await tx.schoolVerification.create({
+        data: { userId, schoolId: found.school.id, code, program: found.program },
+      });
+      return found.school;
+    })
+    .catch((err: unknown) => {
+      if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
+        return "duplicate" as const;
+      }
+      throw err;
     });
-    return found.school;
-  });
 
+  if (result === "duplicate") return { ok: false, error: "Već si verifikovan." };
   if (!result) return { ok: false, error: INVALID_CODE };
 
   await createNotification(

@@ -121,29 +121,55 @@ Treći nezavisni prolaz je potvrdio popravke iz 2b i našao nove probleme. Popra
 
 Ostaje iz trećeg prolaza: notifikacija pri svakoj promeni RSVP-a; ponovljene pozivnice u bend posle odbijanja; `/poruke?to=` pravi razgovor na GET zahtevu; neverifikovan nalog može unapred da zauzme tuđi email; ne postoji „napusti bend“, a brisanje naloga briše bendove sa ostalim članovima; `deepmerge-ts` u Prisminim dev alatima.
 
+## 2d. Četvrti prolaz (grana `fix/security-pass-4`, 2026-10-08)
+
+Dva nezavisna agenta: bezbednost (svaka server akcija i API ruta, uloge škola, socket) i performanse (broj upita po stranici, sintetičkih 50k korisnika i 400k poruka, simulirano kašnjenje Neon-a od 44 ms, veličina JS paketa). Sistem uloga i škola je prošao bez nalaza: osoblje ne vidi tuđu školu, uklanjanje osoblja važi odmah, tuđi kodovi se ne mogu opozvati.
+
+| Problem | Ozbiljnost | Popravka | Provera |
+|---|---|---|---|
+| **Avatar zadržava EXIF i GPS** i servira se svakome; bajtovi nisu proveravani | Srednje-visoko | Avatar se ponovo enkoduje kroz sharp u WebP 512 px; fajl koji nije slika vraća 400 | JPEG sa GPS-om: izlaz bez EXIF-a; HTML kao `.jpg` odbijen |
+| **Email za svaku poruku** (oko 43k emailova dnevno sa jednog naloga) | Srednje | Email samo za prvu nepročitanu notifikaciju u razgovoru, plafon 20 dnevno po primaocu; otvaranje razgovora gasi njegove notifikacije | 4 poruke: 1 email; posle čitanja: novi email |
+| **`getSavedProfiles` vraćao cele User redove** (passwordHash, email, privatni telefon) kao server akcija | Srednje (latentno) | Premešteno u `lib/saved.ts` sa javnim poljima; `getMyProfile` sa `select` | `/sacuvano` radi, payload bez `passwordHash` |
+| **Presence za sve:** svaki socket je dobijao listu svih online korisnika i mogao da pita za bilo koga | Nisko | Presence samo sagovornicima; `presence:get` proverava zajednički razgovor | Nepoznat korisnik dobija praznu listu i nijedan odgovor |
+| Zakasneli „offline“ posle brzog ponovnog povezivanja | Nisko | Provera brojača posle upisa | Kod |
+| `getEvents`, `getUpcomingEventsInCity`, `getBandOpeningsInCity` bez validacije i limita | Nisko | Tip i datum se proveravaju, limiti ograničeni, `take: 100` | `?type=BOGUS` i grad od 300 znakova: 200 |
+| Onboarding akcije vraćale Prisma poruke klijentu | Nisko | Generička poruka | Kod |
+| Dva koda istovremeno: P2002 umesto poruke | Nisko | Hvata se P2002 | Kod |
+| **Prisma bez `relationJoins`:** jedan round trip po nivou relacije (stranica škole: 6 upita u nizu) | Visoko (performanse) | `relationJoins` uključen | Benchmark agenta: 294 → 51 ms za upit škole; svih 32 e2e prolazi |
+| **Middleware upit za onboarding** na svakom zahtevu (i prefetch) | Srednje | Status ide u isti upit koji jwt callback već radi | Nedovršen onboarding: 307 na `/onboarding`; završen: 200 |
+| **`/admin/skole/[id]` bez limita polaznika:** 35,7 MB HTML-a za 15k polaznika | Visoko (na skali) | 100 najnovijih, tačan broj preko `count`, pretraga po imenu, indeks `school_verification(school_id, verified_at DESC)` | 155 polaznika: pločica 155, lista 100, pretraga radi (Chrome, desktop i telefon) |
+| **Geo pretraga učitavala celu tabelu**, a akciju može da pozove svako | Srednje | Pravougaonik oko tačke u SQL-u, najviše 1000 redova, validne koordinate | Kod |
+| Vremenska zona: kontejner u UTC pomerao događaje za 1–2 h (unos i prikaz) | Srednje (tačnost) | `ENV TZ=Europe/Belgrade` u Dockerfile-u | Kod |
+| Lista razgovora i sačuvanih bez limita | Nisko | `take: 100` i `take: 200` | e2e |
+
+Ostaje iz četvrtog prolaza:
+- Brojač nepročitanih poruka montiran je tri puta (sidebar, donja traka, inbox), a Next server akcije izvršava jednu po jednu: 4–5 POST zahteva po učitavanju dashboarda. Treba jedan provider u layout-u.
+- Prefetch linkova u sidebar-u: oko 13 RSC zahteva po učitavanju; `prefetch={false}` ili `loading.tsx`.
+- framer-motion (43 kB gzip) na dashboard-u samo zbog jednog banera u `inbox-strip.tsx`.
+- Sakriveni (moderisani) mediji se i dalje serviraju na svom URL-u.
+- Osoblje deaktivirane škole i dalje vidi polaznike i može da ukida verifikacije (možda namerno).
+- Drugi pg pool u `custom-server.ts` duplira konekcije ka Neon-u.
+- Analitički upiti na 50k korisnika: 167 ms i 464 ms, pokriveni kešom od 5 minuta.
+
 ## 3. Šta ostaje (poređano po prioritetu)
 
 ### Visok prioritet
 
-1. **Školska verifikacija prihvata izmišljene kodove.** Treba tabela izdatih kodova sa atomskom potrošnjom. Zahteva promenu šeme i admin UI; vidi analizu admin panela.
+1. ~~Školska verifikacija prihvata izmišljene kodove.~~ Rešeno u grani `feat/school-management`.
 2. **Fajlovi se čuvaju na disku kontejnera** (`uploads/`). Bez trajnog volumena gube se pri svakom redeploy-u; horizontalno skaliranje nije moguće. Kratkoročno: volume. Srednjoročno: R2 ili S3 sa CDN-om.
 3. **Runtime koristi `DIRECT_URL`** umesto Neon poolera, a postoje tri nezavisna pg pool-a po instanci (do 30 konekcija). Treba jedan klijent na pooled URL-u, `DIRECT_URL` samo za migracije.
 4. **Media worker polluje bazu na svakih 5 s**, pa Neon compute nikad ne ide u autosuspend. Treba okidanje posle upload-a i ređi fallback poll.
-5. **`relationJoins`** u Prismi bi spojio relacije u jedan upit i najviše smanjio broj upita na dashboardu. Treba ga uključiti i proći e2e.
+5. ~~`relationJoins`~~ uključen u četvrtom prolazu.
 
 ### Srednji prioritet
 
-- Upload ruta učitava ceo fajl u RAM pre provere veličine; avatar ne prolazi kroz sharp (EXIF i GPS ostaju); nema provere stvarnog tipa fajla.
+- Upload ruta učitava ceo fajl u RAM pre provere veličine.
 - Stari statički ffmpeg (oko 2018) bez `-protocol_whitelist` obrađuje nepouzdan ulaz.
 - Sakriveni medij i fajlovi obrisanog naloga i dalje se serviraju na svom URL-u.
 - Promena emaila ne traži lozinku; tokeni za verifikaciju i reset čuvaju se kao čist tekst.
 - `maxAttendees` na događaju se nigde ne proverava.
 - Server akcije bacaju greške sa porukama za korisnika, a Next ih u produkciji zamenjuje generičkim tekstom.
-- Middleware i dalje radi upit za onboarding na svakoj navigaciji.
-- Email za **svaku** poruku; treba slati samo kad je primalac offline i ne češće od jednom u X minuta.
-- Pretraga: `ILIKE '%x%'` po gradu ne koristi indeks (treba `pg_trgm` ili normalizovan grad); geo grana nema limit.
-- Lista razgovora nema limit; `/skola/[slug]` učitava sve verifikacije sa celim redovima.
-- Presence se šalje svim konektovanim korisnicima.
+- Pretraga: `ILIKE '%x%'` po gradu ne koristi indeks (treba `pg_trgm` ili normalizovan grad).
 
 ### Frontend
 

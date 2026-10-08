@@ -47,15 +47,12 @@ export const musicianProfileSchema = z.object({
     .nullable()
     .optional(),
   commitment: z.enum(["HOBBY", "PART_TIME", "PROFESSIONAL"]).nullable().optional(),
-  travelRadius: z
-    .enum(["CITY_ONLY", "REGIONAL", "COUNTRY", "INTERNATIONAL"])
-    .nullable()
-    .optional(),
+  travelRadius: z.enum(["CITY_ONLY", "REGIONAL", "COUNTRY", "INTERNATIONAL"]).nullable().optional(),
   bio: z.string().min(10, "Bio mora imati bar 10 karaktera").max(2000),
   experienceLevel: z.enum(["BEGINNER", "INTERMEDIATE", "ADVANCED", "PROFESSIONAL"]),
   city: z.string().min(2, "Unesite grad"),
-  latitude: z.number().optional(),
-  longitude: z.number().optional(),
+  latitude: z.number().min(-90).max(90).optional(),
+  longitude: z.number().min(-180).max(180).optional(),
   lookingFor: z
     .array(z.enum(["BAND", "JAM_SESSION", "STUDIO_RECORDING", "TEACHING", "GIG", "COLLABORATION"]))
     .min(1, "Izaberite bar jednu opciju"),
@@ -94,8 +91,8 @@ export const bandSchema = z.object({
   name: z.string().min(2, "Ime benda mora imati bar 2 karaktera"),
   bio: z.string().min(10, "Bio mora imati bar 10 karaktera").max(2000),
   city: z.string().min(2, "Unesite grad"),
-  latitude: z.number().optional(),
-  longitude: z.number().optional(),
+  latitude: z.number().min(-90).max(90).optional(),
+  longitude: z.number().min(-180).max(180).optional(),
   foundedYear: z.number().min(1950).max(new Date().getFullYear()).optional(),
   rehearsalFreq: z.string().optional(),
   hasGigs: z.boolean(),
@@ -132,8 +129,8 @@ export const searchSchema = z.object({
   city: z.string().optional(),
   experienceLevel: z.enum(["BEGINNER", "INTERMEDIATE", "ADVANCED", "PROFESSIONAL"]).optional(),
   maxDistance: z.number().min(1).max(200).optional(),
-  latitude: z.number().optional(),
-  longitude: z.number().optional(),
+  latitude: z.number().min(-90).max(90).optional(),
+  longitude: z.number().min(-180).max(180).optional(),
   page: z.number().min(1).default(1),
   perPage: z.number().min(1).max(50).default(20),
   sortBy: z.enum(["relevance", "distance", "newest"]).default("relevance"),

@@ -141,10 +141,16 @@ const nextAuth = NextAuth({
         token.id = user.id!;
         const dbUser = await db.user.findUnique({
           where: { id: user.id! },
-          select: { isAdmin: true, tokenVersion: true, staffSchoolId: true },
+          select: {
+            isAdmin: true,
+            tokenVersion: true,
+            staffSchoolId: true,
+            musicianProfile: { select: { onboardingCompletedAt: true } },
+          },
         });
         token.isAdmin = dbUser?.isAdmin ?? false;
         token.staffSchoolId = dbUser?.staffSchoolId ?? null;
+        token.onboarded = Boolean(dbUser?.musicianProfile?.onboardingCompletedAt);
         token.tokenVersion = dbUser?.tokenVersion ?? 0;
         return token;
       }
@@ -154,7 +160,15 @@ const nextAuth = NextAuth({
       if (token.id) {
         const dbUser = await db.user.findUnique({
           where: { id: token.id as string },
-          select: { tokenVersion: true, bannedAt: true, isAdmin: true, staffSchoolId: true },
+          // Onboarding status ide u isti upit: middleware ga čita iz tokena umesto
+          // da za svaki zahtev pravi poseban upit u bazu.
+          select: {
+            tokenVersion: true,
+            bannedAt: true,
+            isAdmin: true,
+            staffSchoolId: true,
+            musicianProfile: { select: { onboardingCompletedAt: true } },
+          },
         });
         if (!dbUser || dbUser.bannedAt || dbUser.tokenVersion !== token.tokenVersion) {
           return null;
@@ -163,6 +177,7 @@ const nextAuth = NextAuth({
         token.isAdmin = dbUser.isAdmin;
         // Uloga osoblja škole se menja bez novog logovanja (super admin je dodeli/ukine).
         token.staffSchoolId = dbUser.staffSchoolId;
+        token.onboarded = Boolean(dbUser.musicianProfile?.onboardingCompletedAt);
       }
 
       return token;
@@ -172,6 +187,7 @@ const nextAuth = NextAuth({
         session.user.id = token.id as string;
         session.user.isAdmin = (token.isAdmin as boolean) ?? false;
         session.user.staffSchoolId = (token.staffSchoolId as string | null) ?? null;
+        session.user.onboarded = (token.onboarded as boolean) ?? false;
       }
       return session;
     },

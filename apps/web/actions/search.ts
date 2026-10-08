@@ -4,7 +4,7 @@ import type { Prisma } from "@prisma/client";
 import type { z } from "zod";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { haversine } from "@/lib/utils/geo";
+import { boundingBox, GEO_SEARCH_MAX_ROWS, haversine } from "@/lib/utils/geo";
 import { searchSchema } from "@/lib/validators";
 
 type SearchInput = z.input<typeof searchSchema>;
@@ -95,9 +95,12 @@ export async function searchMusicians(input: SearchInput) {
 
   // If geo filtering, fetch all matching records and filter in JS
   if (needsGeoFilter) {
+    // Predfilter u SQL-u (pravougaonik oko tačke) i plafon redova: ranije se
+    // učitavala cela tabela profila, a akciju može da pozove svaki klijent.
     const allResults = await db.musicianProfile.findMany({
-      where,
+      where: { ...where, ...boundingBox(latitude, longitude, maxDistance) },
       orderBy,
+      take: GEO_SEARCH_MAX_ROWS,
       include: {
         user: { select: { id: true, name: true, image: true, createdAt: true } },
         instruments: { include: { instrument: true } },
@@ -194,7 +197,8 @@ export async function searchBands(input: unknown) {
   if (latitude && longitude && maxDistance) {
     // Fetch all, filter by distance, then paginate
     const allResults = await db.band.findMany({
-      where,
+      where: { ...where, ...boundingBox(latitude, longitude, maxDistance) },
+      take: GEO_SEARCH_MAX_ROWS,
       include: {
         genres: { include: { genre: true } },
         instrumentNeeds: { include: { instrument: true } },

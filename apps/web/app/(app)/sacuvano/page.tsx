@@ -1,13 +1,15 @@
 import { Bookmark, Search } from "lucide-react";
 import Link from "next/link";
-import { getSavedProfiles } from "@/actions/saved";
 import { GlassBackdrop } from "@/components/shared/glass-backdrop";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { auth } from "@/lib/auth";
+import { getSavedProfiles } from "@/lib/saved";
 
 export default async function SavedPage() {
-  const savedProfiles = await getSavedProfiles();
+  const session = await auth();
+  const savedProfiles = session?.user ? await getSavedProfiles(session.user.id) : [];
 
   return (
     <div className="relative isolate space-y-6">

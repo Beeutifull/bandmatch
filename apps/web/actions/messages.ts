@@ -158,16 +158,30 @@ export async function getMessages(conversationId: string, cursor?: string) {
     ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
   });
 
-  // Mark as read
-  await db.conversationParticipant.update({
-    where: {
-      conversationId_userId: {
-        conversationId,
-        userId: session.user.id,
+  // Mark as read. Notifikacije za ovaj razgovor se gase zajedno sa porukama,
+  // pa sledeća nova poruka ponovo sme da pošalje email (lib/notifications.ts).
+  await Promise.all([
+    db.conversationParticipant.update({
+      where: {
+        conversationId_userId: {
+          conversationId,
+          userId: session.user.id,
+        },
       },
-    },
-    data: { lastReadAt: new Date() },
-  });
+      data: { lastReadAt: new Date() },
+    }),
+    cursor
+      ? null
+      : db.notification.updateMany({
+          where: {
+            userId: session.user.id,
+            type: "NEW_MESSAGE",
+            link: `/poruke/${conversationId}`,
+            read: false,
+          },
+          data: { read: true },
+        }),
+  ]);
 
   return messages.reverse();
 }
@@ -191,5 +205,8 @@ export async function getConversations() {
       },
     },
     orderBy: { lastMessageAt: "desc" },
+    // Lista u sidebar-u poruka: 100 najskorijih razgovora je dovoljno, a
+    // bez limita svaki ulazak u poruke vuče sve razgovore korisnika.
+    take: 100,
   });
 }

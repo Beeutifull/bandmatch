@@ -155,13 +155,17 @@ export async function getMyProfile() {
   const session = await auth();
   if (!session?.user) return null;
 
+  // select, ne include: i sopstveni passwordHash i tokeni ne treba da napuste server.
   return db.user.findUnique({
     where: { id: session.user.id },
-    include: {
+    select: {
+      name: true,
+      image: true,
+      birthYear: true,
+      gender: true,
       musicianProfile: {
         include: { instruments: true, genres: true },
       },
-      media: { orderBy: { sortOrder: "asc" } },
     },
   });
 }

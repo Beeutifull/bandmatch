@@ -204,7 +204,11 @@ export async function getBandOpeningsInCity(
   userInstrumentIds: string[] = [],
   limit = 4,
 ) {
-  if (!city?.trim()) return [];
+  if (typeof city !== "string" || !city.trim()) return [];
+  limit = Math.min(20, Math.max(1, Number.isInteger(limit) ? limit : 4));
+  const instrumentIds = Array.isArray(userInstrumentIds)
+    ? userInstrumentIds.filter((id): id is string => typeof id === "string").slice(0, 20)
+    : [];
 
   const bands = await db.band.findMany({
     where: {
@@ -220,7 +224,7 @@ export async function getBandOpeningsInCity(
     take: limit * 3, // over-fetch so we can re-rank before slicing
   });
 
-  const userSet = new Set(userInstrumentIds);
+  const userSet = new Set(instrumentIds);
   const ranked = bands
     .map((b) => ({
       band: b,

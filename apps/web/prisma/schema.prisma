@@ -1,6 +1,6 @@
 generator client {
   provider        = "prisma-client-js"
-  previewFeatures = ["fullTextSearchPostgres"]
+  previewFeatures = ["fullTextSearchPostgres", "relationJoins"]
 }
 
 datasource db {
@@ -488,6 +488,7 @@ model SchoolVerification {
   user   User          @relation(fields: [userId], references: [id])
   school SchoolPartner @relation(fields: [schoolId], references: [id])
 
+  @@index([schoolId, verifiedAt(sort: Desc)])
   @@map("school_verification")
 }
 
