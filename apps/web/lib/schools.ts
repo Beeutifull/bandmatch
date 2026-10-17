@@ -1,5 +1,6 @@
 import { randomInt } from "node:crypto";
 import { db } from "@/lib/db";
+import { PUBLIC_USER_SELECT } from "@/lib/db-selects";
 
 // Serverski helperi za škole partnere. Namerno NIJE "use server" fajl:
 // ništa odavde ne sme da postane javna server akcija.
@@ -179,5 +180,84 @@ export async function getSchoolAdminData(schoolId: string, studentQuery?: string
     studentQuery: q ?? "",
     studentsPageSize: STUDENTS_PAGE_SIZE,
     codesPageSize: CODES_PAGE_SIZE,
+  };
+}
+
+const PUBLIC_STUDENTS_LIMIT = 60;
+
+/**
+ * Sve što javna stranica škole prikazuje: podaci škole, polaznici sa
+ * programom, ukupan broj, programi i nadolazeći događaji polaznika.
+ * Samo aktivne škole i samo javna polja korisnika.
+ */
+export async function getPublicSchool(slug: string) {
+  const school = await db.schoolPartner.findFirst({
+    where: { slug, isActive: true },
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      city: true,
+      description: true,
+      websiteUrl: true,
+      logoUrl: true,
+    },
+  });
+  if (!school) return null;
+
+  const visible = { schoolId: school.id, user: { bannedAt: null } };
+  const [students, studentCount, programRows, events] = await Promise.all([
+    db.schoolVerification.findMany({
+      where: visible,
+      orderBy: { verifiedAt: "desc" },
+      take: PUBLIC_STUDENTS_LIMIT,
+      select: {
+        program: true,
+        user: {
+          select: {
+            ...PUBLIC_USER_SELECT,
+            musicianProfile: {
+              select: {
+                city: true,
+                instruments: {
+                  where: { isPrimary: true },
+                  take: 1,
+                  select: { instrument: { select: { name: true } } },
+                },
+              },
+            },
+          },
+        },
+      },
+    }),
+    db.schoolVerification.count({ where: visible }),
+    db.schoolVerification.groupBy({
+      by: ["program"],
+      where: { ...visible, program: { not: null } },
+      _count: { _all: true },
+      orderBy: { _count: { program: "desc" } },
+    }),
+    db.event.findMany({
+      where: {
+        startsAt: { gte: new Date() },
+        cancelledAt: null,
+        // Događaji polaznika i događaji koje objavi osoblje škole.
+        creator: {
+          bannedAt: null,
+          OR: [{ schoolVerification: { schoolId: school.id } }, { staffSchoolId: school.id }],
+        },
+      },
+      orderBy: { startsAt: "asc" },
+      take: 3,
+      select: { id: true, title: true, type: true, venue: true, city: true, startsAt: true },
+    }),
+  ]);
+
+  return {
+    school,
+    students,
+    studentCount,
+    programs: programRows.flatMap((r) => (r.program ? [r.program] : [])),
+    events,
   };
 }

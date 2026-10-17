@@ -2,7 +2,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 
 const STATUS_OPTIONS = [
-  { value: "PENDING", label: "Pending" },
+  { value: "PENDING", label: "Na čekanju" },
   { value: "REVIEWED", label: "Pregledane" },
   { value: "RESOLVED", label: "Rešene" },
   { value: "DISMISSED", label: "Odbijene" },

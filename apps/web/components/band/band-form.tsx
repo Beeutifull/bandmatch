@@ -79,12 +79,12 @@ export function BandForm({ genres, instruments, existing, bandId, defaultStep }:
   const [city, setCity] = useState(existing?.city ?? "");
   const [foundedYear, setFoundedYear] = useState<string>(existing?.foundedYear?.toString() ?? "");
 
-  // Step 2: Zanrovi
+  // Step 2: Žanrovi
   const [selectedGenreIds, setSelectedGenreIds] = useState<string[]>(
     existing?.genres?.map((g) => g.genreId) ?? [],
   );
 
-  // Step 3: Sta trazimo
+  // Step 3: Šta tražimo
   const [instrumentNeeds, setInstrumentNeeds] = useState<InstrumentNeed[]>(
     existing?.instrumentNeeds?.map((n) => ({
       instrumentId: n.instrumentId,
@@ -113,17 +113,17 @@ export function BandForm({ genres, instruments, existing, bandId, defaultStep }:
     if (currentStep === 1) {
       if (name.length < 2) newErrors.name = "Ime benda mora imati bar 2 karaktera";
       if (bio.length < 10) newErrors.bio = "Bio mora imati bar 10 karaktera";
-      if (city.length < 2) newErrors.city = "Unesite grad";
+      if (city.length < 2) newErrors.city = "Unesi grad";
       if (
         foundedYear &&
         (Number(foundedYear) < 1950 || Number(foundedYear) > new Date().getFullYear())
       ) {
-        newErrors.foundedYear = "Unesite validnu godinu";
+        newErrors.foundedYear = "Unesi ispravnu godinu";
       }
     }
 
     if (currentStep === 2 && selectedGenreIds.length === 0) {
-      newErrors.genres = "Izaberite bar jedan zanr";
+      newErrors.genres = "Izaberi bar jedan žanr";
     }
 
     setErrors(newErrors);
@@ -209,7 +209,7 @@ export function BandForm({ genres, instruments, existing, bandId, defaultStep }:
         if (result && "error" in result) {
           toast.error(result.error);
         } else if (result && "success" in result) {
-          toast.success(bandId ? "Bend je uspesno azuriran!" : "Bend je uspesno kreiran!");
+          toast.success(bandId ? "Bend je uspešno ažuriran!" : "Bend je uspešno kreiran!");
           const redirectId = bandId ?? ("bandId" in result ? result.bandId : bandId);
           router.push(`/bend/${redirectId}`);
         }
@@ -228,8 +228,8 @@ export function BandForm({ genres, instruments, existing, bandId, defaultStep }:
           </span>
           <span className="text-sm font-normal text-muted-foreground">
             {step === 1 && "\uD83C\uDFA4 Osnovne informacije"}
-            {step === 2 && "\uD83C\uDFB5 Zanrovi"}
-            {step === 3 && "\uD83D\uDD0D Sta trazimo"}
+            {step === 2 && "\uD83C\uDFB5 Žanrovi"}
+            {step === 3 && "\uD83D\uDD0D Šta tražimo"}
             {step === 4 && "\u2699\uFE0F Detalji"}
             {step === 5 && "\uD83D\uDD17 Linkovi"}
           </span>
@@ -250,7 +250,7 @@ export function BandForm({ genres, instruments, existing, bandId, defaultStep }:
               <Label htmlFor="name">Ime benda</Label>
               <Input
                 id="name"
-                placeholder="npr. SuperVoice"
+                placeholder="npr. Noćna smena"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
               />
@@ -261,7 +261,7 @@ export function BandForm({ genres, instruments, existing, bandId, defaultStep }:
               <Label htmlFor="bio">Bio</Label>
               <Textarea
                 id="bio"
-                placeholder="Opisite vas bend..."
+                placeholder="Opiši svoj bend..."
                 value={bio}
                 onChange={(e) => setBio(e.target.value)}
                 rows={4}
@@ -296,10 +296,10 @@ export function BandForm({ genres, instruments, existing, bandId, defaultStep }:
           </div>
         )}
 
-        {/* Step 2: Zanrovi */}
+        {/* Step 2: Žanrovi */}
         {step === 2 && (
           <div className="space-y-4">
-            <Label>Izaberite zanrove</Label>
+            <Label>Izaberi žanrove</Label>
             {errors.genres && <p className="text-sm text-destructive">{errors.genres}</p>}
             <div className="flex flex-wrap gap-2">
               {genres.map((genre) => (
@@ -323,11 +323,11 @@ export function BandForm({ genres, instruments, existing, bandId, defaultStep }:
           </div>
         )}
 
-        {/* Step 3: Sta trazimo - instrument needs */}
+        {/* Step 3: Šta tražimo - instrument needs */}
         {step === 3 && (
           <div className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              Dodajte instrumente koje trazite za vas bend i oznacite hitnost.
+              Dodaj instrumente koje tražiš za svoj bend i označi hitnost.
             </p>
 
             <div className="flex flex-col gap-3">
@@ -336,7 +336,7 @@ export function BandForm({ genres, instruments, existing, bandId, defaultStep }:
                   <Label>Instrument</Label>
                   <Select value={newNeedInstrumentId} onValueChange={setNewNeedInstrumentId}>
                     <SelectTrigger>
-                      <SelectValue placeholder="Izaberite instrument" />
+                      <SelectValue placeholder="Izaberi instrument" />
                     </SelectTrigger>
                     <SelectContent>
                       {instruments
@@ -373,7 +373,7 @@ export function BandForm({ genres, instruments, existing, bandId, defaultStep }:
               <div className="space-y-2">
                 <Label>Opis (opciono)</Label>
                 <Input
-                  placeholder="npr. Trazimo iskusnog gitaristu za rock bend"
+                  placeholder="npr. Tražimo iskusnog gitaristu za rok bend"
                   value={newNeedDescription}
                   onChange={(e) => setNewNeedDescription(e.target.value)}
                 />
@@ -431,7 +431,7 @@ export function BandForm({ genres, instruments, existing, bandId, defaultStep }:
         {step === 4 && (
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="rehearsalFreq">Ucestalost proba</Label>
+              <Label htmlFor="rehearsalFreq">Učestalost proba</Label>
               <Input
                 id="rehearsalFreq"
                 placeholder="npr. 2 puta nedeljno"
@@ -455,7 +455,7 @@ export function BandForm({ genres, instruments, existing, bandId, defaultStep }:
               <Label htmlFor="repertoireDesc">Opis repertoara</Label>
               <Textarea
                 id="repertoireDesc"
-                placeholder="Opisite repertoar vaseg benda..."
+                placeholder="Opiši repertoar svog benda..."
                 value={repertoireDesc}
                 onChange={(e) => setRepertoireDesc(e.target.value)}
                 rows={4}
@@ -528,7 +528,7 @@ export function BandForm({ genres, instruments, existing, bandId, defaultStep }:
               onClick={handleSave}
               disabled={isPending}
             >
-              <Check className="h-4 w-4 mr-1" /> {isPending ? "Cuvanje..." : "Sacuvaj"}
+              <Check className="h-4 w-4 mr-1" /> {isPending ? "Čuvanje..." : "Sačuvaj"}
             </Button>
           )}
         </div>

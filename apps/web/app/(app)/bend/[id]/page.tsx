@@ -99,13 +99,10 @@ export default async function BandProfilePage({ params }: { params: Promise<{ id
                 </Button>
               )}
               {adminMember && !currentMember && (
-                <Button
-                  asChild
-                  className="bg-accent text-accent-foreground font-semibold"
-                >
+                <Button asChild className="bg-accent text-accent-foreground font-semibold">
                   <Link href={`/poruke?to=${adminMember.userId}`}>
                     <MessageCircle className="h-4 w-4 mr-1.5 inline" />
-                    Posalji poruku
+                    Pošalji poruku
                   </Link>
                 </Button>
               )}
@@ -154,7 +151,7 @@ export default async function BandProfilePage({ params }: { params: Promise<{ id
       {/* Members */}
       <div className="bg-gradient-to-br from-foreground/[0.08] to-foreground/[0.02] backdrop-blur-xl border border-border rounded-2xl p-6">
         <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-          <Users className="h-4 w-4" /> Clanovi ({band.members.length})
+          <Users className="h-4 w-4" /> Članovi ({band.members.length})
         </h2>
         <div className="grid sm:grid-cols-2 gap-3">
           {band.members.map((member) => (
@@ -182,7 +179,7 @@ export default async function BandProfilePage({ params }: { params: Promise<{ id
                     <Shield className="h-3 w-3" /> Admin
                   </>
                 ) : (
-                  "Clan"
+                  "Član"
                 )}
               </span>
             </Link>
@@ -193,7 +190,7 @@ export default async function BandProfilePage({ params }: { params: Promise<{ id
       {/* Instrument needs */}
       {band.instrumentNeeds.length > 0 && (
         <div className="bg-gradient-to-br from-foreground/[0.08] to-foreground/[0.02] backdrop-blur-xl border border-border rounded-2xl p-6">
-          <h2 className="text-lg font-semibold mb-4">Sta trazimo</h2>
+          <h2 className="text-lg font-semibold mb-4">Šta tražimo</h2>
           <div className="space-y-3">
             {band.instrumentNeeds.map((need) => {
               const urgency = URGENCY_STYLES[need.urgency] ?? URGENCY_STYLES.NORMAL;

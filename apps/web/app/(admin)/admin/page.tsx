@@ -13,7 +13,7 @@ export default async function AdminDashboardPage() {
     <div>
       <h1 className="text-2xl font-semibold mb-6">Pregled</h1>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <StatCard label="Pending prijave" value={stats.pendingReports} />
+        <StatCard label="Prijave na čekanju" value={stats.pendingReports} />
         <StatCard label="Banovani korisnici" value={stats.bannedUsers} />
         <StatCard label="Akcije (24h)" value={stats.last24hActions} />
         <StatCard label="Korisnici bez bana" value={stats.totalActiveUsers} />

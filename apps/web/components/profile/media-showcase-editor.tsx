@@ -30,7 +30,7 @@ import {
   X,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { deleteMedia, reorderMedia, setFeaturedMedia } from "@/actions/media";
 import { Button } from "@/components/ui/button";
@@ -70,15 +70,15 @@ export function MediaShowcaseEditor({ videos, images }: Props) {
   return (
     <div className="space-y-8">
       <Section
-        title="Video showcase"
-        subtitle={`${videos.length} / ${MEDIA_LIMITS.MAX_VIDEOS_PER_USER} videa • Max ${Math.round(MEDIA_LIMITS.MAX_VIDEO_DURATION_SECONDS / 60)} min, prihvataju se svi formati (transkodirani automatski)`}
+        title="Video prikaz"
+        subtitle={`${videos.length} / ${MEDIA_LIMITS.MAX_VIDEOS_PER_USER} videa • Najviše ${Math.round(MEDIA_LIMITS.MAX_VIDEO_DURATION_SECONDS / 60)} min, svi formati su podržani (automatski se konvertuju)`}
         items={videos}
         type="video"
         maxItems={MEDIA_LIMITS.MAX_VIDEOS_PER_USER}
       />
       <Section
         title="Slike"
-        subtitle={`${images.length} / ${MEDIA_LIMITS.MAX_IMAGES_PER_USER} slika • Automatski resize + WebP kompresija`}
+        subtitle={`${images.length} / ${MEDIA_LIMITS.MAX_IMAGES_PER_USER} slika • Automatska promena veličine i kompresija`}
         items={images}
         type="image"
         maxItems={MEDIA_LIMITS.MAX_IMAGES_PER_USER}
@@ -114,6 +114,12 @@ function Section({
 
   const [, startTransition] = useTransition();
 
+  // Stabilan id: dnd-kit inače broji instance različito na serveru i u browseru
+
+  // (aria-describedby="DndDescribedBy-1" naspram "-2"), pa hidracija puca.
+
+  const dndId = useId();
+
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
@@ -147,13 +153,13 @@ function Section({
       const res = await fetch("/api/upload", { method: "POST", body: formData });
       const data = await res.json();
       if (!res.ok) {
-        toast.error(data.error ?? "Greška pri upload-u");
+        toast.error(data.error ?? "Greška pri slanju");
         return;
       }
-      toast.success("Upload uspešan");
+      toast.success("Uspešno dodato");
       router.refresh();
     } catch {
-      toast.error("Greška pri upload-u");
+      toast.error("Greška pri slanju");
     } finally {
       setUploading(false);
     }
@@ -180,7 +186,7 @@ function Section({
           setUploadJob(null); // user canceled — silent
           return;
         }
-        const message = err instanceof Error ? err.message : "Greška pri upload-u";
+        const message = err instanceof Error ? err.message : "Greška pri slanju";
         setUploadJob((job) => (job ? { ...job, phase: "error", error: message } : job));
       });
   }
@@ -260,14 +266,19 @@ function Section({
           variant="outline"
           disabled={!canUpload}
           onClick={triggerUpload}
-          title={!canUpload ? `Dosegao si limit od ${maxItems}` : undefined}
+          title={!canUpload ? `Dostignut je limit od ${maxItems}` : undefined}
         >
           <Icon className="h-4 w-4 mr-2" />
-          {busy ? "Uploadovanje..." : label}
+          {busy ? "Slanje..." : label}
         </Button>
       </div>
 
-      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+      <DndContext
+        id={dndId}
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragEnd={handleDragEnd}
+      >
         <SortableContext items={order} strategy={rectSortingStrategy}>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {ordered.map((item) => (
@@ -383,7 +394,7 @@ function SortableCard({ item }: { item: MediaItem }) {
       {item.featured && (
         <span className="absolute top-2 left-2 bg-primary text-white text-[10px] font-semibold px-1.5 py-0.5 rounded flex items-center gap-1">
           <Star className="h-2.5 w-2.5 fill-current" />
-          Featured
+          Istaknuto
         </span>
       )}
 
@@ -392,7 +403,7 @@ function SortableCard({ item }: { item: MediaItem }) {
         {...attributes}
         {...listeners}
         className="absolute top-2 right-2 p-1 rounded bg-black/50 text-white opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity cursor-grab active:cursor-grabbing"
-        aria-label="Prevlači za promenu redosleda"
+        aria-label="Prevuci za promenu redosleda"
       >
         <GripVertical className="h-4 w-4" />
       </div>
@@ -405,7 +416,7 @@ function SortableCard({ item }: { item: MediaItem }) {
             onClick={handleFeature}
             disabled={isPending}
             className="p-1.5 rounded bg-black/70 text-white hover:bg-black/90"
-            aria-label={item.featured ? "Ukloni featured" : "Postavi kao featured"}
+            aria-label={item.featured ? "Ukloni isticanje" : "Istakni"}
           >
             <Star className={`h-3.5 w-3.5 ${item.featured ? "fill-current text-amber-400" : ""}`} />
           </button>
@@ -443,7 +454,7 @@ function UploadingCard({
             type="button"
             onClick={onCancel}
             className="absolute top-2 right-2 p-1.5 rounded bg-black/60 text-white hover:bg-black/80"
-            aria-label="Otkaži upload"
+            aria-label="Otkaži slanje"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -453,7 +464,7 @@ function UploadingCard({
       ) : (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-destructive/10 p-3 text-center">
           <AlertCircle className="h-6 w-6 text-destructive" />
-          <p className="text-xs text-destructive">{job.error ?? "Greška pri upload-u"}</p>
+          <p className="text-xs text-destructive">{job.error ?? "Greška pri slanju"}</p>
           <div className="flex gap-2 mt-1">
             <Button type="button" size="sm" variant="outline" onClick={onRetry}>
               <RotateCcw className="h-3.5 w-3.5 mr-1" />
@@ -479,7 +490,7 @@ function EmptySlot({
   uploading?: boolean;
 }) {
   const Icon = type === "video" ? Video : ImageIcon;
-  const label = type === "video" ? "Uploadaj video" : "Uploadaj sliku";
+  const label = type === "video" ? "Dodaj video" : "Dodaj sliku";
   const interactive = !!onClick;
 
   return (

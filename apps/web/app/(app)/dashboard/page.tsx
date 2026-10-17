@@ -10,6 +10,7 @@ import { GlassBackdrop } from "@/components/shared/glass-backdrop";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getRecommendedMusicians } from "@/lib/matching";
+import { inCity, plural } from "@/lib/utils/serbian";
 import { countUnreadMessages } from "@/lib/unread";
 
 const EVENT_TYPE_LABELS: Record<string, string> = {
@@ -192,7 +193,7 @@ export default async function DashboardPage() {
         <section className="space-y-5">
           <div className="flex items-center justify-between">
             <h2 className="text-xl font-semibold text-foreground">
-              Događaji ove nedelje{myCity ? ` u ${myCity}` : ""}
+              Događaji ove nedelje{myCity ? ` ${inCity(myCity)}` : ""}
             </h2>
             <Link
               href="/dogadjaji"
@@ -222,7 +223,9 @@ export default async function DashboardPage() {
                       <MapPin className="h-3 w-3" />
                       {e.city}
                     </span>
-                    <span>{e._count.rsvps} dolazi</span>
+                    <span>
+                      {e._count.rsvps} {plural(e._count.rsvps, ["dolazi", "dolaze", "dolazi"])}
+                    </span>
                   </div>
                 </div>
               </Link>
@@ -290,7 +293,7 @@ export default async function DashboardPage() {
       {bandOpenings.length > 0 && (
         <section className="space-y-5">
           <h2 className="text-xl font-semibold text-foreground">
-            Otvoreni poslovi u bendovima{myCity ? ` u ${myCity}` : ""}
+            Otvoreni poslovi u bendovima{myCity ? ` ${inCity(myCity)}` : ""}
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {bandOpenings.map(({ band }) => (

@@ -56,7 +56,9 @@ export function AdminActionButton({
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger asChild>
-        <Button variant={variant} size="sm">{label}</Button>
+        <Button variant={variant} size="sm">
+          {label}
+        </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
@@ -65,7 +67,7 @@ export function AdminActionButton({
         </AlertDialogHeader>
         {requireReason ? (
           <Textarea
-            placeholder="Razlog (obavezno, min 5 karaktera)"
+            placeholder="Razlog (obavezno, najmanje 5 karaktera)"
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             className="min-h-[80px]"

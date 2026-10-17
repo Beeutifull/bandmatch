@@ -9,39 +9,6 @@ import { createNotification } from "@/lib/notifications";
 import { rateLimit } from "@/lib/rate-limit";
 import { normalizeSchoolCode } from "@/lib/schools";
 
-export async function getSchoolBySlug(slug: string) {
-  // Javna stranica škole: samo aktivne škole i samo javna polja polaznika.
-  return db.schoolPartner.findFirst({
-    where: { slug, isActive: true },
-    select: {
-      id: true,
-      name: true,
-      slug: true,
-      city: true,
-      description: true,
-      websiteUrl: true,
-      logoUrl: true,
-      verifications: {
-        where: { user: { bannedAt: null } },
-        orderBy: { verifiedAt: "desc" },
-        take: 60,
-        select: {
-          user: {
-            select: {
-              ...PUBLIC_USER_SELECT,
-              musicianProfile: {
-                select: {
-                  genres: { take: 2, select: { genreId: true, genre: { select: { name: true } } } },
-                },
-              },
-            },
-          },
-        },
-      },
-    },
-  });
-}
-
 type VerifyResult = { ok: true; schoolName: string } | { ok: false; error: string };
 
 const INVALID_CODE = "Kod nije važeći, istekao je ili je već iskorišćen.";

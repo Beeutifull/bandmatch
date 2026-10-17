@@ -52,7 +52,10 @@ export default authMiddleware(async (req) => {
     // i tokenVersion, pa ovde nema dodatnog upita.
     if (req.auth.user?.id && !req.auth.user.onboarded) {
       const url = req.nextUrl.clone();
-      url.pathname = "/onboarding";
+      // Osoblje škole i super admin bez muzičarskog profila posle prijave idu
+      // u admin deo, a ne u onboarding za muzičare. Onboarding im ostaje
+      // dostupan direktno, ako žele i profil muzičara.
+      url.pathname = isStaffOrAdmin ? "/admin" : "/onboarding";
       url.search = "";
       return NextResponse.redirect(url);
     }
@@ -63,7 +66,9 @@ export default authMiddleware(async (req) => {
   // pa poseban upit ovde bi bio duplikat.
   // Fina provera (super admin naspram osoblja koje škole) radi se na svakoj stranici.
   if (pathname.startsWith("/admin") && !isStaffOrAdmin) {
-    return new NextResponse(null, { status: 404 });
+    // Rewrite na nepostojeću putanju: prikazuje se ista 404 stranica kao za
+    // svaki drugi nepostojeći link, umesto prazne bele strane.
+    return NextResponse.rewrite(new URL("/__nepostoji", req.url), { status: 404 });
   }
 
   return NextResponse.next();

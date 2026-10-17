@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Report } from "@prisma/client";
 import { ChevronRight } from "lucide-react";
+import { plural } from "@/lib/utils/serbian";
 
 type ReportRowProps = Report & {
   reporter: { id: string; name: string; image: string | null };
@@ -17,7 +18,7 @@ function formatTimeDistance(date: Date): string {
   if (diffMins < 1) return "upravo sada";
   if (diffMins < 60) return `pre ${diffMins} min`;
   if (diffHours < 24) return `pre ${diffHours} h`;
-  if (diffDays < 30) return `pre ${diffDays} dana`;
+  if (diffDays < 30) return `pre ${diffDays} ${plural(diffDays, ["dan", "dana", "dana"])}`;
   return date.toLocaleDateString("sr-Latn");
 }
 
@@ -47,9 +48,7 @@ export function ReportRow(report: ReportRowProps) {
         ) : null}
       </div>
       <div className="text-right shrink-0">
-        <p className="text-xs text-muted-foreground">
-          {formatTimeDistance(report.createdAt)}
-        </p>
+        <p className="text-xs text-muted-foreground">{formatTimeDistance(report.createdAt)}</p>
         <ChevronRight className="w-4 h-4 ml-auto mt-1 text-muted-foreground" />
       </div>
     </Link>

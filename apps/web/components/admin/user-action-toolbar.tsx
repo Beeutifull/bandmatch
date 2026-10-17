@@ -1,13 +1,7 @@
 import { warnUser, banUser, unbanUser } from "@/actions/admin/users";
 import { AdminActionButton } from "./admin-action-button";
 
-export function UserActionToolbar({
-  userId,
-  isBanned,
-}: {
-  userId: string;
-  isBanned: boolean;
-}) {
+export function UserActionToolbar({ userId, isBanned }: { userId: string; isBanned: boolean }) {
   async function handleWarn(reason: string) {
     "use server";
     await warnUser({ userId, reason });
@@ -27,7 +21,7 @@ export function UserActionToolbar({
         label="Upozori"
         variant="outline"
         confirmTitle="Upozori korisnika"
-        confirmDescription="Korisnik dobija in-app upozorenje."
+        confirmDescription="Korisnik dobija upozorenje u aplikaciji."
         onConfirm={handleWarn}
       />
       {isBanned ? (
@@ -36,7 +30,7 @@ export function UserActionToolbar({
           variant="default"
           requireReason={false}
           confirmTitle="Skini ban"
-          confirmDescription="Korisnik može ponovo da se uloguje."
+          confirmDescription="Korisnik može ponovo da se prijavi."
           onConfirm={handleUnban}
         />
       ) : (
@@ -44,7 +38,7 @@ export function UserActionToolbar({
           label="Banuj"
           variant="destructive"
           confirmTitle="Banuj korisnika"
-          confirmDescription="Korisnik gubi pristup. Bandovi/eventi cascadiraju."
+          confirmDescription="Korisnik gubi pristup i uklanja se iz svih bendova (gde je jedini admin, admin postaje drugi član, a bend bez drugih članova se briše). Njegovi događaji se otkazuju. Ban se kasnije može skinuti."
           onConfirm={handleBan}
         />
       )}

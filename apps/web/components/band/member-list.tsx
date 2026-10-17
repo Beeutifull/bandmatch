@@ -46,7 +46,7 @@ export function MemberList({ members, isAdmin, bandId, currentUserId }: MemberLi
       if (result?.error) {
         toast.error(result.error);
       } else {
-        toast.success(`${member.user.name ?? "Clan"} je uklonjen iz benda.`);
+        toast.success(`${member.user.name ?? "Član"} je uklonjen/a iz benda.`);
         router.refresh();
       }
       setConfirmTarget(null);
@@ -91,7 +91,7 @@ export function MemberList({ members, isAdmin, bandId, currentUserId }: MemberLi
                       <Shield className="h-3 w-3" /> Admin
                     </>
                   ) : (
-                    "Clan"
+                    "Član"
                   )}
                 </span>
               </Link>
@@ -115,11 +115,11 @@ export function MemberList({ members, isAdmin, bandId, currentUserId }: MemberLi
       <Dialog open={!!confirmTarget} onOpenChange={(open) => !open && setConfirmTarget(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Ukloni clana</DialogTitle>
+            <DialogTitle>Ukloni člana</DialogTitle>
             <DialogDescription>
-              Da li ste sigurni da zelite da uklonite{" "}
+              Da li sigurno želiš da ukloniš{" "}
               <span className="font-medium text-foreground">{confirmTarget?.user.name}</span> iz
-              benda? Ova akcija se ne moze ponistiti.
+              benda? Ova akcija se ne može poništiti.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
