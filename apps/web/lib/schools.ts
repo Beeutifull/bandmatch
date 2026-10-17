@@ -73,36 +73,41 @@ export function schoolCodeStatus(c: {
 
 /** Lista škola za super admina, sa brojačima. */
 export async function listSchoolsForAdmin() {
-  const schools = await db.schoolPartner.findMany({
-    orderBy: [{ isActive: "desc" }, { name: "asc" }],
-    select: {
-      id: true,
-      name: true,
-      slug: true,
-      city: true,
-      isActive: true,
-      _count: { select: { staff: true, verifications: true } },
-    },
-  });
-  const unused = await db.schoolCode.groupBy({
-    by: ["schoolId"],
-    where: {
-      usedAt: null,
-      revokedAt: null,
-      OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
-    },
-    _count: { _all: true },
-  });
+  const [schools, unused] = await Promise.all([
+    db.schoolPartner.findMany({
+      orderBy: [{ isActive: "desc" }, { name: "asc" }],
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        city: true,
+        isActive: true,
+        _count: { select: { staff: true, verifications: true } },
+      },
+    }),
+    db.schoolCode.groupBy({
+      by: ["schoolId"],
+      where: {
+        usedAt: null,
+        revokedAt: null,
+        OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+      },
+      _count: { _all: true },
+    }),
+  ]);
   const unusedBySchool = new Map(unused.map((u) => [u.schoolId, u._count._all]));
   return schools.map((s) => ({ ...s, unusedCodes: unusedBySchool.get(s.id) ?? 0 }));
 }
 
 const CODES_PAGE_SIZE = 100;
+// Škola može imati hiljade polaznika: bez limita stranica je imala desetine MB.
+const STUDENTS_PAGE_SIZE = 100;
 
 /** Sve što stranica jedne škole prikazuje. Poziva se tek posle requireSchoolManager. */
-export async function getSchoolAdminData(schoolId: string) {
+export async function getSchoolAdminData(schoolId: string, studentQuery?: string) {
   const now = new Date();
-  const [school, staff, codes, counts, students] = await Promise.all([
+  const q = studentQuery?.trim().slice(0, 80);
+  const [school, staff, codes, counts, students, studentCount] = await Promise.all([
     db.schoolPartner.findUnique({
       where: { id: schoolId },
       select: {
@@ -147,8 +152,12 @@ export async function getSchoolAdminData(schoolId: string) {
       WHERE school_id = ${schoolId}
     `,
     db.schoolVerification.findMany({
-      where: { schoolId },
+      where: {
+        schoolId,
+        ...(q ? { user: { name: { contains: q, mode: "insensitive" as const } } } : {}),
+      },
       orderBy: { verifiedAt: "desc" },
+      take: STUDENTS_PAGE_SIZE,
       select: {
         id: true,
         program: true,
@@ -157,6 +166,7 @@ export async function getSchoolAdminData(schoolId: string) {
         user: { select: { id: true, name: true, image: true } },
       },
     }),
+    db.schoolVerification.count({ where: { schoolId } }),
   ]);
   if (!school) return null;
   return {
@@ -165,6 +175,9 @@ export async function getSchoolAdminData(schoolId: string) {
     codes: codes.map((c) => ({ ...c, status: schoolCodeStatus(c) })),
     codeCounts: counts[0] ?? { unused: 0, used: 0, revoked: 0, expired: 0 },
     students,
+    studentCount,
+    studentQuery: q ?? "",
+    studentsPageSize: STUDENTS_PAGE_SIZE,
     codesPageSize: CODES_PAGE_SIZE,
   };
 }

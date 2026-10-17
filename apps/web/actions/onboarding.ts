@@ -19,10 +19,7 @@ async function requireUserId(): Promise<string> {
   return session.user.id;
 }
 
-export async function saveOnboardingStep(
-  step: StepNumber,
-  data: unknown,
-): Promise<ActionResult> {
+export async function saveOnboardingStep(step: StepNumber, data: unknown): Promise<ActionResult> {
   const userId = await requireUserId();
 
   try {
@@ -98,7 +95,8 @@ export async function saveOnboardingStep(
     return { success: true };
   } catch (err) {
     console.error("[onboarding] saveStep error:", err);
-    return { error: err instanceof Error ? err.message : "Greška pri čuvanju" };
+    // Poruka greške (npr. Prisma) ne ide klijentu: otkriva internu strukturu baze.
+    return { error: "Greška pri čuvanju. Pokušaj ponovo." };
   }
 }
 
@@ -115,7 +113,11 @@ export async function completeOnboarding(): Promise<ActionResult> {
     if (!profile.city || profile.bio.length < 30) {
       return { error: "Popuni korak 1 (O tebi)." };
     }
-    if (!profile.experienceLevel || profile.instruments.length === 0 || profile.genres.length === 0) {
+    if (
+      !profile.experienceLevel ||
+      profile.instruments.length === 0 ||
+      profile.genres.length === 0
+    ) {
       return { error: "Popuni korak 2 (Muzika)." };
     }
     if (profile.lookingFor.length === 0) {
@@ -132,6 +134,6 @@ export async function completeOnboarding(): Promise<ActionResult> {
     return { success: true };
   } catch (err) {
     console.error("[onboarding] complete error:", err);
-    return { error: err instanceof Error ? err.message : "Greška" };
+    return { error: "Greška pri završavanju. Pokušaj ponovo." };
   }
 }

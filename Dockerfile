@@ -20,6 +20,10 @@ RUN cd apps/web && pnpm prisma generate && pnpm prisma migrate deploy && pnpm bu
 EXPOSE 3000
 ENV NODE_ENV=production
 ENV PORT=3000
+# Server komponente formatiraju vreme događaja, a createEvent parsira
+# datetime-local unos ("2026-10-10T20:00") u vremenskoj zoni servera.
+# Bez ovoga kontejner radi u UTC i događaj od 20:00 pomera se za 1-2 sata.
+ENV TZ=Europe/Belgrade
 WORKDIR /repo/apps/web
 
 CMD ["pnpm", "exec", "tsx", "custom-server.ts"]

@@ -44,3 +44,18 @@ export async function processImage(sourceBuffer: Buffer): Promise<ImageProcessRe
     finalSize: processed.info.size,
   };
 }
+
+const AVATAR_DIMENSION = 512;
+
+/**
+ * Avatar se uvek ponovo enkoduje u WebP: sharp ne prepisuje EXIF, pa GPS iz
+ * telefonske fotografije ne završava u javno dostupnom fajlu. Bajtovi koji nisu
+ * slika bacaju grešku umesto da se sačuvaju kao takvi.
+ */
+export async function processAvatar(sourceBuffer: Buffer): Promise<Buffer> {
+  return sharp(sourceBuffer, { limitInputPixels: 40_000_000 })
+    .rotate()
+    .resize(AVATAR_DIMENSION, AVATAR_DIMENSION, { fit: "cover" })
+    .webp({ quality: WEBP_QUALITY })
+    .toBuffer();
+}

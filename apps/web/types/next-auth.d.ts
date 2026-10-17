@@ -8,6 +8,8 @@ declare module "next-auth" {
       isAdmin: boolean;
       /** Osoblje škole: upravlja kodovima i polaznicima samo ove škole. */
       staffSchoolId: string | null;
+      /** Završen onboarding muzičara (middleware ga koristi bez upita u bazu). */
+      onboarded: boolean;
     } & DefaultSession["user"];
   }
 }
@@ -17,6 +19,7 @@ declare module "next-auth/jwt" {
     id: string;
     isAdmin: boolean;
     staffSchoolId: string | null;
+    onboarded: boolean;
     tokenVersion: number;
   }
 }

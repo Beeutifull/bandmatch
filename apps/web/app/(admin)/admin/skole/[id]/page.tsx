@@ -12,6 +12,9 @@ import {
   SchoolForm,
 } from "@/components/admin/schools/school-client";
 import { UserAvatar } from "@/components/shared/user-avatar";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { requireSchoolManager } from "@/lib/admin";
 import { getSchoolAdminData, type SchoolCodeStatus } from "@/lib/schools";
 
@@ -28,12 +31,30 @@ const dateFormat = new Intl.DateTimeFormat("sr-Latn-RS", {
   year: "numeric",
 });
 
-export default async function AdminSchoolPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
+export default async function AdminSchoolPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const [{ id }, sp] = await Promise.all([params, searchParams]);
   const user = await requireSchoolManager(id);
-  const data = await getSchoolAdminData(id);
+  // Samo string vrednost: ?polaznik=a&polaznik=b ne sme da obori stranicu.
+  const query = typeof sp.polaznik === "string" ? sp.polaznik : undefined;
+  const data = await getSchoolAdminData(id, query);
   if (!data) notFound();
-  const { school, staff, codes, codeCounts, students, codesPageSize } = data;
+  const {
+    school,
+    staff,
+    codes,
+    codeCounts,
+    students,
+    studentCount,
+    studentQuery,
+    studentsPageSize,
+    codesPageSize,
+  } = data;
   const isSuperAdmin = user.isAdmin;
 
   return (
@@ -64,7 +85,7 @@ export default async function AdminSchoolPage({ params }: { params: Promise<{ id
       </div>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatTile label="Verifikovanih polaznika" value={String(students.length)} />
+        <StatTile label="Verifikovanih polaznika" value={String(studentCount)} />
         <StatTile label="Slobodnih kodova" value={String(codeCounts.unused)} />
         <StatTile label="Iskorišćenih kodova" value={String(codeCounts.used)} />
         <StatTile
@@ -131,10 +152,34 @@ export default async function AdminSchoolPage({ params }: { params: Promise<{ id
 
       <AnalyticsSection
         title="Polaznici"
-        description="Muzičari koji su potvrdili da idu u ovu školu."
+        description={
+          studentCount > studentsPageSize
+            ? `Muzičari koji su potvrdili da idu u ovu školu. Prikazano poslednjih ${studentsPageSize}, ostale nađi po imenu.`
+            : "Muzičari koji su potvrdili da idu u ovu školu."
+        }
       >
+        {studentCount > studentsPageSize && (
+          <form className="mb-3 flex gap-2">
+            <Label htmlFor="student-search" className="sr-only">
+              Pretraga polaznika po imenu
+            </Label>
+            <Input
+              id="student-search"
+              name="polaznik"
+              defaultValue={studentQuery}
+              placeholder="Ime polaznika"
+              maxLength={80}
+              className="sm:max-w-xs"
+            />
+            <Button type="submit" variant="outline">
+              Traži
+            </Button>
+          </form>
+        )}
         {students.length === 0 ? (
-          <EmptyState>Još nema verifikovanih polaznika.</EmptyState>
+          <EmptyState>
+            {studentQuery ? "Nema polaznika sa tim imenom." : "Još nema verifikovanih polaznika."}
+          </EmptyState>
         ) : (
           <ul className="divide-y divide-border">
             {students.map((v) => (

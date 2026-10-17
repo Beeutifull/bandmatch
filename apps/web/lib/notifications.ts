@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { sendNotificationEmail } from "@/lib/email";
+import { rateLimit } from "@/lib/rate-limit";
 import { getIO } from "@/lib/socket";
 
 // Namerno NIJE "use server" fajl: sve što se exportuje iz "use server" fajla
@@ -30,6 +31,18 @@ export async function createNotification(
   body: string,
   link?: string,
 ) {
+  // Email za novu poruku ide samo za prvu nepročitanu notifikaciju u tom
+  // razgovoru. Bez ovoga svaka poruka šalje email, pa jedan nalog može da
+  // zatrpa nečiji inbox i potroši kvotu Resend-a.
+  const emailable = type === "NEW_MESSAGE" || type === "NEW_MATCH";
+  const alreadyNotified =
+    type === "NEW_MESSAGE" && link
+      ? await db.notification.findFirst({
+          where: { userId, type, link, read: false },
+          select: { id: true },
+        })
+      : null;
+
   const notification = await db.notification.create({
     data: { userId, type, title, body, link },
   });
@@ -39,7 +52,12 @@ export async function createNotification(
     io.to(`user:${userId}`).emit("notification:new", notification);
   }
 
-  if (type === "NEW_MESSAGE" || type === "NEW_MATCH") {
+  // Dnevni plafon po primaocu je druga linija odbrane (npr. mnogo razgovora).
+  if (
+    emailable &&
+    !alreadyNotified &&
+    rateLimit(`notify-email:${userId}`, 20, 24 * 60 * 60 * 1000).success
+  ) {
     const user = await db.user.findUnique({
       where: { id: userId },
       select: { email: true, name: true, emailNotifications: true },

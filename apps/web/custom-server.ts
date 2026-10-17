@@ -82,6 +82,24 @@ app.prepare().then(async () => {
   // Presence: broj aktivnih konekcija po korisniku (više tabova = > 1).
   const onlineUsers = new Map<string, number>();
 
+  // Presence se deli samo sa sagovornicima (korisnici sa zajedničkim razgovorom).
+  // Ranije je svaki socket dobijao listu svih online korisnika i mogao da pita
+  // za bilo koga, pa je svako mogao da prati kad je neko na mreži.
+  async function loadContacts(userId: string): Promise<Set<string>> {
+    const rows = await socketDb.conversationParticipant.findMany({
+      where: { userId: { not: userId }, conversation: { participants: { some: { userId } } } },
+      select: { userId: true },
+      distinct: ["userId"],
+      take: 1000,
+    });
+    return new Set(rows.map((r) => r.userId));
+  }
+
+  function emitPresence(contacts: Set<string>, payload: Record<string, unknown>) {
+    if (contacts.size === 0) return;
+    io.to(Array.from(contacts, (id) => `user:${id}`)).emit("presence:update", payload);
+  }
+
   io.on("connection", (socket) => {
     const userId: string = socket.data.userId;
     // Join user-specific room for notifications
@@ -90,19 +108,48 @@ app.prepare().then(async () => {
     // Presence: označi korisnika online (prva konekcija → broadcast).
     const prevCount = onlineUsers.get(userId) ?? 0;
     onlineUsers.set(userId, prevCount + 1);
-    if (prevCount === 0) {
-      io.emit("presence:update", { userId, online: true });
-    }
-    // Trenutno online lista za ovaj socket (init).
-    socket.emit("presence:init", Array.from(onlineUsers.keys()));
 
     // Direktan upit za status određenog korisnika (socket je možda već bio konektovan).
-    socket.on("presence:get", (targetId: unknown) => {
+    // Handler se registruje odmah, pre await-a, da upit klijenta ne bude izgubljen.
+    let contacts = new Set<string>();
+    const contactsReady = loadContacts(userId)
+      .then((c) => {
+        contacts = c;
+      })
+      .catch((err) => console.error("[socket] presence contacts", err));
+
+    socket.on("presence:get", async (targetId: unknown) => {
       if (typeof targetId !== "string" || targetId.length > 64) return;
+      await contactsReady;
+      if (!contacts.has(targetId)) {
+        // Razgovor je možda nastao posle konekcije: proveri u bazi.
+        const shared = await socketDb.conversationParticipant
+          .findFirst({
+            where: {
+              userId: targetId,
+              conversation: { participants: { some: { userId } } },
+            },
+            select: { userId: true },
+          })
+          .catch(() => null);
+        if (!shared) return;
+        contacts.add(targetId);
+      }
       socket.emit("presence:update", {
         userId: targetId,
         online: (onlineUsers.get(targetId) ?? 0) > 0,
       });
+    });
+
+    // Bez await-a ovde: ostali handleri (join-conversation, disconnect) moraju
+    // biti registrovani sinhrono, inače se rani događaji klijenta gube.
+    void contactsReady.then(() => {
+      if (prevCount === 0) emitPresence(contacts, { userId, online: true });
+      // Trenutno online sagovornici za ovaj socket (init).
+      socket.emit(
+        "presence:init",
+        Array.from(contacts).filter((id) => (onlineUsers.get(id) ?? 0) > 0),
+      );
     });
 
     socket.on("join-conversation", async (conversationId: unknown) => {
@@ -151,7 +198,10 @@ app.prepare().then(async () => {
       await socketDb.user
         .update({ where: { id: userId }, data: { lastActiveAt: lastSeenAt } })
         .catch(() => {});
-      io.emit("presence:update", {
+      // Korisnik se možda ponovo povezao dok je upis trajao (npr. refresh):
+      // tada bi zakasneli "offline" pregazio tačan "online" kod sagovornika.
+      if ((onlineUsers.get(userId) ?? 0) > 0) return;
+      emitPresence(contacts, {
         userId,
         online: false,
         lastSeenAt: lastSeenAt.toISOString(),

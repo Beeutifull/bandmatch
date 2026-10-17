@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { authMiddleware } from "@/lib/auth";
-import { db } from "@/lib/db";
 
 const publicRoutes = ["/", "/prijava", "/registracija", "/o-platformi", "/za-skole", "/banovan"];
 
@@ -49,18 +48,13 @@ export default authMiddleware(async (req) => {
   // koristili admin panel.
   const skipOnboarding = pathname.startsWith("/admin") && isStaffOrAdmin;
   if (!skipOnboarding && !pathname.startsWith("/onboarding") && !pathname.startsWith("/api/")) {
-    const userId = req.auth.user?.id;
-    if (userId) {
-      const profile = await db.musicianProfile.findUnique({
-        where: { userId },
-        select: { onboardingCompletedAt: true },
-      });
-      if (!profile?.onboardingCompletedAt) {
-        const url = req.nextUrl.clone();
-        url.pathname = "/onboarding";
-        url.search = "";
-        return NextResponse.redirect(url);
-      }
+    // `onboarded` je svež: jwt callback ga čita iz baze u istom upitu kao ban
+    // i tokenVersion, pa ovde nema dodatnog upita.
+    if (req.auth.user?.id && !req.auth.user.onboarded) {
+      const url = req.nextUrl.clone();
+      url.pathname = "/onboarding";
+      url.search = "";
+      return NextResponse.redirect(url);
     }
   }
 

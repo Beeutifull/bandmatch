@@ -1,5 +1,6 @@
 "use server";
 
+import { EventType } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import type { z } from "zod";
 import { auth } from "@/lib/auth";
@@ -47,17 +48,20 @@ export async function getEvents(filters?: { city?: string; type?: string; date?:
     creator: { bannedAt: null },
   };
 
-  if (filters?.city) {
-    where.city = { contains: filters.city, mode: "insensitive" };
+  // Javna server akcija: filteri dolaze od klijenta, pa se proveravaju ovde.
+  // Nepoznat tip ili neispravan datum se ignoriše umesto da obori upit (500).
+  const city = typeof filters?.city === "string" ? filters.city.trim().slice(0, 80) : "";
+  if (city) {
+    where.city = { contains: city, mode: "insensitive" };
   }
 
-  if (filters?.type) {
+  if (typeof filters?.type === "string" && Object.hasOwn(EventType, filters.type)) {
     where.type = filters.type;
   }
 
-  if (filters?.date) {
-    const dateStart = new Date(filters.date);
-    const dateEnd = new Date(filters.date);
+  const dateStart = typeof filters?.date === "string" ? new Date(filters.date) : null;
+  if (dateStart && !Number.isNaN(dateStart.getTime())) {
+    const dateEnd = new Date(dateStart);
     dateEnd.setDate(dateEnd.getDate() + 1);
     where.startsAt = { gte: dateStart, lt: dateEnd };
   }
@@ -65,6 +69,7 @@ export async function getEvents(filters?: { city?: string; type?: string; date?:
   const events = await db.event.findMany({
     where,
     orderBy: { startsAt: "asc" },
+    take: 100,
     include: {
       creator: {
         select: { id: true, name: true, image: true },
@@ -197,6 +202,10 @@ export async function deleteEvent(eventId: string) {
  * creator + GOING rsvp count included.
  */
 export async function getUpcomingEventsInCity(city: string | undefined, daysAhead = 7, limit = 4) {
+  // Klijent može da pozove akciju sa bilo kojim brojevima: ograniči ih.
+  daysAhead = clampInt(daysAhead, 1, 60, 7);
+  limit = clampInt(limit, 1, 20, 4);
+  if (typeof city !== "string") city = undefined;
   const now = new Date();
   const until = new Date(now);
   until.setDate(until.getDate() + daysAhead);
@@ -215,4 +224,9 @@ export async function getUpcomingEventsInCity(city: string | undefined, daysAhea
       _count: { select: { rsvps: { where: { status: "GOING" } } } },
     },
   });
+}
+
+function clampInt(value: unknown, min: number, max: number, fallback: number): number {
+  const n = typeof value === "number" && Number.isFinite(value) ? Math.trunc(value) : fallback;
+  return Math.min(max, Math.max(min, n));
 }
