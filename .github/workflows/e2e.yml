@@ -34,6 +34,9 @@ jobs:
       # service is local and unencrypted, so no sslmode.
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/bandmatch
       DIRECT_URL: postgresql://postgres:postgres@localhost:5432/bandmatch
+      # Dev server kompajlira svaku rutu pri prvoj poseti; posle tridesetak ruta
+      # podrazumevani heap (~2 GB) se puni i server pada usred testova.
+      NODE_OPTIONS: --max-old-space-size=4096
 
     steps:
       - uses: actions/checkout@v4
