@@ -15,7 +15,8 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { getNotifications, getUnreadCount, markNotificationsRead } from "@/actions/notifications";
+import { getNotifications, markNotificationsRead } from "@/actions/notifications";
+import { setUnreadNotifications, useUnreadNotifications } from "@/hooks/use-unread-messages";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -41,28 +42,25 @@ const TYPE_META: Record<string, { icon: LucideIcon; className: string }> = {
 };
 const DEFAULT_META = { icon: Bell, className: "text-muted-foreground bg-muted" };
 
-interface NotificationBellProps {
-  initialCount?: number;
-}
-
-export function NotificationBell({ initialCount = 0 }: NotificationBellProps) {
-  const [count, setCount] = useState(initialCount);
+/**
+ * `side`: u sidebar-u se panel otvara udesno, a u gornjoj traci na telefonu
+ * nadole (udesno tamo nema mesta, pa bi Radix panel izbacio van ekrana).
+ */
+export function NotificationBell({ side = "right" }: { side?: "right" | "bottom" }) {
+  // Broj dolazi iz zajedničkog skladišta: zvono je montirano dvaput (gornja
+  // traka na telefonu i sidebar), a skladište šalje jedan zahtev za oba.
+  const count = useUnreadNotifications();
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [open, setOpen] = useState(false);
   const openRef = useRef(open);
   openRef.current = open;
   const [, startTransition] = useTransition();
 
-  useEffect(() => {
-    getUnreadCount().then(setCount);
-  }, []);
-
-  // Real-time notification updates via Socket.io
+  // Real-time: brojač uvećava skladište, a ovde se samo osvežava otvorena lista.
   useEffect(() => {
     const socket = getSocket();
 
     const handleNewNotification = () => {
-      setCount((prev) => prev + 1);
       // Ako je dropdown otvoren, osveži listu da nova stavka odmah uđe.
       if (openRef.current) {
         loadNotifications();
@@ -83,7 +81,7 @@ export function NotificationBell({ initialCount = 0 }: NotificationBellProps) {
       const unreadIds = notifs.filter((n) => !n.read).map((n) => n.id);
       if (unreadIds.length > 0) {
         await markNotificationsRead(unreadIds);
-        setCount(0);
+        setUnreadNotifications(0);
       }
     } catch (err) {
       console.error("[notifications] load failed", err);
@@ -120,10 +118,11 @@ export function NotificationBell({ initialCount = 0 }: NotificationBellProps) {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent
-        side="right"
+        side={side}
         align="end"
         sideOffset={10}
-        className="w-[22rem] p-0 overflow-hidden"
+        collisionPadding={8}
+        className="w-[min(22rem,calc(100vw-1rem))] p-0 overflow-hidden"
       >
         <div className="flex items-center justify-between px-4 py-3 border-b border-border">
           <span className="text-sm font-semibold">Obaveštenja</span>

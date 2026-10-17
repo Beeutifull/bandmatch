@@ -37,7 +37,7 @@ export function Navbar() {
         <div className="ml-auto flex items-center gap-2">
           {session ? (
             <>
-              <NotificationBell />
+              <NotificationBell side="bottom" />
               <Link href={`/profil/${session.user.id}`} className="hidden lg:block">
                 <UserAvatar
                   name={session.user.name}

@@ -1,54 +1,97 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { getUnreadMessageCount } from "@/actions/messages";
+import { useEffect, useRef, useSyncExternalStore } from "react";
+import { getUnreadCounts } from "@/actions/notifications";
 import { getSocket } from "@/lib/socket-client";
 
 /**
- * Reactive unread-message count for the sidebar/bottom-nav badge and the
- * dashboard banner. Seeds from the server, then increments live on the
- * Socket.io `notification:new` event (NEW_MESSAGE) — no refresh needed.
- * Resets to 0 while the user is on /poruke (reading clears unread server-side).
+ * Zajedničko stanje brojača za sidebar, donju traku, dashboard baner i zvono.
+ * Svaka komponenta je ranije sama pozivala server akciju, a Next ih izvršava
+ * jednu po jednu: 4–5 zahteva zaredom na svakom učitavanju. Sada postoji jedan
+ * zahtev i jedan socket listener, bez obzira na to koliko je komponenti montirano.
  */
-export function useUnreadMessages(initial = 0): number {
+type Counts = { messages: number; notifications: number };
+
+let counts: Counts = { messages: 0, notifications: 0 };
+let loaded = false;
+let inflight: Promise<void> | null = null;
+let socketBound = false;
+const listeners = new Set<() => void>();
+
+function emit() {
+  for (const l of listeners) l();
+}
+
+function set(next: Partial<Counts>) {
+  counts = { ...counts, ...next };
+  emit();
+}
+
+/** Ponovo učitaj oba broja sa servera. Istovremeni pozivi dele isti zahtev. */
+export function refreshUnreadCounts(): Promise<void> {
+  if (!inflight) {
+    inflight = getUnreadCounts()
+      .then((c) => {
+        loaded = true;
+        set(c);
+      })
+      .catch(() => {})
+      .finally(() => {
+        inflight = null;
+      });
+  }
+  return inflight;
+}
+
+export function setUnreadNotifications(n: number) {
+  set({ notifications: n });
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  if (!loaded) void refreshUnreadCounts();
+  if (!socketBound) {
+    socketBound = true;
+    getSocket().on("notification:new", (n: { type?: string } | null) => {
+      set({
+        notifications: counts.notifications + 1,
+        messages: counts.messages + (n?.type === "NEW_MESSAGE" ? 1 : 0),
+      });
+    });
+  }
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+const getSnapshot = () => counts;
+const serverSnapshot: Counts = { messages: 0, notifications: 0 };
+const getServerSnapshot = () => serverSnapshot;
+
+function useCounts(): Counts {
+  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+}
+
+/**
+ * Broj nepročitanih poruka za bedževe. Na /poruke je 0 (čitanje briše
+ * nepročitane na serveru), a pri izlasku sa /poruke broj se ponovo učitava.
+ */
+export function useUnreadMessages(): number {
   const pathname = usePathname();
   const onMessages = pathname.startsWith("/poruke");
-  const onMessagesRef = useRef(onMessages);
-  onMessagesRef.current = onMessages;
+  const wasOnMessages = useRef(onMessages);
+  const { messages } = useCounts();
 
-  const [count, setCount] = useState(initial);
-
-  // Seed on mount and re-sync when leaving /poruke (reads cleared the unread).
   useEffect(() => {
-    if (onMessages) {
-      setCount(0);
-      return;
-    }
-    let active = true;
-    getUnreadMessageCount()
-      .then((n) => {
-        if (active) setCount(n);
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
+    if (wasOnMessages.current && !onMessages) void refreshUnreadCounts();
+    wasOnMessages.current = onMessages;
   }, [onMessages]);
 
-  // Live increment on new message notifications.
-  useEffect(() => {
-    const socket = getSocket();
-    const handler = (n: { type?: string } | null) => {
-      if (n?.type === "NEW_MESSAGE" && !onMessagesRef.current) {
-        setCount((c) => c + 1);
-      }
-    };
-    socket.on("notification:new", handler);
-    return () => {
-      socket.off("notification:new", handler);
-    };
-  }, []);
+  return onMessages ? 0 : messages;
+}
 
-  return onMessages ? 0 : count;
+/** Broj nepročitanih notifikacija za zvono. */
+export function useUnreadNotifications(): number {
+  return useCounts().notifications;
 }
