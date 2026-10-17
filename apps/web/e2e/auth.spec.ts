@@ -54,6 +54,6 @@ test.describe("Auth (logged out)", () => {
     await page.goto("/skola/supervoice");
     await expect(page.getByRole("heading", { name: /SuperVoice/i })).toBeVisible();
     await page.goto("/skola/nepostojeca-skola");
-    await expect(page.getByText("This page could not be found.")).toBeVisible();
+    await expect(page.getByText("Stranica ne postoji")).toBeVisible();
   });
 });

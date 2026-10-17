@@ -48,7 +48,7 @@ test.describe("Škole: kodovi i uloge", () => {
     await student.getByRole("button", { name: "Unesi kod" }).click();
     await student.getByLabel("Verifikacioni kod").fill(code.replace("-", "").toLowerCase());
     await student.getByRole("button", { name: "Verifikuj" }).click();
-    await expect(student.getByText("Verifikovan student")).toBeVisible();
+    await expect(student.getByText("Verifikovan si kao polaznik")).toBeVisible();
 
     // Isti kod drugi put: korisnik je već verifikovan, a kod je potrošen.
     await page.goto(schoolPath);
