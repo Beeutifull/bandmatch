@@ -57,6 +57,10 @@ async function loginAs(browser: Browser, email: string): Promise<Page> {
 }
 
 test.describe("Demo tok", () => {
+  // Testovi ekrana obilaze desetak ruta; u CI-ju dev server svaku kompajlira
+  // pri prvoj poseti, pa podrazumevanih 60 s nije dovoljno.
+  test.describe.configure({ timeout: 240_000 });
+
   for (const [name, device] of DEVICES) {
     test(`javne stranice (${name})`, async ({ browser }) => {
       await visitAll(browser, device, ["/", "/prijava", "/registracija", "/skola/supervoice"]);
