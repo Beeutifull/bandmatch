@@ -42,17 +42,17 @@ export function DeleteBandButton({ bandId, bandName }: DeleteBandButtonProps) {
     <>
       <Button variant="destructive" onClick={() => setOpen(true)}>
         <Trash2 className="h-4 w-4 mr-1.5" />
-        Obrisi bend
+        Obriši bend
       </Button>
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Obrisi bend</DialogTitle>
+            <DialogTitle>Obriši bend</DialogTitle>
             <DialogDescription>
-              Da li ste sigurni da zelite da obrisete bend{" "}
+              Da li sigurno želiš da obrišeš bend{" "}
               <span className="font-medium text-foreground">&quot;{bandName}&quot;</span>? Ova
-              akcija je trajna i ne moze se ponistiti.
+              akcija je trajna i ne može se poništiti.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -60,7 +60,7 @@ export function DeleteBandButton({ bandId, bandName }: DeleteBandButtonProps) {
               Odustani
             </Button>
             <Button variant="destructive" onClick={handleDelete} disabled={isPending}>
-              {isPending ? "Brisanje..." : "Obrisi"}
+              {isPending ? "Brisanje..." : "Obriši"}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -32,19 +32,19 @@ export function MediaUploadButton({ type, disabled, disabledReason }: Props) {
       const data = await res.json();
 
       if (!res.ok) {
-        toast.error(data.error ?? "Greška pri upload-u");
+        toast.error(data.error ?? "Greška pri slanju");
         return;
       }
 
       if (type === "video" && data.status === "PROCESSING") {
         toast.success("Video se obrađuje — za duže snimke može potrajati nekoliko minuta.");
       } else {
-        toast.success("Upload uspešan");
+        toast.success("Uspešno dodato");
       }
 
       router.refresh();
     } catch {
-      toast.error("Greška pri uploadu fajla.");
+      toast.error("Greška pri slanju fajla.");
     } finally {
       setUploading(false);
       if (inputRef.current) inputRef.current.value = "";
@@ -81,7 +81,7 @@ export function MediaUploadButton({ type, disabled, disabledReason }: Props) {
         title={disabled ? disabledReason : undefined}
       >
         <Icon className="h-4 w-4 mr-2" />
-        {uploading ? "Uploadovanje..." : label}
+        {uploading ? "Slanje..." : label}
       </Button>
     </>
   );

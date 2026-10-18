@@ -20,7 +20,7 @@ const SUPER_ADMIN_NAV: NavItem[] = [
   { href: "/admin/skole", label: "Škole", icon: GraduationCap },
   { href: "/admin/prijave", label: "Prijave", icon: FileWarning },
   { href: "/admin/korisnici", label: "Korisnici", icon: Users },
-  { href: "/admin/audit", label: "Audit log", icon: ScrollText },
+  { href: "/admin/audit", label: "Dnevnik akcija", icon: ScrollText },
 ];
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
@@ -50,7 +50,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
         </nav>
         <div className="mt-6">
           <Link href="/dashboard" className="text-xs text-muted-foreground hover:underline">
-            ← Nazad na app
+            ← Nazad u aplikaciju
           </Link>
         </div>
       </aside>

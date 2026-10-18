@@ -135,10 +135,6 @@ export default async function AdminAnalyticsPage({
             </table>
           </div>
         )}
-        <p className="mt-3 text-xs text-muted-foreground">
-          Napomena: verifikacija trenutno prihvata bilo koji kod oblika „SV-…“, pa ovaj broj nije
-          pouzdan dok se ne uvedu kodovi koje izdaje škola.
-        </p>
       </AnalyticsSection>
     </div>
   );

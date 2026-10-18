@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getMyBands } from "@/actions/band";
 import { GlassBackdrop } from "@/components/shared/glass-backdrop";
 import { auth } from "@/lib/auth";
+import { plural } from "@/lib/utils/serbian";
 
 export default async function MyBandsPage() {
   const session = await auth();
@@ -24,9 +25,9 @@ export default async function MyBandsPage() {
       {bands.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 text-muted-foreground">
           <Music className="h-12 w-12 mb-4 opacity-40" />
-          <p className="text-sm">Nemate jos nijedan bend.</p>
+          <p className="text-sm">Nemaš još nijedan bend.</p>
           <Link href="/bend/novi" className="mt-4 text-primary hover:underline text-sm font-medium">
-            Kreirajte svoj prvi bend
+            Kreiraj svoj prvi bend
           </Link>
         </div>
       ) : (
@@ -52,7 +53,7 @@ export default async function MyBandsPage() {
                           <Shield className="h-3 w-3" /> Admin
                         </>
                       ) : (
-                        "Clan"
+                        "Član"
                       )}
                     </span>
                   </div>
@@ -80,7 +81,8 @@ export default async function MyBandsPage() {
                   <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
                     <Users className="h-3.5 w-3.5" />
                     <span>
-                      {band._count.members} {band._count.members === 1 ? "clan" : "clanova"}
+                      {band._count.members}{" "}
+                      {plural(band._count.members, ["član", "člana", "članova"])}
                     </span>
                   </div>
                 </div>

@@ -88,7 +88,14 @@ export async function getEventById(id: string) {
     where: { id },
     include: {
       creator: {
-        select: { id: true, name: true, image: true, bannedAt: true },
+        select: {
+          id: true,
+          name: true,
+          image: true,
+          bannedAt: true,
+          // Događaj koji objavi osoblje škole prikazuje školu kao organizatora.
+          staffSchool: { select: { name: true, slug: true } },
+        },
       },
       rsvps: {
         include: {

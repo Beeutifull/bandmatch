@@ -1,4 +1,12 @@
-import { ArrowLeft, Camera, MapPin, MessageCircle, Pencil, Star } from "lucide-react";
+import {
+  ArrowLeft,
+  Camera,
+  GraduationCap,
+  MapPin,
+  MessageCircle,
+  Pencil,
+  Star,
+} from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPublicProfile } from "@/actions/profile";
@@ -99,20 +107,28 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
                   <h1 className="font-bold text-xl sm:text-2xl tracking-tight break-words">
                     {user.name}
                   </h1>
-                  {user.schoolVerification && (
-                    <span
-                      className="bg-[#e7c021] text-black rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold"
-                      title={user.schoolVerification.school.name}
-                    >
-                      &#10003;
-                    </span>
-                  )}
                   {profile.experienceLevel && (
                     <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary/15 text-primary border border-primary/20">
                       {EXP_LABELS[profile.experienceLevel]}
                     </span>
                   )}
                 </div>
+
+                {/* Bedž škole: vidljiv i na telefonu (tooltip nije), vodi na stranicu škole. */}
+                {user.schoolVerification && (
+                  <Link
+                    href={`/skola/${user.schoolVerification.school.slug}`}
+                    className="inline-flex max-w-full items-start gap-1.5 rounded-2xl border border-[#e7c021]/40 bg-[#e7c021]/10 px-3 py-1 text-xs font-medium text-[#8a6f00] transition-colors hover:bg-[#e7c021]/20 dark:text-[#e7c021]"
+                  >
+                    <GraduationCap className="mt-px h-3.5 w-3.5 shrink-0" />
+                    <span>
+                      Polaznik · {user.schoolVerification.school.name}
+                      {user.schoolVerification.program
+                        ? ` · ${user.schoolVerification.program}`
+                        : ""}
+                    </span>
+                  </Link>
+                )}
 
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
                   <MapPin className="h-3.5 w-3.5 shrink-0" />

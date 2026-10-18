@@ -13,7 +13,13 @@ interface SearchTabsProps {
   savedIds?: string[];
 }
 
-export function SearchTabs({ tab, musicianResults, bandResults, matchScores, savedIds }: SearchTabsProps) {
+export function SearchTabs({
+  tab,
+  musicianResults,
+  bandResults,
+  matchScores,
+  savedIds,
+}: SearchTabsProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -32,7 +38,7 @@ export function SearchTabs({ tab, musicianResults, bandResults, matchScores, sav
           value="musicians"
           className="rounded-lg px-5 py-2 text-sm font-medium data-[state=active]:bg-card data-[state=active]:text-card-foreground data-[state=active]:shadow-sm"
         >
-          Muzicari
+          Muzičari
         </TabsTrigger>
         <TabsTrigger
           value="bands"
@@ -43,7 +49,12 @@ export function SearchTabs({ tab, musicianResults, bandResults, matchScores, sav
       </TabsList>
       <TabsContent value="musicians">
         {musicianResults && (
-          <ResultsGrid type="musician" data={musicianResults} matchScores={matchScores} savedIds={savedIds} />
+          <ResultsGrid
+            type="musician"
+            data={musicianResults}
+            matchScores={matchScores}
+            savedIds={savedIds}
+          />
         )}
       </TabsContent>
       <TabsContent value="bands">

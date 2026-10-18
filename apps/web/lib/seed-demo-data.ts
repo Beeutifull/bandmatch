@@ -665,21 +665,62 @@ const CONVERSATIONS: DemoConversation[] = [
       { from: "a", text: "Razumem! Ako se predomisliš, vrata su otvorena." },
     ],
   },
+  {
+    a: "demo-6@bandmatch.test",
+    b: "demo-1@bandmatch.test",
+    messages: [
+      {
+        from: "a",
+        text: "Jelena, vidim da si i ti u SuperVoice-u. Snimam demo u Pegart studiju, treba mi vokal.",
+      },
+      { from: "b", text: "Ćao Stefane! Može, koji termin si zakazao?" },
+      { from: "a", text: "Subota od 12h. Pošaljem ti matricu do četvrtka." },
+      { from: "b", text: "Dogovoreno, vidimo se u studiju!" },
+    ],
+  },
+  {
+    a: "demo-15@bandmatch.test",
+    b: "demo-3@bandmatch.test",
+    messages: [
+      { from: "a", text: "Ana, tražim bubnjarku za akustični set u Nišu. Da li putuješ?" },
+      { from: "b", text: "Zavisi od datuma, ali Niš mi odgovara. Koji je repertoar?" },
+      { from: "a", text: "Soul i malo funka, desetak pesama. Šaljem listu." },
+    ],
+  },
+  {
+    a: "demo-13@bandmatch.test",
+    b: "demo-2@bandmatch.test",
+    messages: [
+      { from: "a", text: "Marko, da li Beogradski Ritam još traži bubnjara za svirke?" },
+      { from: "b", text: "Trenutno ne, ali javljam ti čim se nešto otvori." },
+    ],
+  },
 ];
 
-/** Kreira demo konverzacije sa porukama. Idempotentno (preskače ako demo poruke već postoje). */
+/**
+ * Kreira demo konverzacije sa porukama. Idempotentno po paru korisnika, pa se
+ * novi razgovori dodaju i na bazu na kojoj je demo seed već jednom pokrenut.
+ */
 export async function seedDemoConversations(prisma: PrismaClient): Promise<number> {
   const ids = await demoUserIds(prisma);
-  const demoIds = Object.values(ids);
-  const alreadySeeded = await prisma.message.count({ where: { senderId: { in: demoIds } } });
-  if (alreadySeeded > 0) return 0; // idempotentno
 
   let created = 0;
-  for (const c of CONVERSATIONS) {
+  for (const [index, c] of CONVERSATIONS.entries()) {
     const aId = ids[c.a];
     const bId = ids[c.b];
     if (!aId || !bId) continue;
-    const now = new Date();
+    const exists = await prisma.conversation.findFirst({
+      where: {
+        AND: [
+          { participants: { some: { userId: aId } } },
+          { participants: { some: { userId: bId } } },
+        ],
+      },
+      select: { id: true },
+    });
+    if (exists) continue;
+    // Razgovori se raspoređuju unazad kroz poslednjih nekoliko dana.
+    const now = new Date(Date.now() - index * 26 * 60 * 60 * 1000);
     const conv = await prisma.conversation.create({
       data: {
         lastMessageAt: now,
@@ -713,7 +754,11 @@ interface DemoEvent {
   city: string;
   venue: string;
   inDays: number;
+  /** Sat početka po lokalnom vremenu servera (TZ=Europe/Belgrade). */
+  hour?: number;
   maxAttendees?: number;
+  /** Demo korisnici koji dolaze, pored kreatora. */
+  going?: string[];
 }
 
 const EVENTS: DemoEvent[] = [
@@ -746,19 +791,84 @@ const EVENTS: DemoEvent[] = [
     venue: "Klub Fest",
     inDays: 14,
   },
+  {
+    creator: "skola@bandmatch.test",
+    title: "Otvoreni čas pevanja u SuperVoice-u",
+    description:
+      "Besplatan grupni čas za sve nivoe: disanje, zagrevanje i rad na jednoj pesmi. Polaznici škole vode goste kroz čas.",
+    type: "WORKSHOP",
+    city: "Beograd",
+    venue: "SuperVoice & Pegart Studio",
+    inDays: 3,
+    hour: 18,
+    maxAttendees: 15,
+    going: [
+      "demo-1@bandmatch.test",
+      "demo-15@bandmatch.test",
+      "demo-6@bandmatch.test",
+      "demo-13@bandmatch.test",
+    ],
+  },
+  {
+    creator: "demo-6@bandmatch.test",
+    title: "Jam polaznika i gostiju",
+    description: "Kućni bend iz škole svira, a ti se priključi na par pesama. Pop, soul i funk.",
+    type: "JAM_SESSION",
+    city: "Beograd",
+    venue: "Pegart Studio",
+    inDays: 8,
+    hour: 20,
+    going: ["demo-1@bandmatch.test", "demo-3@bandmatch.test", "demo-2@bandmatch.test"],
+  },
+  {
+    creator: "demo-15@bandmatch.test",
+    title: "Akustično veče u Nišu",
+    description: "Soul i funk u akustičnom izdanju. Tražimo još jednog gitaristu za dve pesme.",
+    type: "GIG",
+    city: "Niš",
+    venue: "Kafe Galerija",
+    inDays: 12,
+    hour: 21,
+    going: ["demo-3@bandmatch.test"],
+  },
 ];
 
-/** Kreira nadolazeće demo događaje. Idempotentno po (naslov + kreator). */
+/** Datum za `inDays` dana od danas u zadatom satu, zaokružen na pun sat. */
+function demoEventDate(inDays: number, hour = 20): Date {
+  const d = new Date();
+  d.setDate(d.getDate() + inDays);
+  d.setHours(hour, 0, 0, 0);
+  return d;
+}
+
+/**
+ * Kreira nadolazeće demo događaje. Idempotentno po (naslov + kreator). Događaj
+ * koji je u međuvremenu prošao pomera se ponovo u budućnost, da demo ne
+ * prikazuje praznu listu nedeljama posle prvog seed-a.
+ */
 export async function seedDemoEvents(prisma: PrismaClient): Promise<number> {
   const ids = await demoUserIds(prisma);
   let created = 0;
   for (const e of EVENTS) {
     const creatorId = ids[e.creator];
     if (!creatorId) continue;
-    const exists = await prisma.event.findFirst({ where: { title: e.title, creatorId } });
-    if (exists) continue;
+    const startsAt = demoEventDate(e.inDays, e.hour);
+    const going = (e.going ?? []).map((email) => ids[email]).filter(Boolean);
+    const exists = await prisma.event.findFirst({
+      where: { title: e.title, creatorId },
+      select: { id: true, startsAt: true },
+    });
+    if (exists) {
+      if (exists.startsAt < new Date()) {
+        await prisma.event.update({
+          where: { id: exists.id },
+          data: { startsAt, cancelledAt: null },
+        });
+        created++;
+      }
+      continue;
+    }
     const coords = cityCoords[e.city] ?? cityCoords.Beograd;
-    const startsAt = new Date(Date.now() + e.inDays * 24 * 60 * 60 * 1000);
     await prisma.event.create({
       data: {
         creatorId,
@@ -771,7 +881,9 @@ export async function seedDemoEvents(prisma: PrismaClient): Promise<number> {
         longitude: coords.lng,
         startsAt,
         maxAttendees: e.maxAttendees ?? null,
-        rsvps: { create: [{ userId: creatorId, status: "GOING" }] },
+        rsvps: {
+          create: [creatorId, ...going].map((userId) => ({ userId, status: "GOING" as const })),
+        },
       },
     });
     created++;
@@ -779,19 +891,284 @@ export async function seedDemoEvents(prisma: PrismaClient): Promise<number> {
   return created;
 }
 
+// ── Škola: osoblje i verifikovani polaznici ─────────────────────────────────
+export const DEMO_SCHOOL_STAFF_EMAIL = "skola@bandmatch.test";
+const DEMO_SCHOOL_SLUG = "supervoice";
+
+// Kodovi su već iskorišćeni, pa ne mogu da posluže nikome drugom. Format i
+// alfabet prate lib/schools.ts (bez 0, 1, I, L, O).
+const SCHOOL_STUDENTS: { email: string; program: string; code: string; daysAgo: number }[] = [
+  { email: "demo-1@bandmatch.test", program: "Pop pevanje", code: "SVDM-PP2A", daysAgo: 64 },
+  {
+    email: "demo-15@bandmatch.test",
+    program: "Soul i R&B pevanje",
+    code: "SVDM-SR3B",
+    daysAgo: 41,
+  },
+  { email: "demo-6@bandmatch.test", program: "Audio produkcija", code: "SVDM-AP4C", daysAgo: 29 },
+  { email: "demo-13@bandmatch.test", program: "Rok pevanje", code: "SVDM-RP5D", daysAgo: 12 },
+  { email: "demo-9@bandmatch.test", program: "Audio produkcija", code: "SVDM-AP6E", daysAgo: 5 },
+];
+
+/**
+ * Demo nalog osoblja SuperVoice-a i polaznici sa bedžom škole. Idempotentno:
+ * nalog po email-u, verifikacija po korisniku.
+ */
+export async function seedDemoSchool(prisma: PrismaClient): Promise<number> {
+  const school = await prisma.schoolPartner.findUnique({
+    where: { slug: DEMO_SCHOOL_SLUG },
+    select: { id: true },
+  });
+  if (!school) return 0;
+
+  let created = 0;
+  const staff = await prisma.user.findUnique({
+    where: { email: DEMO_SCHOOL_STAFF_EMAIL },
+    select: { id: true, staffSchoolId: true },
+  });
+  if (!staff) {
+    await prisma.user.create({
+      data: {
+        email: DEMO_SCHOOL_STAFF_EMAIL,
+        name: "SuperVoice tim",
+        passwordHash: await bcrypt.hash("Demo123!", 10),
+        emailVerified: new Date(),
+        staffSchoolId: school.id,
+      },
+    });
+    created++;
+  } else if (!staff.staffSchoolId) {
+    await prisma.user.update({ where: { id: staff.id }, data: { staffSchoolId: school.id } });
+  }
+
+  const ids = await demoUserIds(prisma);
+  for (const st of SCHOOL_STUDENTS) {
+    const userId = ids[st.email];
+    if (!userId) continue;
+    const verified = await prisma.schoolVerification.findUnique({ where: { userId } });
+    if (verified) continue;
+    const at = new Date(Date.now() - st.daysAgo * 24 * 60 * 60 * 1000);
+    await prisma.$transaction([
+      prisma.schoolCode.upsert({
+        where: { code: st.code },
+        update: {},
+        create: {
+          code: st.code,
+          schoolId: school.id,
+          program: st.program,
+          createdAt: at,
+          usedAt: at,
+          usedById: userId,
+        },
+      }),
+      prisma.schoolVerification.create({
+        data: { userId, schoolId: school.id, code: st.code, program: st.program, verifiedAt: at },
+      }),
+    ]);
+    created++;
+  }
+  return created;
+}
+
+/**
+ * Raspoređuje datume registracije demo naloga kroz poslednjih desetak nedelja,
+ * da grafikon rasta u analitici ne bude jedan stubac. Menja samo
+ * @bandmatch.test naloge.
+ */
+export async function spreadDemoSignups(prisma: PrismaClient): Promise<number> {
+  const users = await prisma.user.findMany({
+    where: { email: { endsWith: "@bandmatch.test" }, staffSchoolId: null },
+    select: { id: true, email: true },
+    orderBy: { email: "asc" },
+  });
+  const day = 24 * 60 * 60 * 1000;
+  await prisma.$transaction(
+    users.map((u, i) =>
+      prisma.user.update({
+        where: { id: u.id },
+        data: {
+          createdAt: new Date(Date.now() - (70 - ((i * 37) % 68)) * day),
+          lastActiveAt: new Date(Date.now() - (i % 5) * day),
+        },
+      }),
+    ),
+  );
+  return users.length;
+}
+
+// ── Sačuvani profili ─────────────────────────────────────────────────────────
+// Glavna demo persona (Jelena) ima nekoliko sačuvanih muzičara, da stranica
+// „Sačuvano“ ne bude prazna na demou.
+const SAVED: { saver: string; saved: string[] }[] = [
+  {
+    saver: "demo-1@bandmatch.test",
+    saved: ["demo-6@bandmatch.test", "demo-3@bandmatch.test", "demo-2@bandmatch.test"],
+  },
+];
+
+export async function seedDemoSaved(prisma: PrismaClient): Promise<number> {
+  const ids = await demoUserIds(prisma);
+  const rows = SAVED.flatMap(({ saver, saved }) =>
+    saved
+      .filter((email) => ids[saver] && ids[email])
+      .map((email) => ({ saverId: ids[saver], savedId: ids[email] })),
+  );
+  const res = await prisma.savedProfile.createMany({ data: rows, skipDuplicates: true });
+  return res.count;
+}
+
+// ── Obaveštenja ──────────────────────────────────────────────────────────────
+/**
+ * Nekoliko obaveštenja za glavnu demo personu (Jelena), vezanih za stvarne
+ * demo podatke: razgovor, događaj škole i verifikaciju. Samo ako ih još nema.
+ */
+export async function seedDemoNotifications(prisma: PrismaClient): Promise<number> {
+  const ids = await demoUserIds(prisma);
+  const jelena = ids["demo-1@bandmatch.test"];
+  const stefan = ids["demo-6@bandmatch.test"];
+  if (!jelena) return 0;
+  if ((await prisma.notification.count({ where: { userId: jelena } })) > 0) return 0;
+
+  const [conversation, schoolEvent, school] = await Promise.all([
+    stefan
+      ? prisma.conversation.findFirst({
+          where: {
+            AND: [
+              { participants: { some: { userId: jelena } } },
+              { participants: { some: { userId: stefan } } },
+            ],
+          },
+          select: { id: true },
+        })
+      : null,
+    prisma.event.findFirst({
+      where: { title: "Otvoreni čas pevanja u SuperVoice-u" },
+      select: { id: true },
+    }),
+    prisma.schoolVerification.findUnique({
+      where: { userId: jelena },
+      select: { verifiedAt: true, school: { select: { name: true } } },
+    }),
+  ]);
+
+  const hour = 60 * 60 * 1000;
+  const rows = [
+    conversation && {
+      userId: jelena,
+      type: "NEW_MESSAGE" as const,
+      title: "Nova poruka — Stefan Pavlović",
+      body: "Dogovoreno, vidimo se u studiju!",
+      link: `/poruke/${conversation.id}`,
+      createdAt: new Date(Date.now() - 2 * hour),
+    },
+    schoolEvent && {
+      userId: jelena,
+      type: "EVENT_REMINDER" as const,
+      title: "Uskoro: Otvoreni čas pevanja u SuperVoice-u",
+      body: "Prijavila si se da dolaziš. Vidimo se u studiju!",
+      link: `/dogadjaji/${schoolEvent.id}`,
+      createdAt: new Date(Date.now() - 20 * hour),
+    },
+    school && {
+      userId: jelena,
+      type: "SCHOOL_VERIFIED" as const,
+      title: `Verifikacija uspešna — ${school.school.name}`,
+      body: "Tvoj profil je sada verifikovan. Bedž je dodat.",
+      link: `/profil/${jelena}`,
+      read: true,
+      createdAt: school.verifiedAt,
+    },
+  ].filter((r): r is NonNullable<typeof r> => Boolean(r));
+
+  const res = await prisma.notification.createMany({ data: rows });
+  return res.count;
+}
+
 // ── Orkestrator ───────────────────────────────────────────────────────────────
-/** Pun demo seed: profili → media → bendovi → konverzacije → događaji. Sve idempotentno. */
+/** Pun demo seed: profili → media → bendovi → konverzacije → događaji → škola. Sve idempotentno. */
 export async function seedDemoAll(prisma: PrismaClient): Promise<{
   profiles: number;
   media: number;
   bands: number;
   conversations: number;
   events: number;
+  school: number;
 }> {
   const profiles = await seedDemoProfiles(prisma);
   const media = await seedDemoMedia(prisma);
   const bands = await seedDemoBands(prisma);
   const conversations = await seedDemoConversations(prisma);
+  // Škola pre događaja: nalog osoblja je organizator događaja škole.
+  const school = await seedDemoSchool(prisma);
   const events = await seedDemoEvents(prisma);
-  return { profiles, media, bands, conversations, events };
+  await seedDemoSaved(prisma);
+  await seedDemoNotifications(prisma);
+  await spreadDemoSignups(prisma);
+  return { profiles, media, bands, conversations, events, school };
+}
+
+// ── Brisanje demo podataka ─────────────────────────────────────────────────────
+/**
+ * Briše SVE demo naloge (email koji se završava na @bandmatch.test) sa svim
+ * povezanim podacima. Pravi korisnici ostaju netaknuti. Koristi ga CLI skripta
+ * (prisma/unseed-demo.ts) i boot hook (UNSEED_DEMO=true).
+ */
+export async function unseedDemo(prisma: PrismaClient): Promise<number> {
+  const targets = await prisma.user.findMany({
+    where: { email: { endsWith: "@bandmatch.test" } },
+    select: { id: true },
+  });
+  if (targets.length === 0) return 0;
+  const ids = targets.map((t) => t.id);
+
+  // Redosled je bitan: Band/Event/Message/Review/... referenciraju User BEZ
+  // onDelete:Cascade, pa ih moramo prvo ukloniti (uključujući unakrsne reference
+  // gde je demo korisnik na bilo kojoj strani), inače brisanje korisnika puca na FK.
+  // (Media, MusicianProfile, SecurityEvent, Warning(user) cascade-uju sa korisnikom.)
+
+  // Konverzacije u kojima učestvuje demo korisnik (cascade: poruke + učesnici).
+  const convs = await prisma.conversationParticipant.findMany({
+    where: { userId: { in: ids } },
+    select: { conversationId: true },
+  });
+  const convIds = [...new Set(convs.map((c) => c.conversationId))];
+  if (convIds.length) await prisma.conversation.deleteMany({ where: { id: { in: convIds } } });
+
+  // Bendovi koje je demo korisnik napravio (cascade: članovi/žanrovi/potrebe/pozivnice).
+  await prisma.band.deleteMany({ where: { createdById: { in: ids } } });
+  // Demo članstva / pozivnice u bendovima koji nisu demo.
+  await prisma.bandMember.deleteMany({ where: { userId: { in: ids } } });
+  await prisma.bandInvite.deleteMany({
+    where: { OR: [{ invitedUserId: { in: ids } }, { invitedById: { in: ids } }] },
+  });
+
+  // Događaji demo kreatora (cascade: RSVP) + demo RSVP na tuđe događaje.
+  await prisma.event.deleteMany({ where: { creatorId: { in: ids } } });
+  await prisma.eventRSVP.deleteMany({ where: { userId: { in: ids } } });
+
+  // Recenzije, sačuvani profili, prijave (demo na bilo kojoj strani) + izdata upozorenja.
+  await prisma.review.deleteMany({
+    where: { OR: [{ reviewerId: { in: ids } }, { reviewedId: { in: ids } }] },
+  });
+  await prisma.savedProfile.deleteMany({
+    where: { OR: [{ saverId: { in: ids } }, { savedId: { in: ids } }] },
+  });
+  await prisma.report.deleteMany({
+    where: { OR: [{ reporterId: { in: ids } }, { reportedId: { in: ids } }] },
+  });
+  await prisma.warning.deleteMany({ where: { issuedById: { in: ids } } });
+  // Demo kodovi škole (iskorišćeni od demo polaznika) i njihove verifikacije.
+  await prisma.schoolCode.deleteMany({ where: { usedById: { in: ids } } });
+  await prisma.schoolVerification.deleteMany({ where: { userId: { in: ids } } });
+  await prisma.adminAction.deleteMany({ where: { actorId: { in: ids } } });
+  // Self-relacija: ako je demo korisnik nekoga banovao, oslobodi tu vezu.
+  await prisma.user.updateMany({
+    where: { bannedById: { in: ids } },
+    data: { bannedById: null },
+  });
+
+  const res = await prisma.user.deleteMany({
+    where: { email: { endsWith: "@bandmatch.test" } },
+  });
+  return res.count;
 }

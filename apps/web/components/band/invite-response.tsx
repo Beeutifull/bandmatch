@@ -48,7 +48,7 @@ export function InviteResponse({ inviteId, bandName, instruments }: InviteRespon
       if (result?.error) {
         toast.error(result.error);
       } else {
-        toast.success(`Priduzili ste se bendu "${bandName}"!`);
+        toast.success(`Pridružio/la si se bendu "${bandName}"!`);
         router.refresh();
       }
       setShowInstrumentDialog(false);
@@ -91,15 +91,15 @@ export function InviteResponse({ inviteId, bandName, instruments }: InviteRespon
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Pridruzi se bendu &quot;{bandName}&quot;</DialogTitle>
-            <DialogDescription>Izaberite instrument koji svirate u ovom bendu.</DialogDescription>
+            <DialogTitle>Pridruži se bendu &quot;{bandName}&quot;</DialogTitle>
+            <DialogDescription>Izaberi instrument koji sviraš u ovom bendu.</DialogDescription>
           </DialogHeader>
 
           <div className="space-y-2">
             <Label>Instrument</Label>
             <Select value={selectedInstrumentId} onValueChange={setSelectedInstrumentId}>
               <SelectTrigger>
-                <SelectValue placeholder="Izaberite instrument" />
+                <SelectValue placeholder="Izaberi instrument" />
               </SelectTrigger>
               <SelectContent>
                 {instruments.map((inst) => (

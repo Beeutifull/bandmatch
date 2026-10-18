@@ -22,7 +22,8 @@ export async function TargetPreview({
           musicianProfile: { select: { city: true, bio: true } },
         },
       });
-      if (!user) return <p className="text-muted-foreground">User obrisan ili nedostupan.</p>;
+      if (!user)
+        return <p className="text-muted-foreground">Korisnik je obrisan ili nedostupan.</p>;
       return (
         <Link
           href={`/admin/korisnici/${user.id}`}
@@ -44,7 +45,7 @@ export async function TargetPreview({
         where: { id: targetId },
         select: { url: true, thumbnailUrl: true, type: true, title: true, hiddenAt: true },
       });
-      if (!media) return <p className="text-muted-foreground">Media obrisana.</p>;
+      if (!media) return <p className="text-muted-foreground">Medij je obrisan.</p>;
       const previewUrl = media.type === "IMAGE" ? media.url : media.thumbnailUrl;
       return (
         <div className="border rounded-md p-3">
@@ -70,10 +71,12 @@ export async function TargetPreview({
           reviewer: { select: { name: true } },
         },
       });
-      if (!review) return <p className="text-muted-foreground">Recenzija obrisana.</p>;
+      if (!review) return <p className="text-muted-foreground">Recenzija je obrisana.</p>;
       return (
         <div className="border rounded-md p-3">
-          <p className="text-sm">⭐ {review.rating} — {review.reviewer.name}</p>
+          <p className="text-sm">
+            ⭐ {review.rating} — {review.reviewer.name}
+          </p>
           {review.text ? <p className="text-sm mt-1">{review.text}</p> : null}
           {review.hiddenAt ? (
             <p className="text-xs text-muted-foreground mt-1">Već sakriveno.</p>
@@ -86,7 +89,7 @@ export async function TargetPreview({
         where: { id: targetId },
         select: { title: true, type: true, city: true, startsAt: true, cancelledAt: true },
       });
-      if (!event) return <p className="text-muted-foreground">Događaj obrisan.</p>;
+      if (!event) return <p className="text-muted-foreground">Događaj je obrisan.</p>;
       return (
         <div className="border rounded-md p-3">
           <p className="font-medium">{event.title}</p>

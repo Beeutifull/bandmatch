@@ -4,6 +4,7 @@ import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import Facebook from "next-auth/providers/facebook";
 import Google from "next-auth/providers/google";
+import { configuredOAuth } from "@/lib/oauth";
 import { cache } from "react";
 import { db } from "./db";
 import { rateLimit } from "./rate-limit";
@@ -48,8 +49,9 @@ const nextAuth = NextAuth({
     newUser: "/registracija",
   },
   providers: [
-    Google,
-    Facebook,
+    // Samo podešeni provajderi: bez ključeva Google/Facebook prijava vodi na grešku.
+    ...(configuredOAuth().google ? [Google] : []),
+    ...(configuredOAuth().facebook ? [Facebook] : []),
     Credentials({
       credentials: {
         email: { label: "Email", type: "email" },

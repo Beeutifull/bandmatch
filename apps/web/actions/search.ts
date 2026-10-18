@@ -4,10 +4,14 @@ import type { Prisma } from "@prisma/client";
 import type { z } from "zod";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { getMusicianMatchesBatch } from "@/lib/matching";
 import { boundingBox, GEO_SEARCH_MAX_ROWS, haversine } from "@/lib/utils/geo";
 import { searchSchema } from "@/lib/validators";
 
 type SearchInput = z.input<typeof searchSchema>;
+
+/** Koliko kandidata se ocenjuje za sortiranje po podudaranju. */
+const RELEVANCE_POOL_SIZE = 300;
 
 // Rezultati pretrage idu u client komponentu (SearchTabs), pa sve što vratimo
 // završi u browseru. Kontakti imaju svoje *Public flagove i prikazuju se samo
@@ -143,6 +147,46 @@ export async function searchMusicians(input: SearchInput) {
     const results = withDistance.slice((page - 1) * perPage, page * perPage);
 
     return { results, total, page, totalPages };
+  }
+
+  // "Relevantnost" za prijavljenog muzičara znači najbolje podudaranje prvo.
+  // Ranije je to bio redosled po poslednjoj aktivnosti, pa su muzičari iz
+  // drugih gradova sa 30% podudaranja stajali ispred onih sa 60%.
+  if (sortBy === "relevance" && session?.user?.id) {
+    const pool = await db.musicianProfile.findMany({
+      where,
+      orderBy,
+      take: RELEVANCE_POOL_SIZE,
+      select: { userId: true },
+    });
+    const scores = await getMusicianMatchesBatch(
+      session.user.id,
+      pool.map((p) => p.userId),
+    );
+    if (scores.size > 0) {
+      // Stabilno sortiranje: isti skor zadržava redosled po aktivnosti.
+      const ranked = pool
+        .map((p) => p.userId)
+        .sort((a, b) => (scores.get(b)?.score ?? 0) - (scores.get(a)?.score ?? 0));
+      const pageIds = ranked.slice((page - 1) * perPage, page * perPage);
+      const rows = await db.musicianProfile.findMany({
+        where: { userId: { in: pageIds } },
+        omit: PRIVATE_PROFILE_FIELDS,
+        include: {
+          user: { select: { id: true, name: true, image: true, createdAt: true } },
+          instruments: { include: { instrument: true } },
+          genres: { include: { genre: true } },
+        },
+      });
+      const byUser = new Map(rows.map((r) => [r.userId, r]));
+      const results = pageIds.flatMap((id) => byUser.get(id) ?? []);
+      return {
+        results,
+        total: ranked.length,
+        page,
+        totalPages: Math.ceil(ranked.length / perPage),
+      };
+    }
   }
 
   // Standard query with pagination

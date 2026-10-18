@@ -78,13 +78,13 @@ export default async function ReportDetailPage({ params }: PageProps) {
       </div>
 
       <section>
-        <h2 className="text-sm font-semibold mb-2">Target</h2>
+        <h2 className="text-sm font-semibold mb-2">Prijavljeni sadržaj</h2>
         <TargetPreview targetType={report.targetType} targetId={report.targetId} />
       </section>
 
       {otherCount > 0 ? (
         <p className="text-sm">
-          Ostali reports protiv ovog usera: <strong>{otherCount}</strong>
+          Ostale prijave protiv ovog korisnika: <strong>{otherCount}</strong>
         </p>
       ) : null}
 
@@ -93,10 +93,10 @@ export default async function ReportDetailPage({ params }: PageProps) {
         <div className="flex flex-wrap gap-2">
           {report.targetType === "MEDIA" && (
             <AdminActionButton
-              label="Sakrij media"
+              label="Sakrij medij"
               variant="destructive"
-              confirmTitle="Sakrij media"
-              confirmDescription="Media će biti sakrivena javno. Vlasnik dobija notifikaciju."
+              confirmTitle="Sakrij medij"
+              confirmDescription="Medij više neće biti javno vidljiv. Vlasnik dobija obaveštenje."
               onConfirm={handleHideMedia}
             />
           )}
@@ -114,7 +114,7 @@ export default async function ReportDetailPage({ params }: PageProps) {
               label="Otkaži događaj"
               variant="destructive"
               confirmTitle="Otkaži događaj"
-              confirmDescription="Događaj se markira kao otkazan."
+              confirmDescription="Događaj se označava kao otkazan."
               onConfirm={handleCancelEvent}
             />
           )}
@@ -123,7 +123,7 @@ export default async function ReportDetailPage({ params }: PageProps) {
             label={report.targetType === "USER" ? "Upozori" : "Upozori autora"}
             variant="outline"
             confirmTitle="Upozori korisnika"
-            confirmDescription="Korisnik dobija in-app upozorenje. Bez funkcionalnih posledica."
+            confirmDescription="Korisnik dobija upozorenje u aplikaciji. Nalog ostaje aktivan."
             onConfirm={handleWarn}
           />
 
@@ -136,7 +136,7 @@ export default async function ReportDetailPage({ params }: PageProps) {
               label={report.targetType === "USER" ? "Banuj" : "Banuj autora"}
               variant="destructive"
               confirmTitle="Banuj korisnika"
-              confirmDescription="Korisnik gubi pristup. Eventi se otkazuju, bend ADMIN se promoviše. Reverzibilno."
+              confirmDescription="Korisnik gubi pristup i uklanja se iz svih bendova (gde je jedini admin, admin postaje drugi član, a bend bez drugih članova se briše). Njegovi događaji se otkazuju. Ban se kasnije može skinuti."
               onConfirm={handleBan}
             />
           )}
@@ -146,7 +146,7 @@ export default async function ReportDetailPage({ params }: PageProps) {
             variant="outline"
             requireReason={false}
             confirmTitle="Označi prijavu rešenom"
-            confirmDescription="Reporter će dobiti notifikaciju da je prijava razmotrena."
+            confirmDescription="Podnosilac prijave dobija obaveštenje da je prijava razmotrena."
             onConfirm={handleResolve}
           />
           <AdminActionButton
@@ -154,7 +154,7 @@ export default async function ReportDetailPage({ params }: PageProps) {
             variant="outline"
             requireReason={false}
             confirmTitle="Odbij prijavu"
-            confirmDescription="Prijava se markira kao odbijena (false positive)."
+            confirmDescription="Prijava se označava kao neosnovana i odbija se."
             onConfirm={handleDismiss}
           />
           <AdminActionButton
@@ -162,7 +162,7 @@ export default async function ReportDetailPage({ params }: PageProps) {
             variant="outline"
             requireReason={false}
             confirmTitle="Označi pregledanim"
-            confirmDescription="Vraćaš se kasnije; reporter ne dobija notifikaciju."
+            confirmDescription="Vraćaš se kasnije; podnosilac prijave ne dobija obaveštenje."
             onConfirm={handleMarkReviewed}
           />
         </div>

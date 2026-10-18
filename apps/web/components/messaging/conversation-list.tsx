@@ -76,7 +76,8 @@ export function ConversationList({ conversations, currentUserId }: ConversationL
                   <p
                     className={`text-xs truncate ${hasUnread ? "text-foreground/80 font-medium" : "text-muted-foreground"}`}
                   >
-                    {lastMsg.sender.name}: {lastMsg.content}
+                    {lastMsg.sender.id === currentUserId ? "Ti" : lastMsg.sender.name}:{" "}
+                    {lastMsg.content}
                   </p>
                 )}
               </div>

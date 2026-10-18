@@ -37,6 +37,7 @@ export function HeroSection({ musicianCount, bandCount, portraitSrcs }: Props) {
         <AnimatedGradientBg />
         <VideoBackground
           src="/landing/hero-loop.mp4"
+          srcMobile="/landing/hero-loop-mobile.mp4"
           poster="/landing/hero-poster.jpg"
           gradient="bg-transparent"
           className="absolute inset-0 w-full h-full"

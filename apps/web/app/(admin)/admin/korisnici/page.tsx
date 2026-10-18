@@ -49,8 +49,8 @@ export default async function KorisniciPage({ searchParams }: PageProps) {
               <th className="p-3 hidden md:table-cell">Email</th>
               <th className="p-3 hidden md:table-cell">Grad</th>
               <th className="p-3">Status</th>
-              <th className="p-3 hidden md:table-cell">Kreiran</th>
-              <th className="p-3 hidden md:table-cell">Aktivan</th>
+              <th className="p-3 hidden md:table-cell">Registrovan</th>
+              <th className="p-3 hidden md:table-cell">Poslednja aktivnost</th>
               <th className="p-3"></th>
             </tr>
           </thead>

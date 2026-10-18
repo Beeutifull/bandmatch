@@ -32,7 +32,7 @@ export default async function AuditPage({ searchParams }: PageProps) {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold mb-4">Audit log</h1>
+      <h1 className="text-2xl font-semibold mb-4">Dnevnik akcija</h1>
       <div className="border rounded-lg bg-card overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="border-b text-xs text-muted-foreground">
@@ -40,7 +40,7 @@ export default async function AuditPage({ searchParams }: PageProps) {
               <th className="p-3 text-left hidden md:table-cell">Vreme</th>
               <th className="p-3 text-left">Admin</th>
               <th className="p-3 text-left">Akcija</th>
-              <th className="p-3 text-left">Target</th>
+              <th className="p-3 text-left">Meta</th>
               <th className="p-3 text-left hidden md:table-cell">Razlog</th>
             </tr>
           </thead>
@@ -48,7 +48,7 @@ export default async function AuditPage({ searchParams }: PageProps) {
             {entries.length === 0 ? (
               <tr>
                 <td colSpan={5} className="p-8 text-center text-muted-foreground">
-                  Nema audit zapisa.
+                  Nema zapisa u dnevniku.
                 </td>
               </tr>
             ) : (
@@ -62,15 +62,15 @@ export default async function AuditPage({ searchParams }: PageProps) {
                   <td className="p-3 text-xs">
                     {e.targetType === "user" ? (
                       <Link href={`/admin/korisnici/${e.targetId}`} className="underline">
-                        user#{e.targetId.slice(0, 8)}
+                        korisnik#{e.targetId.slice(0, 8)}
                       </Link>
                     ) : e.targetType === "report" ? (
                       <Link href={`/admin/prijave/${e.targetId}`} className="underline">
-                        report#{e.targetId.slice(0, 8)}
+                        prijava#{e.targetId.slice(0, 8)}
                       </Link>
                     ) : e.targetType === "school" ? (
                       <Link href={`/admin/skole/${e.targetId}`} className="underline">
-                        school#{e.targetId.slice(0, 8)}
+                        škola#{e.targetId.slice(0, 8)}
                       </Link>
                     ) : (
                       `${e.targetType}#${e.targetId.slice(0, 8)}`

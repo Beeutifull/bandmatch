@@ -5,7 +5,7 @@ import { PrismaClient } from "@prisma/client";
 import next from "next";
 import { Server as SocketIOServer } from "socket.io";
 import { startMediaWorker } from "./lib/media/worker";
-import { seedDemoProfiles } from "./lib/seed-demo-data";
+import { seedDemoAll, unseedDemo } from "./lib/seed-demo-data";
 import { ensureReferenceData } from "./lib/seed-reference";
 
 const dev = process.env.NODE_ENV !== "production";
@@ -219,15 +219,16 @@ app.prepare().then(async () => {
     // Jednokratni demo seed na produkciji — upali SEED_DEMO=true u env-u, restartuj,
     // pa ugasi. Idempotentno (preskače postojeće), pa je bezbedno i ako ostane uključeno.
     if (process.env.SEED_DEMO === "true") {
-      seedDemoProfiles(socketDb)
-        .then((n) => console.log(`[seed-demo] kreirano ${n} demo profila`))
+      seedDemoAll(socketDb)
+        .then((r) => console.log("[seed-demo] gotovo", r))
         .catch((err) => console.error("[seed-demo] greška:", err));
     }
     // Brisanje demo profila: upali UNSEED_DEMO=true, restartuj, pa ugasi.
     if (process.env.UNSEED_DEMO === "true") {
-      socketDb.user
-        .deleteMany({ where: { email: { endsWith: "@bandmatch.test" } } })
-        .then((r) => console.log(`[unseed-demo] obrisano ${r.count} demo naloga`))
+      // Isto brisanje kao `pnpm unseed:demo`: prvo zavisni redovi, pa nalozi
+      // (samo deleteMany nad korisnicima puca na stranim ključevima).
+      unseedDemo(socketDb)
+        .then((n) => console.log(`[unseed-demo] obrisano ${n} demo naloga`))
         .catch((err) => console.error("[unseed-demo] greška:", err));
     }
   });

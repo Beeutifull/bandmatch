@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { PortraitMedia } from "@/lib/landing/data";
 
@@ -15,14 +16,62 @@ type GridMember = {
 
 // 8 musicians, 5 women + 3 men, mixed across the grid so genders aren't clustered.
 const MEMBERS: GridMember[] = [
-  { id: 1, name: "Ana P.", role: "Vokal · Pop, R&B", city: "Beograd", gradient: "from-[#2563eb] to-[#7c3aed]" },
-  { id: 2, name: "Marko D.", role: "Gitara · Rock", city: "Beograd", gradient: "from-[#059669] to-[#88cb10]" },
-  { id: 3, name: "Lena S.", role: "Klavijature · Electronic", city: "Beograd", gradient: "from-[#f59e0b] to-[#ed5468]" },
-  { id: 4, name: "Nikola V.", role: "Saxofon · Jazz", city: "Novi Sad", gradient: "from-[#88cb10] to-[#2563eb]" },
-  { id: 6, name: "Jovana R.", role: "Akustika · Folk", city: "Subotica", gradient: "from-[#e7c021] to-[#f59e0b]" },
-  { id: 5, name: "Mila K.", role: "Bubnjevi · Punk", city: "Novi Sad", gradient: "from-[#ed5468] to-[#c36fef]" },
-  { id: 7, name: "Stefan J.", role: "Bas · Funk", city: "Beograd", gradient: "from-[#e7c021] to-[#ed5468]" },
-  { id: 8, name: "Tara M.", role: "Violina · Indie", city: "Beograd", gradient: "from-[#c36fef] to-[#88cb10]" },
+  {
+    id: 1,
+    name: "Ana P.",
+    role: "Vokal · Pop, R&B",
+    city: "Beograd",
+    gradient: "from-[#2563eb] to-[#7c3aed]",
+  },
+  {
+    id: 2,
+    name: "Marko D.",
+    role: "Gitara · Rock",
+    city: "Beograd",
+    gradient: "from-[#059669] to-[#88cb10]",
+  },
+  {
+    id: 3,
+    name: "Lena S.",
+    role: "Klavijature · Electronic",
+    city: "Beograd",
+    gradient: "from-[#f59e0b] to-[#ed5468]",
+  },
+  {
+    id: 4,
+    name: "Nikola V.",
+    role: "Saxofon · Jazz",
+    city: "Novi Sad",
+    gradient: "from-[#88cb10] to-[#2563eb]",
+  },
+  {
+    id: 6,
+    name: "Jovana R.",
+    role: "Akustika · Folk",
+    city: "Subotica",
+    gradient: "from-[#e7c021] to-[#f59e0b]",
+  },
+  {
+    id: 5,
+    name: "Mila K.",
+    role: "Bubnjevi · Punk",
+    city: "Novi Sad",
+    gradient: "from-[#ed5468] to-[#c36fef]",
+  },
+  {
+    id: 7,
+    name: "Stefan J.",
+    role: "Bas · Funk",
+    city: "Beograd",
+    gradient: "from-[#e7c021] to-[#ed5468]",
+  },
+  {
+    id: 8,
+    name: "Tara M.",
+    role: "Violina · Indie",
+    city: "Beograd",
+    gradient: "from-[#c36fef] to-[#88cb10]",
+  },
 ];
 
 type Props = { media: PortraitMedia };
@@ -41,35 +90,18 @@ function PortraitMediaSlot({
     "absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105";
 
   if (video) {
-    return (
-      <video
-        aria-label={alt}
-        autoPlay
-        loop
-        muted
-        playsInline
-        preload="metadata"
-        poster={image ?? undefined}
-        className={cls}
-      >
-        <source src={video} type={video.endsWith(".webm") ? "video/webm" : "video/mp4"} />
-      </video>
-    );
+    return <LazyPortraitVideo alt={alt} video={video} image={image} className={cls} />;
   }
 
   if (image) {
     return (
-      <Image
-        src={image}
-        alt={alt}
-        fill
-        sizes="(max-width: 768px) 50vw, 25vw"
-        className={cls}
-      />
+      <Image src={image} alt={alt} fill sizes="(max-width: 768px) 50vw, 25vw" className={cls} />
     );
   }
 
-  return <div aria-label={alt} role="img" className={`bg-gradient-to-br ${member.gradient} ${cls}`} />;
+  return (
+    <div aria-label={alt} role="img" className={`bg-gradient-to-br ${member.gradient} ${cls}`} />
+  );
 }
 
 export function MusiciansGrid({ media }: Props) {
@@ -120,5 +152,57 @@ export function MusiciansGrid({ media }: Props) {
         </div>
       </div>
     </section>
+  );
+}
+
+/**
+ * Portretni video se preuzima i pušta tek kad uđe u vidno polje, a pauzira se
+ * kad izađe. Sa `autoPlay` su sva četiri videa (oko 2 MB) kretala odmah, i na
+ * telefonu, iako je mreža portreta niže na stranici.
+ */
+function LazyPortraitVideo({
+  alt,
+  video,
+  image,
+  className,
+}: {
+  alt: string;
+  video: string;
+  image: string | null;
+  className: string;
+}) {
+  const ref = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          el.play().catch(() => {});
+        } else {
+          el.pause();
+        }
+      },
+      { rootMargin: "200px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <video
+      ref={ref}
+      aria-label={alt}
+      loop
+      muted
+      playsInline
+      preload="none"
+      poster={image ?? undefined}
+      className={className}
+    >
+      <source src={video} type={video.endsWith(".webm") ? "video/webm" : "video/mp4"} />
+    </video>
   );
 }
