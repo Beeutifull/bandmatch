@@ -140,3 +140,17 @@ Redosled rada:
 - Koje tačno ekrane uslikati.
 - Tekst na slajdovima.
 - Kako se novi nalozi ubacuju: proširenje demo seeda ili poseban skript.
+
+## Izmena posle prve verzije (28. 10. 2026)
+
+Odluka vlasnika: ne davati unapred ponude koje obavezuju. Aplikacija je već prilagođena SuperVoice-u, pa se od škole očekuju saradnja i marketing.
+
+**Prezentacija:**
+- Novi slajd „Već urađeno“ ide pre koristi.
+- Slajd „Ponuda“ postaje „Predlog za početak“. Na njemu su samo premium za polaznike tokom pilota, status prve partner škole i podrška.
+- Slajd o studiju i probama nosi oznaku „Ideja za razgovor“, bez provizija.
+- Cene ostaju.
+
+**Pismo o namerama:** bez finansijskih uslova i bez ekskluzivnosti. Dalja saradnja se uređuje posebnim ugovorom posle pilota.
+
+**Šalabahter:** udeo, ekskluzivnost i popust za bivše polaznike prelaze u „rezerve“. Pominju se samo ako oni pitaju i samo uz protivuslugu.

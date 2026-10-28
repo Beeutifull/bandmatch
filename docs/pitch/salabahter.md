@@ -2,7 +2,7 @@
 
 Ovo je samo za tebe i ne pokazuje se publici. Prisutni su direktorka (peva), direktor (svira gitaru) i menadžer.
 
-## Tri pitanja (posle slajda 8)
+## Tri pitanja (posle slajda 9)
 
 1. „Šta vam je danas najteže: da popunite semestar, da zadržite polaznike ili da popunite studio?“ U zavisnosti od odgovora, naglasi:
    - **upis:** novi polaznici, prijave na audiciju sa snimkom;
@@ -18,12 +18,22 @@ Ovo je samo za tebe i ne pokazuje se publici. Prisutni su direktorka (peva), dir
 | „Skupo je“ ili „ko će to da plaća“ | Polaznici imaju premium besplatno. Pro (10–15 €) je za one koji se ozbiljno bave muzikom. Semestar je oko 1.000 €, a jedan sat sa popustom u Pegartu isplati pretplatu. |
 | „Naši polaznici nisu u bendovima“ | Upravo zato. Bendovi mesecima traže pevača, a vi ih imate. Aplikacija ih spaja. |
 | „Šta ako ne uspe?“ | Pilot traje jedan semestar, bez troška i bez obaveze. Ako ciljevi nisu ostvareni, svako ide svojim putem. |
-| „Koliko mi zarađujemo?“ | Budi iskren: udeo od 25% je bonus i u početku je mali novac. Prava vrednost su vidljivost, novi polaznici i posao za Pegart. Ozbiljna zarada dolazi sa rezervacijama i produkcijom (slajd 12). |
+| „Koliko mi zarađujemo?“ | Prava vrednost su vidljivost, novi polaznici i posao za Pegart. O novcu razgovaramo posle pilota, kad vidimo brojeve. Ako insistiraju, rezerva 1 (ispod). |
 | „Ime BandMatch već postoji negde“ | U Švajcarskoj postoji istoimena platforma. U Srbiji ga niko ne koristi, a žig proveravamo pre ozbiljnog brendiranja. |
 | „Ko još ima pristup podacima naših polaznika?“ | Samo škola vidi svoj panel. Polaznik sam odlučuje da unese kod. Pismo o namerama ima tačku o poverljivosti. |
-| „Da li radite i sa drugim školama?“ | Ne u Beogradu za pevanje. Ekskluzivnost traje 12 meseci od potpisivanja. |
+| „Da li radite i sa drugim školama?“ | Trenutno ne. SuperVoice je prva partner škola. Ako traže garanciju, rezerva 2 (ispod). |
 
-## Tok demoa (posle slajda 13)
+## Rezerve (samo ako pitaju)
+
+Ovo nije na slajdovima ni u pismu o namerama. Izvlači se jedna po jedna, samo kad treba da se pokrene razgovor, i važi tek u ugovoru posle pilota, ako su ciljevi ostvareni.
+
+1. **Udeo u prihodu:** 20–25% od pretplata korisnika koji su došli preko koda ili linka škole, na 12–24 meseca. Uobičajeno je 20–30%. Počni od nižeg.
+2. **Ekskluzivnost:** nijedna druga škola pevanja u Beogradu kao partner, 6–12 meseci. Počni od kraćeg.
+3. **Popust za bivše polaznike:** posle škole premium sa popustom (do oko 45%, kao Spotify za studente).
+
+Pravilo: za svaku rezervu traži nešto zauzvrat, na primer više objava, događaj sa njihovim poznatim izvođačem ili pominjanje u svakom semestru.
+
+## Tok demoa (posle slajda 14)
 
 Podeli kartice. Svako se prijavljuje sa svog telefona, a nalog škole otvori na laptopu.
 
@@ -37,7 +47,8 @@ Podeli kartice. Svako se prijavljuje sa svog telefona, a nalog škole otvori na 
 
 - Ne praviti nove naloge uživo (registracija nije deo demoa).
 - Ne raditi redeploy na Coolify-ju posle pripreme podataka.
-- Ne obećavati školu instrumenata ni funkcije sa slajda 12 kao da postoje.
+- Ne obećavati školu instrumenata ni funkcije sa slajda 13 kao da postoje.
+- Ne nuditi rezerve (ispod) na svoju ruku. One se pominju samo ako oni pitaju šta dobijaju dugoročno.
 - Ne navoditi broj članova Facebook grupa niti druge brojke koje nismo proverili.
 
 ## Posle demoa

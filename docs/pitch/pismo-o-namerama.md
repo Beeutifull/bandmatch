@@ -22,10 +22,9 @@ Pilot traje jedan semestar Škole, od [dd.mm.gggg.] do [dd.mm.gggg.]. Završava 
 
 ## 3. Šta BandMatch obezbeđuje
 
-- **Premium za polaznike.** Polaznici Škole koji se verifikuju kodom Škole dobijaju premium nalog besplatno dok pohađaju Školu. Posle toga dobijaju trajni popust od oko 45% na premium pretplatu.
-- **Udeo u prihodu.** Škola dobija 25% od neto prihoda od pretplata korisnika koji su se registrovali preko koda ili linka Škole, u trajanju od 24 meseca od registracije svakog takvog korisnika. Obračun i isplata su [mesečno / kvartalno], uz pregled broja korisnika i iznosa.
-- **Status osnivačkog partnera.** Škola nosi oznaku osnivačkog partnera na Platformi. U periodu od 12 meseci od potpisivanja ovog pisma BandMatch ne sklapa partnerstvo ni sa jednom drugom školom pevanja u Beogradu.
-- **Stranica i panel Škole.** Škola dobija javnu stranicu na Platformi, panel za pravljenje kodova za polaznike i pregled verifikovanih polaznika.
+- **Premium za polaznike.** Polaznici Škole koji se verifikuju kodom Škole dobijaju premium nalog besplatno tokom pilota.
+- **Status prve partner škole.** Škola nosi oznaku partner škole na Platformi.
+- **Stranica i panel Škole.** Škola dobija javnu stranicu na Platformi, panel za pravljenje kodova za polaznike i pregled verifikovanih polaznika, kao i podršku tokom pilota.
 - **Bez troškova.** Škola u toku pilota nema nikakvih troškova prema BandMatch-u.
 
 ## 4. Šta Škola obezbeđuje
@@ -48,7 +47,7 @@ Strane će na kraju pilota zajedno proceniti sledeće ciljeve. Ciljevi su orijen
 
 ## 6. Posle pilota
 
-Strane će u roku od 30 dana od završetka pilota razmotriti zaključenje ugovora o saradnji na 12 meseci. Ugovor se automatski produžava, uz mogućnost raskida otkaznim rokom od 30 dana.
+U roku od 30 dana od završetka pilota strane će zajedno pregledati rezultate iz tačke 5 i razgovarati o uslovima dalje saradnje. Ti uslovi se uređuju posebnim ugovorom.
 
 ## 7. Poverljivost
 
