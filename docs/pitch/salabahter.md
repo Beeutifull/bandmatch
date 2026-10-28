@@ -1,6 +1,6 @@
 # Šalabahter za sastanak sa SuperVoice-om
 
-Ovo je samo za tebe i ne pokazuje se publici. Prisutni su Suzana Branković (direktorka, peva), Petar Branković (direktor, gitara) i Luka (menadžer).
+Ovo je samo za tebe i ne pokazuje se publici. Prisutni su direktorka (peva), direktor (svira gitaru) i menadžer.
 
 ## Tri pitanja (posle slajda 8)
 
@@ -27,9 +27,9 @@ Ovo je samo za tebe i ne pokazuje se publici. Prisutni su Suzana Branković (dir
 
 Podeli kartice. Svako se prijavljuje sa svog telefona, a nalog škole otvori na laptopu.
 
-1. **Suzana (vokal):** otvori Poruke. Bend „Beogradski Ritam“ joj piše da traži vokal. Neka odgovori, pa pokaži kako poruka stiže uživo.
-2. **Petar (gitara):** Poruke, gde ga bubnjar Nikola traži za rok postavu. Zatim Pretraga: filter po instrumentu i gradu, pa procenat podudaranja.
-3. **Luka (bubnjar početnik):** poziv na jam polaznika. Otvori Događaje, „Jam polaznika i gostiju“, gde je već prijavljen.
+1. **Direktorka (vokal):** otvori Poruke. Bend „Beogradski Ritam“ joj piše da traži vokal. Neka odgovori, pa pokaži kako poruka stiže uživo.
+2. **Direktor (gitara):** Poruke, gde ga bubnjar Nikola traži za rok postavu. Zatim Pretraga: filter po instrumentu i gradu, pa procenat podudaranja.
+3. **Menadžer (bubnjar početnik):** poziv na jam polaznika. Otvori Događaje, „Jam polaznika i gostiju“, gde je već prijavljen.
 4. **Nalog škole na laptopu:** Moja škola, statistika, napravi jedan kod. Neka neko od njih unese kod na `/skola/supervoice` i dobije bedž.
 5. **Javna stranica škole** `/skola/supervoice`: polaznici, programi, događaji.
 

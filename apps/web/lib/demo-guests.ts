@@ -6,8 +6,11 @@ import { z } from "zod";
  * završava na @bandmatch.test, da bi ih `unseedDemo` posle demoa obrisao.
  */
 const demoGuestSchema = z.object({
+  // Prijava traži email malim slovima, pa ga tako i čuvamo.
   email: z
     .string()
+    .trim()
+    .toLowerCase()
     .email()
     .refine((e) => e.endsWith("@bandmatch.test"), "email mora da se završava na @bandmatch.test"),
   name: z.string().min(2).max(80),

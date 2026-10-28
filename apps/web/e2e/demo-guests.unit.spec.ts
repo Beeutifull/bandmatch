@@ -84,3 +84,9 @@ test("neispravan youtubeUrl se odbija", () => {
   expect(r.guests).toHaveLength(0);
   expect(r.errors).toHaveLength(1);
 });
+
+test("email se svodi na mala slova i bez razmaka, jer prijava traži malim slovima", () => {
+  const r = parseDemoGuests(JSON.stringify([{ ...valid[0], email: " Ana@BandMatch.test " }]));
+  expect(r.errors).toEqual([]);
+  expect(r.guests[0].email).toBe("ana@bandmatch.test");
+});

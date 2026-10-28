@@ -1,4 +1,4 @@
-import type { PrismaClient } from "@prisma/client";
+import type { Prisma, PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { type DemoGuest, parseDemoGuests } from "./demo-guests";
 import { ensureReferenceData } from "./seed-reference";
@@ -719,8 +719,11 @@ export async function seedDemoConversations(prisma: PrismaClient): Promise<numbe
   return created;
 }
 
+/** Klijent ili transakcija: helperi se koriste i van i unutar `$transaction`. */
+type Db = PrismaClient | Prisma.TransactionClient;
+
 async function createDemoConversation(
-  prisma: PrismaClient,
+  prisma: Db,
   aId: string,
   bId: string,
   messages: DemoConversation["messages"],
@@ -745,7 +748,7 @@ async function createDemoConversation(
   }
 }
 
-async function haveConversation(prisma: PrismaClient, aId: string, bId: string): Promise<boolean> {
+async function haveConversation(prisma: Db, aId: string, bId: string): Promise<boolean> {
   const c = await prisma.conversation.findFirst({
     where: {
       AND: [
@@ -1178,69 +1181,78 @@ export async function seedDemoGuests(prisma: PrismaClient, guests: DemoGuest[]):
     if (await prisma.user.findUnique({ where: { email: g.email }, select: { id: true } })) continue;
     const role = GUEST_ROLES[g.role];
     const coords = cities[g.city] ?? cities.Beograd;
-    const user = await prisma.user.create({
-      data: {
-        email: g.email,
-        name: g.name,
-        passwordHash: await bcrypt.hash(g.password, 10),
-        emailVerified: new Date(),
-        image: g.image ?? null,
-        gender: g.gender,
-      },
-    });
-    await prisma.musicianProfile.create({
-      data: {
-        userId: user.id,
-        bio: g.bio,
-        experienceLevel: role.level,
-        city: g.city,
-        latitude: coords.lat,
-        longitude: coords.lng,
-        lookingFor: role.lookingFor,
-        availableDays: [],
-        musicEducation: role.education,
-        commitment: role.commitment,
-        travelRadius: "CITY_ONLY",
-        youtubeUrl: g.youtubeUrl ?? null,
-        youtubePublic: true,
-        onboardingCompletedAt: new Date(),
-        instruments: instMap[role.instrument]
-          ? {
-              create: [
-                { instrumentId: instMap[role.instrument], skillLevel: role.level, isPrimary: true },
-              ],
-            }
-          : undefined,
-        genres: {
-          create: role.genres.filter((s) => genreMap[s]).map((s) => ({ genreId: genreMap[s] })),
+    const passwordHash = await bcrypt.hash(g.password, 10);
+    // Sve ili ništa: polovično napravljen gost bi se pri sledećem seedu preskočio
+    // („već postoji“) i ostao bez profila, poruke i dolaska.
+    await prisma.$transaction(async (tx) => {
+      const user = await tx.user.create({
+        data: {
+          email: g.email,
+          name: g.name,
+          passwordHash,
+          emailVerified: new Date(),
+          image: g.image ?? null,
+          gender: g.gender,
         },
-      },
-    });
-    await prisma.media.createMany({
-      data: role.showcase.map((url, i) => ({
-        userId: user.id,
-        type: "IMAGE" as const,
-        status: "READY" as const,
-        url,
-        sortOrder: i,
-        featured: i === 0,
-      })),
-    });
-    const writerId = ids[role.writer];
-    if (writerId && !(await haveConversation(prisma, writerId, user.id))) {
-      await createDemoConversation(
-        prisma,
-        writerId,
-        user.id,
-        [{ from: "a", text: role.message }],
-        new Date(Date.now() - 2 * 60 * 60 * 1000),
-      );
-    }
-    if (event) {
-      await prisma.eventRSVP.create({
-        data: { eventId: event.id, userId: user.id, status: "GOING" },
       });
-    }
+      await tx.musicianProfile.create({
+        data: {
+          userId: user.id,
+          bio: g.bio,
+          experienceLevel: role.level,
+          city: g.city,
+          latitude: coords.lat,
+          longitude: coords.lng,
+          lookingFor: role.lookingFor,
+          availableDays: [],
+          musicEducation: role.education,
+          commitment: role.commitment,
+          travelRadius: "CITY_ONLY",
+          youtubeUrl: g.youtubeUrl ?? null,
+          youtubePublic: true,
+          onboardingCompletedAt: new Date(),
+          instruments: instMap[role.instrument]
+            ? {
+                create: [
+                  {
+                    instrumentId: instMap[role.instrument],
+                    skillLevel: role.level,
+                    isPrimary: true,
+                  },
+                ],
+              }
+            : undefined,
+          genres: {
+            create: role.genres.filter((s) => genreMap[s]).map((s) => ({ genreId: genreMap[s] })),
+          },
+        },
+      });
+      await tx.media.createMany({
+        data: role.showcase.map((url, i) => ({
+          userId: user.id,
+          type: "IMAGE" as const,
+          status: "READY" as const,
+          url,
+          sortOrder: i,
+          featured: i === 0,
+        })),
+      });
+      const writerId = ids[role.writer];
+      if (writerId && !(await haveConversation(tx, writerId, user.id))) {
+        await createDemoConversation(
+          tx,
+          writerId,
+          user.id,
+          [{ from: "a", text: role.message }],
+          new Date(Date.now() - 2 * 60 * 60 * 1000),
+        );
+      }
+      if (event) {
+        await tx.eventRSVP.create({
+          data: { eventId: event.id, userId: user.id, status: "GOING" },
+        });
+      }
+    });
     created++;
   }
   return created;
