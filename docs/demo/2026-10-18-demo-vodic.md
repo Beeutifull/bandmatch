@@ -15,6 +15,10 @@ Svi demo nalozi imaju lozinku `Demo123!`.
 
 Ako se kod jednom iskoristi, za sledeću probu treba muzičar bez bedža. Bedž se ukida na stranici škole u adminu („Ukini“).
 
+## Prezentacija
+
+Prezentacija za sastanak sa SuperVoice-om nalazi se na https://claude.ai/artifact/3oLZ3vDX3M4yv9Tup7nJ5q. Iz nje može da se preuzme PowerPoint ili PDF, a uz svaki slajd postoje beleške za govor. Kopija izvora je u `docs/pitch/deck/`.
+
 ## Nalozi za goste
 
 Publika (npr. vlasnici škole) dobija svoje naloge, sa svojim imenom. Prava imena se ne upisuju u kod, nego u env promenljivu `DEMO_GUESTS` na Coolify-ju, zajedno sa `SEED_DEMO=true`:
