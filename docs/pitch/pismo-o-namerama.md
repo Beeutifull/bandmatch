@@ -4,7 +4,7 @@
 
 **o pilot saradnji na promociji platforme BandMatch**
 
-Zaključeno u Beogradu, dana [__.__.____.] između:
+Zaključeno u Beogradu, dana [dd.mm.gggg.] između:
 
 1. **Nemanja Cvetojević**, fizičko lice, JMBG [_____________], adresa [_______________________] (u daljem tekstu: **BandMatch**),
 
@@ -18,7 +18,7 @@ Strane izražavaju nameru da zajedno sprovedu pilot saradnju. U toku pilota Ško
 
 ## 2. Trajanje pilota
 
-Pilot traje jedan semestar Škole, od [__.__.____.] do [__.__.____.]. Završava se zajedničkim koncertom ili događajem Škole, najavljenim i organizovanim kroz Platformu.
+Pilot traje jedan semestar Škole, od [dd.mm.gggg.] do [dd.mm.gggg.]. Završava se zajedničkim koncertom ili događajem Škole, najavljenim i organizovanim kroz Platformu.
 
 ## 3. Šta BandMatch obezbeđuje
 
@@ -67,4 +67,4 @@ Pismo je sačinjeno u dva istovetna primerka, po jedan za svaku stranu.
 | &nbsp; | &nbsp; |
 | ______________________________ | ______________________________ |
 | Nemanja Cvetojević | [ime i prezime, funkcija] |
-| Datum: [__.__.____.] | Datum: [__.__.____.] |
+| Datum: [dd.mm.gggg.] | Datum: [dd.mm.gggg.] |
