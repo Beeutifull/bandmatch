@@ -61,6 +61,8 @@ Publika (npr. vlasnici škole) dobija svoje naloge, sa svojim imenom. Prava imen
 
 ## Pre demoa
 
+- U super admin panelu (Škole → SuperVoice → izmena) proveri opis škole. Stari opis sa produkcije pominje „7 programa“ i „jedini Steinberg centar“, a to nismo proverili. Predlog: „Škola pevanja i audio produkcije u Beogradu, od 2013. Svaki semestar se završava javnim koncertom, a u sastavu škole je studio Pegart.“
+
 - [ ] Deploy poslednjeg `main`-a. Migracije se primenjuju same tokom build-a.
 - [ ] Demo podaci: u Coolify-ju postavi `SEED_DEMO=true`, restartuj, pa vrati na `false`. Seed je idempotentan. Dodaje SuperVoice polaznike i nalog osoblja, sačuvane profile i obaveštenja. Događaje koji su prošli pomera u naredne dve nedelje.
 - [ ] **Ne radi redeploy posle pripreme podataka** dok fajlovi nisu na trajnom volumenu. Uploadovani avatari i snimci su na disku kontejnera i nestaju sa novim kontejnerom. U Coolify-ju dodaj Persistent Storage za `/repo/apps/web/uploads`.
