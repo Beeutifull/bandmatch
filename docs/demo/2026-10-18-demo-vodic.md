@@ -15,6 +15,34 @@ Svi demo nalozi imaju lozinku `Demo123!`.
 
 Ako se kod jednom iskoristi, za sledeću probu treba muzičar bez bedža. Bedž se ukida na stranici škole u adminu („Ukini“).
 
+## Nalozi za goste
+
+Publika (npr. vlasnici škole) dobija svoje naloge, sa svojim imenom. Prava imena se ne upisuju u kod, nego u env promenljivu `DEMO_GUESTS` na Coolify-ju, zajedno sa `SEED_DEMO=true`:
+
+```json
+[
+  {"email":"ana@bandmatch.test","name":"Ana Primer","password":"NekaLozinka1","role":"VOCAL","gender":"FEMALE","city":"Beograd","bio":"Pevam pop i soul.","youtubeUrl":"https://www.youtube.com/watch?v=..."},
+  {"email":"marko@bandmatch.test","name":"Marko Primer","password":"NekaLozinka1","role":"GUITAR","gender":"MALE","city":"Beograd","bio":"Gitarista i producent."},
+  {"email":"luka@bandmatch.test","name":"Luka Primer","password":"NekaLozinka1","role":"BEGINNER_DRUMS","gender":"MALE","city":"Beograd","bio":"Tek počinjem."}
+]
+```
+
+**Pravila:**
+- Email mora da se završava na `@bandmatch.test`, inače se gost preskače. Tako ih brisanje demo podataka uklanja.
+- Lozinka mora imati najmanje 8 znakova.
+- `role` je jedno od `VOCAL`, `GUITAR` ili `BEGINNER_DRUMS`.
+- `image` i `youtubeUrl` nisu obavezni. Moraju biti `https://` linkovi. Bez slike se prikazuju inicijali.
+
+**Šta svaki gost dobija:**
+- profil po ulozi;
+- dve showcase slike;
+- jednu poruku od demo muzičara (vokal od Marka iz „Beogradskog Ritma“, gitarista od bubnjara Nikole, bubnjar početnik od Jovane);
+- dolazak na „Jam polaznika i gostiju“.
+
+**Ponovno pokretanje:** postojeći nalog se ne menja. Ako treba promeniti ime ili lozinku, prvo obriši demo podatke (`UNSEED_DEMO`), pa ponovo pokreni seed.
+
+**Neispravan unos:** server se normalno podiže, a u logu stoji `[seed-demo] gost preskočen: ...`.
+
 ## Redosled
 
 1. **Landing, telefon, odjavljen (45 s).** Polako skroluj: video, mreža portreta, tri koraka.

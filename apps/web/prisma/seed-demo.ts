@@ -18,7 +18,7 @@ const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString }) })
 seedDemoAll(prisma)
   .then(async (r) => {
     console.log(
-      `🌱 demo seed gotov — profili:+${r.profiles}, media:+${r.media}, bendovi:+${r.bands}, konverzacije:+${r.conversations}, događaji:+${r.events}, škola:+${r.school}`,
+      `🌱 demo seed gotov — profili:+${r.profiles}, media:+${r.media}, bendovi:+${r.bands}, konverzacije:+${r.conversations}, događaji:+${r.events}, škola:+${r.school}, gosti:+${r.guests}`,
     );
     await prisma.$disconnect();
   })
