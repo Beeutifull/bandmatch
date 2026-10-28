@@ -1,0 +1,4 @@
+# Izlaz sadrži lozinke i prava imena — nikad u git.
+*.html
+*.pdf
+*.json
