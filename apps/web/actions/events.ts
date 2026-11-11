@@ -125,7 +125,13 @@ export async function toggleRSVP(eventId: string, status: "GOING" | "INTERESTED"
 
   const event = await db.event.findUnique({
     where: { id: eventId },
-    select: { creatorId: true, title: true, cancelledAt: true, startsAt: true },
+    select: {
+      creatorId: true,
+      title: true,
+      cancelledAt: true,
+      startsAt: true,
+      maxAttendees: true,
+    },
   });
   if (!event) {
     return { error: "Događaj nije pronađen." };
@@ -135,6 +141,16 @@ export async function toggleRSVP(eventId: string, status: "GOING" | "INTERESTED"
   }
   if (event.startsAt.getTime() < Date.now()) {
     return { error: "Događaj je već prošao." };
+  }
+  // Ograničen broj mesta: „Dolazim" ne prolazi kad su mesta popunjena
+  // (korisnik koji već dolazi se ne broji protiv samog sebe).
+  if (status === "GOING" && event.maxAttendees) {
+    const going = await db.eventRSVP.count({
+      where: { eventId, status: "GOING", userId: { not: session.user.id } },
+    });
+    if (going >= event.maxAttendees) {
+      return { error: "Sva mesta su popunjena." };
+    }
   }
 
   await db.eventRSVP.upsert({

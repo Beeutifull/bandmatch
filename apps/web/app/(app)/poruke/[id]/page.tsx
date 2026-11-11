@@ -1,6 +1,6 @@
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getConversations, getMessages } from "@/actions/messages";
 import { ChatWindow } from "@/components/messaging/chat-window";
 import { ConversationList } from "@/components/messaging/conversation-list";
@@ -13,7 +13,12 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
   if (!session?.user) redirect("/prijava");
 
   const { id } = await params;
-  const [conversations, messages] = await Promise.all([getConversations(), getMessages(id)]);
+  // Nepostojeći ili tuđi razgovor: „Stranica ne postoji", ne sirova greška servera.
+  const [conversations, messages] = await Promise.all([
+    getConversations(),
+    getMessages(id).catch(() => null),
+  ]);
+  if (!messages) notFound();
 
   // Find the other user's name for the header
   const currentConv = conversations.find((c) => c.id === id);

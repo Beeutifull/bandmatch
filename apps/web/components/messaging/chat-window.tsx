@@ -3,7 +3,8 @@
 import { Send } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useEffect, useRef, useState } from "react";
-import { sendMessage } from "@/actions/messages";
+import { toast } from "sonner";
+import { markConversationRead, sendMessage } from "@/actions/messages";
 import { getSocket } from "@/lib/socket-client";
 import { MessageBubble } from "./message-bubble";
 
@@ -13,6 +14,8 @@ interface Message {
   createdAt: Date;
   sender: { id: string; name: string; image: string | null };
 }
+
+const MAX_MESSAGE_LENGTH = 5000;
 
 interface ChatWindowProps {
   conversationId: string;
@@ -25,6 +28,8 @@ export function ChatWindow({ conversationId, initialMessages }: ChatWindowProps)
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const selfIdRef = useRef(session?.user?.id);
+  selfIdRef.current = session?.user?.id;
 
   // Auto-scroll to bottom — scroll the messages CONTAINER, not the document.
   // (scrollIntoView na sentinelu je skrolovao celu stranicu i gurao mobilni heder
@@ -38,9 +43,17 @@ export function ChatWindow({ conversationId, initialMessages }: ChatWindowProps)
   useEffect(() => {
     const socket = getSocket();
 
-    socket.emit("join-conversation", conversationId);
+    // Ulazak u sobu razgovora, i ponovo posle svakog prekida veze: server ne
+    // pamti sobe preko prekida, pa bi bez ovoga poruke prestale da stižu uživo.
+    const join = () => socket.emit("join-conversation", conversationId);
+    join();
+    socket.on("connect", join);
 
     const handleNewMessage = (message: Message) => {
+      // Poruka je stigla u otvoren razgovor, dakle viđena je.
+      if (message.sender.id !== selfIdRef.current) {
+        markConversationRead(conversationId).catch(() => {});
+      }
       // Add message only if not already in the list (prevents duplicates)
       setMessages((prev) => {
         if (prev.some((m) => m.id === message.id)) return prev;
@@ -51,6 +64,7 @@ export function ChatWindow({ conversationId, initialMessages }: ChatWindowProps)
     socket.on("new-message", handleNewMessage);
 
     return () => {
+      socket.off("connect", join);
       socket.off("new-message", handleNewMessage);
       socket.emit("leave-conversation", conversationId);
     };
@@ -74,6 +88,7 @@ export function ChatWindow({ conversationId, initialMessages }: ChatWindowProps)
       });
     } catch {
       setInput(content); // restore on error
+      toast.error("Poruka nije poslata. Proveri vezu i pokušaj ponovo.");
     } finally {
       setSending(false);
     }
@@ -105,7 +120,7 @@ export function ChatWindow({ conversationId, initialMessages }: ChatWindowProps)
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="Napiši poruku..."
-          disabled={sending}
+          maxLength={MAX_MESSAGE_LENGTH}
           className="flex-1 bg-input border border-border rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-shadow placeholder:text-muted-foreground disabled:opacity-50"
         />
         <button

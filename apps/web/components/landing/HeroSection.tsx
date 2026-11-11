@@ -88,6 +88,12 @@ export function HeroSection({ musicianCount, bandCount, portraitSrcs }: Props) {
               Pretraži muzičare
             </Link>
           </div>
+          <p className="mt-4 text-sm text-white/70">
+            Već imaš nalog?{" "}
+            <Link href="/prijava" className="font-semibold text-white underline underline-offset-4">
+              Prijavi se
+            </Link>
+          </p>
         </div>
 
         <div className="hidden lg:block relative w-[360px] h-[400px] flex-shrink-0">

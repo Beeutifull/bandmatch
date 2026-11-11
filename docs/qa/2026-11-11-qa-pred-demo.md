@@ -206,3 +206,52 @@ Dodatni trag na živoj verziji: `demo-2` je na jednom događaju označen kao „
 | Brzina na telefonu, „Fast 4G", bez keša | glavni sadržaj za 430 do 830 ms na svim stranicama |
 | Početna stranica | 1,6 MB, ostale oko 400 KB |
 | Ograničenje prijava | 10 po nalogu i 30 po adresi na 15 minuta; dovoljno za demo |
+
+## Treći krug, noć 11. na 12. novembar: ceo tok po etapama
+
+Rađeno na lokalnom produkcijskom buildu iza HTTP/2, na laptopu (1440) i telefonu (390, dodir). Svaka radnja koja nešto menja potvrđena je na tri mesta: odmah na ekranu, posle osvežavanja i u bazi. Ključne radnje su ponovljene posle 8 sekundi mirovanja.
+
+| Etapa | Obuhvat | Ishod |
+|---|---|---|
+| A: nalog | landing, registracija, potvrda email-a, onboarding, prijava i odjava, zaboravljena lozinka, podešavanja, brisanje naloga | glavni put radi; 1 ozbiljna greška i 4 vidljive |
+| B: muzičar | dashboard, pretraga (72 provere naspram baze), tuđi profil, izmena profila, slike i video, Sačuvano, obaveštenja | glavni put radi; 5 vidljivih grešaka |
+| C: zajedničko | poruke uživo, bendovi i pozivnice, događaji i dolazak (42 promene, 0 zaglavljenih) | 1 ozbiljna greška u porukama uživo, 6 vidljivih |
+| D: škola i admin | stranica škole, ceo krug koda, panel škole, super admin, ban, greške i ivice | glavni put radi; 3 mane u onome što gosti gledaju |
+
+### Ispravljeno na grani `fix/qa-etape`
+
+**21. Poruke uživo su povremeno prestajale da stižu.** Tri komponente su pri učitavanju stranice tražile vezu, a svaka je ponovo zvala `connect()` dok je povezivanje još trajalo. Server na dupli zahtev zatvara vezu, a posle ponovnog povezivanja razgovor se nije vraćao u svoju sobu. Lokalno 8 od 32 otvaranja razgovora, na živoj verziji 1 od 28. Posle ispravke 20 od 20.
+
+**22. Link za potvrdu novog email-a je davao grešku servera.** `signOut` je zvan iz renderovanja stranice, gde kolačići ne mogu da se menjaju. Email se ipak menjao.
+
+**23. Ostalo ispravljeno:**
+- bedž škole na kartici muzičara u pretrazi i u preporukama;
+- tabela kodova u panelu škole na telefonu;
+- nalog škole: uklonjen „Nazad u aplikaciju" koji je vraćao na istu stranicu, javna stranica škole bez menija za muzičare i bez ponude „Unesi kod";
+- prijava profila sa telefona;
+- poruke o grešci na srpskom (ponovljena prijava i recenzija, predug tekst, događaj bez tipa);
+- oznaka `[r:…]` u obaveštenju podnosiocu prijave;
+- tuđi ili nepostojeći razgovor daje „Stranica ne postoji";
+- dugačka reč više ne širi profil;
+- srce na dashboardu pamti sačuvane profile;
+- dostupni dani u izmeni profila više nisu pomereni za jedan;
+- opciona polja profila mogu da se obrišu; link bez `https://` se dopunjava, neispravan se odbija uz poruku;
+- poruke viđene uživo više ne ostaju u brojaču nepročitanih; polje za poruku ne gubi fokus; predugačka poruka dobija objašnjenje;
+- obaveštenje o pozivnici vodi na stranu sa pozivnicama; popunjen događaj odbija „Dolazim";
+- `callbackUrl` odbija i oblike sa obrnutom kosom crtom i tabulatorom;
+- podnožje landinga bez linkova ka nepostojećim stranicama, link „Prijavi se" na landingu;
+- uklanjanje sa stranice „Sačuvano", pretraga u admin listi korisnika, poruka za fajl koji nije slika, dugme za zatvaranje uvećane slike na telefonu, obaveštenja na ekranu su premeštena na vrh da ne prekrivaju dugmad.
+
+### Ostaje za posle demoa
+
+- Napuštanje benda ne postoji; autor ne može da izmeni ni otkaže događaj, samo da ga obriše.
+- Banovani korisnik u otvorenoj sesiji završi na prijavi bez objašnjenja.
+- Grad bez kvačica („nis") ne nalazi Niš.
+- Direktno otvaranje `/onboarding` sa završenim onboardingom na trenutak prikaže grešku pa otvori dashboard.
+- „Pošalji novi link" sa stranice neispravnog linka za potvrdu vodi na stranicu bez dugmeta.
+- Svaka promena dolaska šalje autoru događaja novo obaveštenje.
+- Ban trajno izbacuje korisnika iz benda i otkazuje njegove događaje i kad se ban skine.
+
+### Nije provereno u ovom krugu
+
+Istekao kod škole, „Sakrij medij", „Sakrij recenziju", „Deaktiviraj školu", „Nova škola", limit od 4 slike i 4 videa, tamna tema po svim stranicama, Google i Facebook prijava, stvarno slanje mejlova, pravi telefon.

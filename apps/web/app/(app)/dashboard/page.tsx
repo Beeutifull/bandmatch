@@ -93,6 +93,7 @@ export default async function DashboardPage() {
     pendingInvites,
     unreadMessagesCount,
     newReviewsCount,
+    savedRows,
   ] = await Promise.all([
     getRecommendedMusicians(userId, 6),
     getUpcomingEventsInCity(myCity, 7, 4),
@@ -103,7 +104,10 @@ export default async function DashboardPage() {
     db.review.count({
       where: { reviewedId: userId, createdAt: { gte: twoWeeksAgo } },
     }),
+    // Koje profile je korisnik već sačuvao, da srce na kartici bude puno.
+    db.savedProfile.findMany({ where: { saverId: userId }, select: { savedId: true } }),
   ]);
+  const savedIds = new Set(savedRows.map((r) => r.savedId));
 
   const hasMedia = user.media.length > 0;
 
@@ -181,6 +185,8 @@ export default async function DashboardPage() {
                 instruments={r.instruments}
                 genres={r.genres}
                 matchScore={Math.round(r.score)}
+                initialSaved={savedIds.has(r.userId)}
+                school={r.school}
                 variant="glass"
               />
             ))}
@@ -302,7 +308,7 @@ export default async function DashboardPage() {
                   <div className="flex items-center justify-between gap-2">
                     <p className="font-semibold truncate">{band.name}</p>
                     <span className="text-xs text-muted-foreground whitespace-nowrap">
-                      {band._count.members} članova
+                      {band._count.members} {plural(band._count.members, ["član", "člana", "članova"])}
                     </span>
                   </div>
                   <p className="text-xs text-muted-foreground">{band.city}</p>

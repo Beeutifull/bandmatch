@@ -12,7 +12,10 @@ export function getSocket(): Socket {
       transports: ["websocket"],
     });
   }
-  if (!socket.connected) {
+  // Poveži samo ako je veza zaista ugašena. `active` je true i dok povezivanje
+  // još traje; drugi connect() u tom trenutku šalje serveru dupli zahtev za
+  // povezivanje, server na to zatvori vezu i poruke prestanu da stižu uživo.
+  if (!socket.connected && !socket.active) {
     socket.connect();
   }
   return socket;

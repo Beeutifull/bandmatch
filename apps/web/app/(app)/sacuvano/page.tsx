@@ -1,5 +1,6 @@
 import { Bookmark, Search } from "lucide-react";
 import Link from "next/link";
+import { SaveButton } from "@/components/profile/save-button";
 import { GlassBackdrop } from "@/components/shared/glass-backdrop";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { Badge } from "@/components/ui/badge";
@@ -50,6 +51,8 @@ export default async function SavedPage() {
                     <p className="font-medium truncate">{user.name}</p>
                     <p className="text-sm text-muted-foreground">{profile.city}</p>
                   </div>
+                  {/* Uklanjanje iz sačuvanih bez odlaska na profil. */}
+                  <SaveButton userId={user.id} initialSaved />
                 </div>
                 <div className="flex flex-wrap gap-1 mt-3">
                   {profile.genres.slice(0, 3).map((g) => (

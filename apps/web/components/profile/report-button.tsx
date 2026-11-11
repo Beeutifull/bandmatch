@@ -86,13 +86,23 @@ export function ReportButton({ target, triggerVariant = "icon" }: ReportButtonPr
     const { reportedId, targetType, targetId } = unpackTarget(target);
     startTransition(async () => {
       try {
-        await createReport({ reportedId, reason, details: details || undefined, targetType, targetId });
+        const result = await createReport({
+          reportedId,
+          reason,
+          details: details || undefined,
+          targetType,
+          targetId,
+        });
+        if ("error" in result) {
+          toast.error(result.error);
+          return;
+        }
         toast.success("Prijava je uspešno poslata");
         setOpen(false);
         setReason("");
         setDetails("");
-      } catch (error) {
-        toast.error(error instanceof Error ? error.message : "Greška pri slanju prijave");
+      } catch {
+        toast.error("Greška pri slanju prijave. Pokušaj ponovo.");
       }
     });
   }

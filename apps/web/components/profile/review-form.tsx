@@ -33,17 +33,21 @@ export function ReviewForm({ reviewedId }: ReviewFormProps) {
 
     startTransition(async () => {
       try {
-        await createReview({
+        const result = await createReview({
           reviewedId,
           rating,
           text: text || undefined,
           context: context || undefined,
         });
+        if ("error" in result) {
+          toast.error(result.error);
+          return;
+        }
         toast.success("Recenzija je uspešno dodata");
         setSubmitted(true);
         router.refresh();
-      } catch (error) {
-        toast.error(error instanceof Error ? error.message : "Greška pri dodavanju recenzije");
+      } catch {
+        toast.error("Greška pri dodavanju recenzije. Pokušaj ponovo.");
       }
     });
   }

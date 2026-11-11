@@ -58,7 +58,8 @@ export async function sendBandInvite(bandId: string, invitedUserId: string) {
     "BAND_INVITE",
     "Pozivnica za bend",
     `Pozvani ste da se pridružite bendu "${band?.name}".`,
-    `/bend/${bandId}`,
+    // Na stranu sa pozivnicama: tamo su dugmad „Prihvati" i „Odbij".
+    "/bend/pozivnice",
   );
 
   revalidatePath("/bend");

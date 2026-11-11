@@ -23,12 +23,12 @@ export async function createReport(input: {
   });
 
   if (parsed.reportedId === session.user.id) {
-    throw new Error("Ne možeš prijaviti sebe");
+    return { error: "Ne možeš prijaviti sebe" };
   }
 
   // Bez ograničenja jedan nalog može da zatrpa red prijava.
   const { success } = rateLimit(`report:${session.user.id}`, 10, 60 * 60 * 1000);
-  if (!success) throw new Error("Previše prijava. Pokušaj ponovo kasnije.");
+  if (!success) return { error: "Previše prijava. Pokušaj ponovo kasnije." };
 
   const targetType: ReportTargetType = input.targetType ?? "USER";
   if (!TARGET_TYPES.includes(targetType)) throw new Error("Nevažeća prijava");
@@ -51,10 +51,10 @@ export async function createReport(input: {
   });
 
   if (existing) {
-    throw new Error("Već si prijavio ovog korisnika");
+    return { error: "Već si prijavio ovog korisnika" };
   }
 
-  return db.report.create({
+  await db.report.create({
     data: {
       reporterId: session.user.id,
       reportedId: parsed.reportedId,
@@ -64,6 +64,7 @@ export async function createReport(input: {
       targetId,
     },
   });
+  return { ok: true as const };
 }
 
 const TARGET_TYPES: ReportTargetType[] = ["USER", "MEDIA", "REVIEW", "EVENT"];

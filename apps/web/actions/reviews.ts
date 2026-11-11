@@ -14,7 +14,7 @@ export async function createReview(data: unknown) {
 
   // Can't review yourself
   if (parsed.reviewedId === session.user.id) {
-    throw new Error("Ne možeš oceniti sebe");
+    return { error: "Ne možeš oceniti sebe" };
   }
 
   // Check if already reviewed
@@ -28,7 +28,7 @@ export async function createReview(data: unknown) {
   });
 
   if (existing) {
-    throw new Error("Već si ocenio ovog korisnika");
+    return { error: "Već si ocenio ovog korisnika" };
   }
 
   const review = await db.review.create({
@@ -45,12 +45,12 @@ export async function createReview(data: unknown) {
     parsed.reviewedId,
     "REVIEW_RECEIVED",
     `Nova ocena (${parsed.rating}/5)`,
-    parsed.text?.substring(0, 100) || "Primio si novu ocenu",
+    parsed.text?.substring(0, 100) || "Stigla ti je nova ocena",
     `/profil/${parsed.reviewedId}`,
   );
 
   revalidatePath(`/profil/${parsed.reviewedId}`);
-  return review;
+  return { ok: true as const, review };
 }
 
 export async function hasReviewed(reviewedId: string) {

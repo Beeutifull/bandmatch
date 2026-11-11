@@ -30,8 +30,10 @@ function LoginPageInner({ oauth }: { oauth: OAuthAvailability }) {
   // Povratak na stranicu sa koje je korisnik došao (npr. stranica škole).
   // Samo relativna putanja: "//evil.com" ili pun URL bi bio otvoren redirect.
   const requested = searchParams.get("callbackUrl");
+  // Obrnuta kosa crta i beline se takođe odbijaju: pregledač "/\evil.com" i
+  // "/<tab>/evil.com" tumači kao "//evil.com".
   const callbackUrl =
-    requested?.startsWith("/") && !requested.startsWith("//") ? requested : "/dashboard";
+    requested && /^\/(?![/\\])[^\s\\]*$/.test(requested) ? requested : "/dashboard";
   // QR sa prezentacije: demo nalog stiže sa popunjenim emailom i lozinkom.
   const prefill = demoLoginPrefill(searchParams);
 

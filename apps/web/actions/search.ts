@@ -106,7 +106,15 @@ export async function searchMusicians(input: SearchInput) {
       orderBy,
       take: GEO_SEARCH_MAX_ROWS,
       include: {
-        user: { select: { id: true, name: true, image: true, createdAt: true } },
+        user: {
+          select: {
+            id: true,
+            name: true,
+            image: true,
+            createdAt: true,
+            schoolVerification: { select: { school: { select: { name: true } } } },
+          },
+        },
         instruments: { include: { instrument: true } },
         genres: { include: { genre: true } },
       },
@@ -173,7 +181,15 @@ export async function searchMusicians(input: SearchInput) {
         where: { userId: { in: pageIds } },
         omit: PRIVATE_PROFILE_FIELDS,
         include: {
-          user: { select: { id: true, name: true, image: true, createdAt: true } },
+          user: {
+          select: {
+            id: true,
+            name: true,
+            image: true,
+            createdAt: true,
+            schoolVerification: { select: { school: { select: { name: true } } } },
+          },
+        },
           instruments: { include: { instrument: true } },
           genres: { include: { genre: true } },
         },
@@ -198,7 +214,15 @@ export async function searchMusicians(input: SearchInput) {
       take: perPage,
       omit: PRIVATE_PROFILE_FIELDS,
       include: {
-        user: { select: { id: true, name: true, image: true, createdAt: true } },
+        user: {
+          select: {
+            id: true,
+            name: true,
+            image: true,
+            createdAt: true,
+            schoolVerification: { select: { school: { select: { name: true } } } },
+          },
+        },
         instruments: { include: { instrument: true } },
         genres: { include: { genre: true } },
       },

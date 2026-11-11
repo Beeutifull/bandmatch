@@ -9,7 +9,8 @@ export function Providers({ children }: { children: React.ReactNode }) {
     <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
       <SessionProvider>
         {children}
-        <Toaster />
+        {/* Gore, da poruka ne prekrije dugmad za čuvanje na dnu forme. */}
+        <Toaster position="top-center" />
       </SessionProvider>
     </ThemeProvider>
   );
