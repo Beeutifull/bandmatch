@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { AdminSignOut } from "@/components/admin/admin-sign-out";
 import { GlassBackdrop } from "@/components/shared/glass-backdrop";
 import { requireAdminPanelAccess } from "@/lib/admin";
 
@@ -53,6 +54,9 @@ export default async function AdminLayout({ children }: { children: ReactNode })
             ← Nazad u aplikaciju
           </Link>
         </div>
+        <div className="mt-4 border-t border-border pt-4">
+          <AdminSignOut />
+        </div>
       </aside>
 
       {/* Mobilna navigacija: horizontalni red linkova iznad sadržaja */}
@@ -63,6 +67,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
         {nav.map((item) => (
           <AdminNavLink key={item.href} item={item} compact />
         ))}
+        <AdminSignOut compact />
       </nav>
 
       <main className="relative isolate min-w-0 flex-1 overflow-x-hidden p-4 md:p-6">
