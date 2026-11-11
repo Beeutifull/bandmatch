@@ -43,6 +43,10 @@ Publika (npr. vlasnici škole) dobija svoje naloge, sa svojim imenom. Prava imen
 - jednu poruku od demo muzičara (vokal od Marka iz „Beogradskog Ritma“, gitarista od bubnjara Nikole, bubnjar početnik od Jovane);
 - dolazak na „Jam polaznika i gostiju“.
 
+**Brza prijava (QR):** `/prijava?email=<email>&lozinka=<lozinka>` popunjava formu, ali samo za `@bandmatch.test` naloge. Link pravi `docs/pitch/kartice/napravi-kartice.py`.
+
+**Snimci kasnije:** prijavi se kao gost i nalepi YouTube link u profil. Ne treba ponovo pokretati seed.
+
 **Ponovno pokretanje:** postojeći nalog se ne menja. Ako treba promeniti ime ili lozinku, prvo obriši demo podatke (`UNSEED_DEMO`), pa ponovo pokreni seed.
 
 **Neispravan unos:** server se normalno podiže, a u logu stoji `[seed-demo] gost preskočen: ...`.

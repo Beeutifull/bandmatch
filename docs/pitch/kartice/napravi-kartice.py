@@ -4,13 +4,17 @@ Upotreba:
   PYTHONPATH=<scratchpad>/pylib python3 napravi-kartice.py <gosti.json> <url-aplikacije> <izlaz.html>
 
 <gosti.json> je isti JSON kao DEMO_GUESTS. Četvrta kartica je nalog škole (skola@bandmatch.test).
+QR kod vodi na prijavu sa već upisanim emailom i lozinkom, gost samo klikne „Prijavi se“.
+Pored kartica, u folder izlaza upisuje i qr-<email>.svg za slajd u prezentaciji.
 QR kod se pravi lokalno (biblioteka qrcode), ništa se ne šalje spoljnim servisima.
 """
 
 import html
 import io
 import json
+import os
 import sys
+from urllib.parse import urlencode
 
 import qrcode
 import qrcode.image.svg
@@ -26,6 +30,11 @@ def qr_svg(url: str) -> str:
     return svg[svg.index("<svg") :]
 
 
+def login_link(url: str, email: str, lozinka: str) -> str:
+    """Link koji na /prijava popunjava email i lozinku (radi samo za @bandmatch.test)."""
+    return url.rstrip("/") + "/prijava?" + urlencode({"email": email, "lozinka": lozinka})
+
+
 def kartica(naslov: str, ime: str, uloga: str, email: str, lozinka: str, url: str) -> str:
     e = html.escape
     login = url.rstrip("/") + "/prijava"
@@ -39,7 +48,7 @@ def kartica(naslov: str, ime: str, uloga: str, email: str, lozinka: str, url: st
       <dt>Email</dt><dd class="mono">{e(email)}</dd>
       <dt>Lozinka</dt><dd class="mono">{e(lozinka)}</dd>
     </dl>
-    <div class="qr">{qr_svg(login)}</div>
+    <div class="qr">{qr_svg(login_link(url, email, lozinka))}</div>
   </div>
 </div>"""
 
@@ -74,6 +83,12 @@ dd {{ font-size: 11pt; font-weight: 600; word-break: break-all; }}
 .qr svg {{ width: 100%; height: 100%; }}
 </style></head><body><div class="grid">{"".join(kartice)}</div></body></html>"""
     open(out, "w", encoding="utf-8").write(page)
+    # Posebni QR kodovi za slajd "Probajte sami" (sadrže lozinke: ne komitovati).
+    folder = os.path.dirname(os.path.abspath(out))
+    svi = [(g["email"], g["password"]) for g in gosti] + [("skola@bandmatch.test", "Demo123!")]
+    for email, lozinka in svi:
+        ime = "qr-" + email.split("@")[0] + ".svg"
+        open(os.path.join(folder, ime), "w", encoding="utf-8").write(qr_svg(login_link(url, email, lozinka)))
     print(f"kartice: {len(kartice)} → {out}")
 
 

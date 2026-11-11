@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { demoLoginPrefill } from "@/lib/demo-login-link";
 import type { OAuthAvailability } from "@/lib/oauth";
 
 const RAZLOG_MESSAGES: Record<string, string> = {
@@ -31,6 +32,8 @@ function LoginPageInner({ oauth }: { oauth: OAuthAvailability }) {
   const requested = searchParams.get("callbackUrl");
   const callbackUrl =
     requested?.startsWith("/") && !requested.startsWith("//") ? requested : "/dashboard";
+  // QR sa prezentacije: demo nalog stiže sa popunjenim emailom i lozinkom.
+  const prefill = demoLoginPrefill(searchParams);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -107,7 +110,7 @@ function LoginPageInner({ oauth }: { oauth: OAuthAvailability }) {
 
           <div className="space-y-2">
             <Label htmlFor="email">Email</Label>
-            <Input id="email" name="email" type="email" required />
+            <Input id="email" name="email" type="email" required defaultValue={prefill.email} />
           </div>
 
           <div className="space-y-2">
@@ -118,6 +121,7 @@ function LoginPageInner({ oauth }: { oauth: OAuthAvailability }) {
                 name="password"
                 type={showPassword ? "text" : "password"}
                 required
+                defaultValue={prefill.password}
               />
               <button
                 type="button"

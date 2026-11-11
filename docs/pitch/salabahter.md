@@ -67,3 +67,5 @@ PYTHONPATH=/tmp/qrlib python3 docs/pitch/kartice/napravi-kartice.py docs/pitch/k
 ```
 
 Otvori `kartice.html` u Chrome-u, pa Print, A4. Četiri kartice staju na jednu stranu i sečeš ih po isprekidanoj liniji.
+
+QR kod vodi na prijavu sa već upisanim emailom i lozinkom, pa gost samo klikne „Prijavi se“. To radi samo za naloge na `@bandmatch.test`. Za svaki drugi email link se ignoriše. Skripta pored kartica pravi i `qr-<ime>.svg` za slajd „Probajte sami“. Ti fajlovi sadrže lozinke, pa idu samo u objavljenu prezentaciju, nikad u git.
