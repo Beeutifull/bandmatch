@@ -40,8 +40,11 @@ export function Sidebar() {
   }, [collapsed, toggle]);
 
   function resolveHref(href: string) {
-    if (href === "__profile__" && session?.user?.id) {
-      return `/profil/${session.user.id}`;
+    // Dok sesija ne stigne nemamo id korisnika. Privremeno vodimo na dashboard:
+    // sirovi "__profile__" je relativna adresa koju Next unapred učitava i
+    // dobija 404 na svakoj stranici.
+    if (href === "__profile__") {
+      return session?.user?.id ? `/profil/${session.user.id}` : "/dashboard";
     }
     return href;
   }

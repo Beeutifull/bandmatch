@@ -171,6 +171,22 @@ Nije rađeno ručno, pokriveno samo automatskim testovima: pravljenje benda i po
 
 **15.** Lokalni razvojni server ostaje bez memorije posle pedesetak stranica (isti problem je već rešavan na CI-ju većim heap-om).
 
+## Drugi krug, veče 11. novembra
+
+Rađeno na lokalnom produkcijskom buildu iza Traefik proxyja (HTTPS, HTTP/2), da se ponaša kao živa verzija.
+
+**16. Nalog škole nije mogao da se odjavi (blokira demo, ispravljeno na grani `fix/qa-pred-demo`).** Admin panel nije imao dugme za odjavu. Super admin je mogao da izađe preko „Nazad u aplikaciju", ali osoblje škole bez muzičarskog profila middleware vraća u `/admin`, pa nije imalo izlaz. Na demou bi laptop ostao zaključan u nalogu škole. Dodato „Odjavi se" u bočnu traku i u mobilnu navigaciju panela; provereno za nalog škole i super admina na oba ekrana.
+
+**17. Link „Moj profil" je privremeno vodio na `__profile__` (ispravljeno na istoj grani).** Dok sesija ne stigne, bočna traka i meni „Više" su imali relativan link ka nepostojećoj stranici, koji je Next unapred učitavao i dobijao 404 na svakoj stranici. Sada privremeno vodi na dashboard. Ovim nestaje i nalaz 12.
+
+**18. Zaglavljene radnje su bile posledica načina testiranja, ne greška produkcije.** Preko običnog HTTP-a na `localhost` dugmad za dolazak na događaj, tab „Bendovi" i srce u pretrazi su se zaglavljivali u otprilike polovini pokušaja ako se pre klika sačeka nekoliko sekundi. Uzrok nije Node (isto na 22 i 25). Iza Traefika sa HTTP/2 isti test prolazi 40 od 40, a na živoj verziji 24 od 24. Jedan izuzetak: na živoj verziji su dugmad za dolazak jednom ostala siva na prvom kliku u veličini telefona (1 od 49 pokušaja ukupno), bez objašnjenja. Posle demoa vredi utvrditi šta drži veze otvorenim, jer korisnik iza proxyja koji spušta vezu na HTTP/1.1 može da naleti na isto.
+
+**19. Sitnice sa telefona, za posle demoa.** Poruke o grešci u onboardingu ostaju crvene i kad se polje ispravi, sve do sledećeg klika na „Napred". Donja navigacija se vidi i tokom onboardinga, a svaki klik na nju vraća na onboarding.
+
+Provereno i ispravno u ovom krugu, na telefonu: zamena naloga na istom uređaju (škola, muzičar, admin) bez tuđih podataka, novi korisnik od registracije do onboardinga, odgovor na poruku i nestajanje bedža, novi razgovor sa tuđeg profila, tabovi profila, čuvanje profila, dolazak na događaj, pravljenje događaja, odbijanje praznih polja pri pravljenju benda.
+
+Dodatni trag na živoj verziji: `demo-2` je na jednom događaju označen kao „Ne dolazim" (ne može da se vrati na „bez odgovora").
+
 ## Izmereno na živoj verziji
 
 | | Rezultat |

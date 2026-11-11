@@ -30,7 +30,8 @@ export function MoreSheet() {
   ];
 
   function resolveHref(href: string) {
-    if (href === "__profile__" && session?.user?.id) return `/profil/${session.user.id}`;
+    // Vidi sidebar.tsx: bez sesije privremeno na dashboard, nikad sirovi "__profile__".
+    if (href === "__profile__") return session?.user?.id ? `/profil/${session.user.id}` : "/dashboard";
     return href;
   }
 
