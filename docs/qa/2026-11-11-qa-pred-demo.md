@@ -181,6 +181,14 @@ Rađeno na lokalnom produkcijskom buildu iza Traefik proxyja (HTTPS, HTTP/2), da
 
 **18. Zaglavljene radnje su bile posledica načina testiranja, ne greška produkcije.** Preko običnog HTTP-a na `localhost` dugmad za dolazak na događaj, tab „Bendovi" i srce u pretrazi su se zaglavljivali u otprilike polovini pokušaja ako se pre klika sačeka nekoliko sekundi. Uzrok nije Node (isto na 22 i 25). Iza Traefika sa HTTP/2 isti test prolazi 40 od 40, a na živoj verziji 24 od 24. Jedan izuzetak: na živoj verziji su dugmad za dolazak jednom ostala siva na prvom kliku u veličini telefona (1 od 49 pokušaja ukupno), bez objašnjenja. Posle demoa vredi utvrditi šta drži veze otvorenim, jer korisnik iza proxyja koji spušta vezu na HTTP/1.1 može da naleti na isto.
 
+**20. Radnje i navigacija povremeno ostaju zaglavljene (blokira demo, zaobilaznica na grani `fix/react-zastoj`).** Ispravlja nalaz 18: zastoj nije samo posledica lokalnog testiranja. Potvrđen je i na pravom telefonu na živoj verziji: posle nekoliko promena između „Dolazim", „Možda" i „Ne dolazim" dugmad ostanu siva i više ne reaguju.
+- Šta se dešava: server odgovori ispravno, red radnji Next.js-a označi radnju završenom, komponenta dobije odgovor i čak izračuna novo stanje, ali React ga nikad ne prikaže. Nijedan stil, slika ni mrežni zahtev ne visi.
+- Uzrok: poznata greška u React-u (facebook/react#35399). Next 15.5.27 nosi ugrađen React `19.2.0-canary-0bdb9206-20250818`, koji je posle uvođenja greške (29. jul 2025), a pre ispravke (facebook/react#35518, januar 2026).
+- Učestalost: na živoj verziji oko 1 od 15 klikova u veličini telefona; lokalno preko običnog HTTP-a oko polovine. Pogađa svaku radnju sa `revalidatePath` i povremeno običnu navigaciju.
+- Dokaz: kad se zaglavi, bilo koja promena stanja na istom React korenu (isprobano prebacivanjem teme) odmah prikaže ispravno stanje. Pomeranje miša i skrol ne pomažu.
+- Zaobilaznica: `components/shared/transition-nudge.tsx` u korenskom rasporedu menja sopstveno stanje na svakih 300 ms dok je kartica vidljiva, što tera React da ponovo proba zaostale tranzicije. Lokalno, u najgorem slučaju: 60 od 60 pokušaja prolazi (pre toga oko 50%).
+- Posle demoa: podići Next na verziju čiji React ima ispravku, potvrditi da zastoja nema, pa ukloniti zaobilaznicu.
+
 **19. Sitnice sa telefona, za posle demoa.** Poruke o grešci u onboardingu ostaju crvene i kad se polje ispravi, sve do sledećeg klika na „Napred". Donja navigacija se vidi i tokom onboardinga, a svaki klik na nju vraća na onboarding.
 
 Provereno i ispravno u ovom krugu, na telefonu: zamena naloga na istom uređaju (škola, muzičar, admin) bez tuđih podataka, novi korisnik od registracije do onboardinga, odgovor na poruku i nestajanje bedža, novi razgovor sa tuđeg profila, tabovi profila, čuvanje profila, dolazak na događaj, pravljenje događaja, odbijanje praznih polja pri pravljenju benda.

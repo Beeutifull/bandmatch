@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { Navbar } from "@/components/layout/navbar";
 import { Providers } from "@/components/providers";
+import { TransitionNudge } from "@/components/shared/transition-nudge";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin", "latin-ext"] });
@@ -20,6 +21,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           ubacuju atribute na <body> pre hidracije; to nije app mismatch. */}
       <body className={inter.className} suppressHydrationWarning>
         <Providers>
+          <TransitionNudge />
           <Navbar />
           <main>{children}</main>
         </Providers>
