@@ -1,0 +1,51 @@
+{
+  "v": 4,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-10-28T15:30:00Z"
+  },
+  "lists": "css",
+  "title": "BandMatch × SuperVoice",
+  "cover": "cover",
+  "order": [
+    "cover",
+    "problem",
+    "trziste",
+    "bandmatch",
+    "kako",
+    "bendovi",
+    "skola",
+    "napravljeno",
+    "koristi",
+    "cene",
+    "ponuda",
+    "merimo",
+    "sledece",
+    "probajte"
+  ],
+  "sections": {
+    "s1": {
+      "description": "Problem: kako se muzičari danas traže i šta postoji na tržištu",
+      "start": "cover"
+    },
+    "s2": {
+      "description": "BandMatch: kako muzičar nalazi bend i gde je škola u aplikaciji",
+      "start": "bandmatch"
+    },
+    "s3": {
+      "description": "Partnerstvo: šta je već urađeno, šta SuperVoice dobija, cene, predlog i šta merimo",
+      "start": "napravljeno"
+    },
+    "s4": {
+      "description": "Sledeći korak i prelaz na demo",
+      "start": "sledece"
+    }
+  },
+  "faces": {
+    "inter": {
+      "family": "Inter",
+      "href": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    }
+  },
+  "designSystems": []
+}

@@ -1,5 +1,6 @@
-import type { PrismaClient } from "@prisma/client";
+import type { Prisma, PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { type DemoGuest, parseDemoGuests } from "./demo-guests";
 import { ensureReferenceData } from "./seed-reference";
 
 /**
@@ -709,40 +710,55 @@ export async function seedDemoConversations(prisma: PrismaClient): Promise<numbe
     const aId = ids[c.a];
     const bId = ids[c.b];
     if (!aId || !bId) continue;
-    const exists = await prisma.conversation.findFirst({
-      where: {
-        AND: [
-          { participants: { some: { userId: aId } } },
-          { participants: { some: { userId: bId } } },
-        ],
-      },
-      select: { id: true },
-    });
-    if (exists) continue;
+    if (await haveConversation(prisma, aId, bId)) continue;
     // Razgovori se raspoređuju unazad kroz poslednjih nekoliko dana.
     const now = new Date(Date.now() - index * 26 * 60 * 60 * 1000);
-    const conv = await prisma.conversation.create({
-      data: {
-        lastMessageAt: now,
-        participants: { create: [{ userId: aId }, { userId: bId }] },
-      },
-    });
-    let i = 0;
-    for (const m of c.messages) {
-      await prisma.message.create({
-        data: {
-          conversationId: conv.id,
-          senderId: m.from === "a" ? aId : bId,
-          content: m.text,
-          // razmakni vremena poruka da redosled bude prirodan
-          createdAt: new Date(now.getTime() - (c.messages.length - i) * 60_000),
-        },
-      });
-      i++;
-    }
+    await createDemoConversation(prisma, aId, bId, c.messages, now);
     created++;
   }
   return created;
+}
+
+/** Klijent ili transakcija: helperi se koriste i van i unutar `$transaction`. */
+type Db = PrismaClient | Prisma.TransactionClient;
+
+async function createDemoConversation(
+  prisma: Db,
+  aId: string,
+  bId: string,
+  messages: DemoConversation["messages"],
+  at: Date,
+): Promise<void> {
+  const conv = await prisma.conversation.create({
+    data: {
+      lastMessageAt: at,
+      participants: { create: [{ userId: aId }, { userId: bId }] },
+    },
+  });
+  for (const [i, m] of messages.entries()) {
+    await prisma.message.create({
+      data: {
+        conversationId: conv.id,
+        senderId: m.from === "a" ? aId : bId,
+        content: m.text,
+        // razmakni vremena poruka da redosled bude prirodan
+        createdAt: new Date(at.getTime() - (messages.length - i) * 60_000),
+      },
+    });
+  }
+}
+
+async function haveConversation(prisma: Db, aId: string, bId: string): Promise<boolean> {
+  const c = await prisma.conversation.findFirst({
+    where: {
+      AND: [
+        { participants: { some: { userId: aId } } },
+        { participants: { some: { userId: bId } } },
+      ],
+    },
+    select: { id: true },
+  });
+  return Boolean(c);
 }
 
 // ── Događaji ──────────────────────────────────────────────────────────────────
@@ -1084,6 +1100,164 @@ export async function seedDemoNotifications(prisma: PrismaClient): Promise<numbe
   return res.count;
 }
 
+// ── Gosti demoa (iz env-a DEMO_GUESTS, prava imena nisu u repou) ─────────────
+const GUEST_ROLES: Record<
+  DemoGuest["role"],
+  {
+    instrument: string;
+    level: Exp;
+    genres: string[];
+    lookingFor: Look[];
+    education: Demo["musicEducation"];
+    commitment: Demo["commitment"];
+    /** Showcase slike (bez ljudi), da dashboard ne traži dopunu profila. */
+    showcase: string[];
+    /** Demo muzičar koji gostu piše prvi, da gost odmah ima nešto u porukama. */
+    writer: string;
+    message: string;
+  }
+> = {
+  VOCAL: {
+    instrument: "Vokal",
+    level: "PROFESSIONAL",
+    genres: ["pop", "soul"],
+    lookingFor: ["BAND", "TEACHING"],
+    education: "PRIVATE_LESSONS",
+    commitment: "PROFESSIONAL",
+    showcase: [SHOWCASE.studio, SHOWCASE.kaseta],
+    writer: "demo-2@bandmatch.test",
+    message:
+      "Zdravo! Beogradski Ritam traži vokal za autorski materijal i svirke po Beogradu. Video sam tvoj profil, imaš li vremena za jednu probu?",
+  },
+  GUITAR: {
+    instrument: "Električna gitara",
+    level: "PROFESSIONAL",
+    genres: ["rock", "pop"],
+    lookingFor: ["BAND", "STUDIO_RECORDING"],
+    education: "PRIVATE_LESSONS",
+    commitment: "PROFESSIONAL",
+    showcase: [SHOWCASE.elGitara1, SHOWCASE.akustika],
+    writer: "demo-4@bandmatch.test",
+    message:
+      "Ćao! Bubnjar sam, sastavljam rok postavu i fali nam gitarista sa iskustvom. Da se čujemo ove nedelje?",
+  },
+  BEGINNER_DRUMS: {
+    instrument: "Bubnjevi",
+    level: "BEGINNER",
+    genres: ["rock"],
+    lookingFor: ["JAM_SESSION"],
+    education: "SELF_TAUGHT",
+    commitment: "HOBBY",
+    showcase: [SHOWCASE.bubnjevi],
+    writer: "demo-13@bandmatch.test",
+    message:
+      "Vidim da tek počinješ sa bubnjevima. Dođi na jam polaznika u Pegart Studiju, niko ne gleda u ritam!",
+  },
+};
+
+const GUEST_EVENT_TITLE = "Jam polaznika i gostiju";
+
+/**
+ * Pravi naloge za goste demoa: profil po ulozi, jedna dolazna poruka od demo
+ * muzičara i dolazak na jam polaznika. Postojeći nalog se ne dira (idempotentno).
+ */
+export async function seedDemoGuests(prisma: PrismaClient, guests: DemoGuest[]): Promise<number> {
+  if (guests.length === 0) return 0;
+  await ensureReferenceData(prisma);
+  const [genres, instruments, ids] = await Promise.all([
+    prisma.genre.findMany(),
+    prisma.instrument.findMany(),
+    demoUserIds(prisma),
+  ]);
+  const genreMap = Object.fromEntries(genres.map((g) => [g.slug, g.id]));
+  const instMap = Object.fromEntries(instruments.map((i) => [i.name, i.id]));
+  const event = await prisma.event.findFirst({
+    where: { title: GUEST_EVENT_TITLE, creatorId: { in: Object.values(ids) } },
+    select: { id: true },
+  });
+
+  let created = 0;
+  for (const g of guests) {
+    if (await prisma.user.findUnique({ where: { email: g.email }, select: { id: true } })) continue;
+    const role = GUEST_ROLES[g.role];
+    const coords = cities[g.city] ?? cities.Beograd;
+    const passwordHash = await bcrypt.hash(g.password, 10);
+    // Sve ili ništa: polovično napravljen gost bi se pri sledećem seedu preskočio
+    // („već postoji“) i ostao bez profila, poruke i dolaska.
+    await prisma.$transaction(async (tx) => {
+      const user = await tx.user.create({
+        data: {
+          email: g.email,
+          name: g.name,
+          passwordHash,
+          emailVerified: new Date(),
+          image: g.image ?? null,
+          gender: g.gender,
+        },
+      });
+      await tx.musicianProfile.create({
+        data: {
+          userId: user.id,
+          bio: g.bio,
+          experienceLevel: role.level,
+          city: g.city,
+          latitude: coords.lat,
+          longitude: coords.lng,
+          lookingFor: role.lookingFor,
+          availableDays: [],
+          musicEducation: role.education,
+          commitment: role.commitment,
+          travelRadius: "CITY_ONLY",
+          youtubeUrl: g.youtubeUrl ?? null,
+          youtubePublic: true,
+          onboardingCompletedAt: new Date(),
+          instruments: instMap[role.instrument]
+            ? {
+                create: [
+                  {
+                    instrumentId: instMap[role.instrument],
+                    skillLevel: role.level,
+                    isPrimary: true,
+                  },
+                ],
+              }
+            : undefined,
+          genres: {
+            create: role.genres.filter((s) => genreMap[s]).map((s) => ({ genreId: genreMap[s] })),
+          },
+        },
+      });
+      await tx.media.createMany({
+        data: role.showcase.map((url, i) => ({
+          userId: user.id,
+          type: "IMAGE" as const,
+          status: "READY" as const,
+          url,
+          sortOrder: i,
+          featured: i === 0,
+        })),
+      });
+      const writerId = ids[role.writer];
+      if (writerId && !(await haveConversation(tx, writerId, user.id))) {
+        await createDemoConversation(
+          tx,
+          writerId,
+          user.id,
+          [{ from: "a", text: role.message }],
+          new Date(Date.now() - 2 * 60 * 60 * 1000),
+        );
+      }
+      if (event) {
+        await tx.eventRSVP.create({
+          data: { eventId: event.id, userId: user.id, status: "GOING" },
+        });
+      }
+    });
+    created++;
+  }
+  return created;
+}
+
 // ── Orkestrator ───────────────────────────────────────────────────────────────
 /** Pun demo seed: profili → media → bendovi → konverzacije → događaji → škola. Sve idempotentno. */
 export async function seedDemoAll(prisma: PrismaClient): Promise<{
@@ -1093,6 +1267,7 @@ export async function seedDemoAll(prisma: PrismaClient): Promise<{
   conversations: number;
   events: number;
   school: number;
+  guests: number;
 }> {
   const profiles = await seedDemoProfiles(prisma);
   const media = await seedDemoMedia(prisma);
@@ -1101,10 +1276,14 @@ export async function seedDemoAll(prisma: PrismaClient): Promise<{
   // Škola pre događaja: nalog osoblja je organizator događaja škole.
   const school = await seedDemoSchool(prisma);
   const events = await seedDemoEvents(prisma);
+  // Gosti posle događaja: dobijaju dolazak na jam polaznika.
+  const parsed = parseDemoGuests(process.env.DEMO_GUESTS);
+  for (const e of parsed.errors) console.warn("[seed-demo] gost preskočen:", e);
+  const guests = await seedDemoGuests(prisma, parsed.guests);
   await seedDemoSaved(prisma);
   await seedDemoNotifications(prisma);
   await spreadDemoSignups(prisma);
-  return { profiles, media, bands, conversations, events, school };
+  return { profiles, media, bands, conversations, events, school, guests };
 }
 
 // ── Brisanje demo podataka ─────────────────────────────────────────────────────

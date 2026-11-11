@@ -11,7 +11,8 @@ concurrency:
 
 jobs:
   e2e:
-    runs-on: ubuntu-latest
+    # Playwright 1.60 ne podržava ubuntu 26.04 (novi ubuntu-latest).
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
 
     services:

@@ -15,6 +15,42 @@ Svi demo nalozi imaju lozinku `Demo123!`.
 
 Ako se kod jednom iskoristi, za sledeću probu treba muzičar bez bedža. Bedž se ukida na stranici škole u adminu („Ukini“).
 
+## Prezentacija
+
+Prezentacija za sastanak sa SuperVoice-om nalazi se na https://claude.ai/artifact/3oLZ3vDX3M4yv9Tup7nJ5q. Iz nje može da se preuzme PowerPoint ili PDF, a uz svaki slajd postoje beleške za govor. Kopija izvora je u `docs/pitch/deck/`.
+
+## Nalozi za goste
+
+Publika (npr. vlasnici škole) dobija svoje naloge, sa svojim imenom. Prava imena se ne upisuju u kod, nego u env promenljivu `DEMO_GUESTS` na Coolify-ju, zajedno sa `SEED_DEMO=true`:
+
+```json
+[
+  {"email":"ana@bandmatch.test","name":"Ana Primer","password":"NekaLozinka1","role":"VOCAL","gender":"FEMALE","city":"Beograd","bio":"Pevam pop i soul.","youtubeUrl":"https://www.youtube.com/watch?v=..."},
+  {"email":"marko@bandmatch.test","name":"Marko Primer","password":"NekaLozinka1","role":"GUITAR","gender":"MALE","city":"Beograd","bio":"Gitarista i producent."},
+  {"email":"luka@bandmatch.test","name":"Luka Primer","password":"NekaLozinka1","role":"BEGINNER_DRUMS","gender":"MALE","city":"Beograd","bio":"Tek počinjem."}
+]
+```
+
+**Pravila:**
+- Email mora da se završava na `@bandmatch.test`, inače se gost preskače. Tako ih brisanje demo podataka uklanja.
+- Lozinka mora imati najmanje 8 znakova.
+- `role` je jedno od `VOCAL`, `GUITAR` ili `BEGINNER_DRUMS`.
+- `image` i `youtubeUrl` nisu obavezni. Moraju biti `https://` linkovi. Bez slike se prikazuju inicijali.
+
+**Šta svaki gost dobija:**
+- profil po ulozi;
+- dve showcase slike;
+- jednu poruku od demo muzičara (vokal od Marka iz „Beogradskog Ritma“, gitarista od bubnjara Nikole, bubnjar početnik od Jovane);
+- dolazak na „Jam polaznika i gostiju“.
+
+**Brza prijava (QR):** `/prijava?email=<email>&lozinka=<lozinka>` popunjava formu, ali samo za `@bandmatch.test` naloge. Link pravi `docs/pitch/kartice/napravi-kartice.py`.
+
+**Snimci kasnije:** prijavi se kao gost i nalepi YouTube link u profil. Ne treba ponovo pokretati seed.
+
+**Ponovno pokretanje:** postojeći nalog se ne menja. Ako treba promeniti ime ili lozinku, prvo obriši demo podatke (`UNSEED_DEMO`), pa ponovo pokreni seed.
+
+**Neispravan unos:** server se normalno podiže, a u logu stoji `[seed-demo] gost preskočen: ...`.
+
 ## Redosled
 
 1. **Landing, telefon, odjavljen (45 s).** Polako skroluj: video, mreža portreta, tri koraka.
@@ -32,6 +68,8 @@ Ako se kod jednom iskoristi, za sledeću probu treba muzičar bez bedža. Bedž 
 - Izmenu profila i admin stranice Prijave i Dnevnik akcija: ispravne su, ali prazne ili tehničke.
 
 ## Pre demoa
+
+- U super admin panelu (Škole → SuperVoice → izmena) proveri opis škole. Stari opis sa produkcije pominje „7 programa“ i „jedini Steinberg centar“, a to nismo proverili. Predlog: „Škola pevanja i audio produkcije u Beogradu, od 2013. Svaki semestar se završava javnim koncertom, a u sastavu škole je studio Pegart.“
 
 - [ ] Deploy poslednjeg `main`-a. Migracije se primenjuju same tokom build-a.
 - [ ] Demo podaci: u Coolify-ju postavi `SEED_DEMO=true`, restartuj, pa vrati na `false`. Seed je idempotentan. Dodaje SuperVoice polaznike i nalog osoblja, sačuvane profile i obaveštenja. Događaje koji su prošli pomera u naredne dve nedelje.

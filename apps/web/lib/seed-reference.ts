@@ -61,7 +61,7 @@ export const SCHOOL_PARTNERS = [
     city: "Beograd",
     websiteUrl: "https://supervoice.rs",
     description:
-      "Škola pevanja sa 7 programa (Pop, Rock, R&B, Jazz, Folk) i škola audio produkcije. Jedini sertifikovani Steinberg centar u Srbiji. Osnivači: Petar i Suzana Branković.",
+      "Škola pevanja i audio produkcije u Beogradu, od 2013. Svaki semestar se završava javnim koncertom, a u sastavu škole je studio Pegart.",
     isActive: true,
   },
 ];
