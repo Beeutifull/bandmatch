@@ -19,6 +19,7 @@
     "koristi",
     "cene",
     "ponuda",
+    "plan",
     "merimo",
     "sledece",
     "probajte"
@@ -33,7 +34,7 @@
       "start": "bandmatch"
     },
     "s3": {
-      "description": "Partnerstvo: šta je već urađeno, šta SuperVoice dobija, cene, predlog i šta merimo",
+      "description": "Partnerstvo: šta je već urađeno, šta SuperVoice dobija, cene, predlog, plan pilota i šta merimo",
       "start": "napravljeno"
     },
     "s4": {

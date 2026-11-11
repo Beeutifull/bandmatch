@@ -218,7 +218,7 @@ export function FilterBar({ genres, instruments }: FilterBarProps) {
       {/* Genre chips - pill style */}
       <div className="space-y-2">
         <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-          Zanrovi
+          Žanrovi
         </Label>
         <div className="flex flex-wrap gap-2">
           {genres.map((genre) => {

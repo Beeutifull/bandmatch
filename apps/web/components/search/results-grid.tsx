@@ -26,7 +26,7 @@ export function ResultsGrid(props: ResultsGridProps) {
     return (
       <div className="py-16 text-center text-muted-foreground">
         <p className="text-lg font-medium">Nema rezultata</p>
-        <p className="text-sm mt-1.5">Pokusajte sa drugim filterima.</p>
+        <p className="text-sm mt-1.5">Pokušaj sa drugim filterima.</p>
       </div>
     );
   }
@@ -89,7 +89,7 @@ export function ResultsGrid(props: ResultsGridProps) {
             onClick={() => goToPage(props.data.page + 1)}
             className="rounded-xl border-border hover:bg-primary hover:text-primary-foreground hover:border-primary transition-colors"
           >
-            Sledeca
+            Sledeća
             <ChevronRight className="h-4 w-4 ml-1" />
           </Button>
         </div>

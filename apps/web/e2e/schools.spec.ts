@@ -29,6 +29,11 @@ async function openSuperVoice(page: Page): Promise<string> {
 }
 
 test.describe("Škole: kodovi i uloge", () => {
+  // Svaki test se prijavljuje bar još jednim nalogom. Posle prijave stranica se
+  // učitava iznova (vidi login-form.tsx), a u CI-ju dev server svaku rutu
+  // kompajlira pri prvoj poseti, pa podrazumevanih 60 s nije dovoljno.
+  test.describe.configure({ timeout: 180_000 });
+
   test("super admin pravi kod, polaznik ga koristi, kod ne radi drugi put", async ({
     page,
     browser,

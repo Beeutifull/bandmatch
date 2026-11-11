@@ -66,8 +66,12 @@ function LoginPageInner({ oauth }: { oauth: OAuthAvailability }) {
       }
       setLoading(false);
     } else {
-      router.push(callbackUrl);
-      router.refresh();
+      // Puno učitavanje, ne router.push: dok je korisnik bio odjavljen, Next je
+      // mogao unapred da učita zaštićenu stranicu (npr. logo ka /dashboard u
+      // traci na telefonu) i da zapamti preusmerenje na /prijava. router.push bi
+      // iskoristio to zapamćeno preusmerenje i vratio tek prijavljenog korisnika
+      // na prijavu. Novo učitavanje briše sve što je zapamćeno pre prijave.
+      window.location.assign(callbackUrl);
     }
   }
 
