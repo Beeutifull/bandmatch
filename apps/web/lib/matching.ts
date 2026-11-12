@@ -402,6 +402,7 @@ export async function getRecommendedMusicians(
     experienceLevel: ExpLevel;
     instruments: { instrument: { name: string }; isPrimary: boolean }[];
     genres: { genre: { name: string } }[];
+    school: { name: string } | null;
     score: number;
     breakdown: MusicianBreakdown;
   }>
@@ -423,6 +424,7 @@ export async function getRecommendedMusicians(
         name: true,
         image: true,
         createdAt: true,
+        schoolVerification: { select: { school: { select: { name: true } } } },
         musicianProfile: {
           select: {
             ...SCORING_PROFILE_SELECT,
@@ -459,6 +461,7 @@ export async function getRecommendedMusicians(
           isPrimary: i.isPrimary,
         })),
         genres: p.genres.map((g) => ({ genre: { name: g.genre.name } })),
+        school: c.schoolVerification?.school ?? null,
         score: s.score,
         breakdown: s.breakdown,
       };

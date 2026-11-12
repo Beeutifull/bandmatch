@@ -41,6 +41,20 @@ export default async function KorisniciPage({ searchParams }: PageProps) {
           </Link>
         ))}
       </div>
+      <form action="/admin/korisnici" className="mb-4 flex max-w-md gap-2">
+        {filter !== "all" && <input type="hidden" name="filter" value={filter} />}
+        <input
+          type="search"
+          name="q"
+          defaultValue={sp.q ?? ""}
+          placeholder="Ime ili email"
+          aria-label="Pretraga korisnika"
+          className="min-w-0 flex-1 rounded-md border border-border bg-background px-3 py-1.5 text-sm"
+        />
+        <button type="submit" className="rounded-md border border-border bg-card px-3 py-1.5 text-sm hover:bg-secondary">
+          Traži
+        </button>
+      </form>
       <div className="border rounded-lg bg-card overflow-x-auto">
         <table className="w-full text-sm">
           <thead>

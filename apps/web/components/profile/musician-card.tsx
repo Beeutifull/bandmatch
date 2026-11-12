@@ -15,6 +15,8 @@ interface MusicianCardProps {
   genres: { genre: { name: string } }[];
   matchScore?: number;
   initialSaved?: boolean;
+  /** Škola čiji je muzičar verifikovani polaznik (bedž na kartici). */
+  school?: { name: string } | null;
   /** "glass" applies the landing-style glassmorphism surface + glow (used on dashboard). */
   variant?: "default" | "glass";
 }
@@ -40,6 +42,7 @@ export function MusicianCard({
   genres,
   matchScore,
   initialSaved = false,
+  school,
   variant = "default",
 }: MusicianCardProps) {
   const [saved, setSaved] = useState(initialSaved);
@@ -118,6 +121,14 @@ export function MusicianCard({
             </div>
           </div>
         </div>
+
+        {/* Bedž škole. Nije link jer je cela kartica već link ka profilu. */}
+        {school && (
+          <span className="inline-flex max-w-full items-center gap-1.5 self-start rounded-2xl border border-[#e7c021]/40 bg-[#e7c021]/10 px-3 py-1 text-xs font-medium text-[#8a6f00] dark:text-[#e7c021]">
+            <GraduationCap className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">Polaznik · {school.name}</span>
+          </span>
+        )}
 
         {/* Primary instrument + experience */}
         <div className="flex items-center gap-2 flex-wrap">

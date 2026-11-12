@@ -161,7 +161,10 @@ export function NotificationBell({ side = "right" }: { side?: "right" | "bottom"
                           {formatTime(n.createdAt)}
                         </span>
                       </div>
-                      <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">{n.body}</p>
+                      <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">
+                        {/* Obaveštenja o prijavama nose internu oznaku [r:…] radi sprečavanja duplikata. */}
+                        {n.body?.replace(/^\[r:[^\]]+\]\s*/, "")}
+                      </p>
                     </div>
                     {!n.read && (
                       <span className="shrink-0 self-center w-2 h-2 rounded-full bg-primary" />

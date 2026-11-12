@@ -62,6 +62,8 @@ export default async function SchoolPage({ params }: { params: Promise<{ slug: s
   const isVerified = myVerification?.schoolId === school.id;
   // Polaznik druge škole ne vidi formu za kod (jedan polaznik = jedna škola).
   const verifiedElsewhere = Boolean(myVerification) && !isVerified;
+  // Osoblju ove škole se ne nudi unos koda (kodove ono izdaje).
+  const isStaffHere = session?.user?.staffSchoolId === school.id;
 
   return (
     <div className="relative isolate mx-auto max-w-5xl space-y-8">
@@ -161,7 +163,7 @@ export default async function SchoolPage({ params }: { params: Promise<{ slug: s
         </section>
       )}
 
-      {session?.user && !isVerified && !verifiedElsewhere && (
+      {session?.user && !isVerified && !verifiedElsewhere && !isStaffHere && (
         <section
           className={`${CARD} flex flex-col gap-4 border-dashed border-[#e7c021]/40 p-6 sm:flex-row sm:items-center`}
         >
@@ -188,7 +190,7 @@ export default async function SchoolPage({ params }: { params: Promise<{ slug: s
           <div className="flex-1">
             <h2 className="font-semibold">Verifikovan si kao polaznik</h2>
             <p className="text-sm text-muted-foreground">
-              Bedž škole se vidi na tvom profilu i u pretrazi.
+              Bedž škole se vidi na tvom profilu, u pretrazi i u preporukama.
             </p>
           </div>
           <Button variant="outline" asChild>

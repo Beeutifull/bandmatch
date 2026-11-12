@@ -214,7 +214,12 @@ export async function verifyEmailChange(token: string): Promise<EmailChangeResul
   } catch (_err) {}
 
   // Invalidacija trenutne sesije — korisnik mora ponovo da se prijavi sa novom email adresom.
-  await signOut({ redirect: false });
+  // Ova funkcija se zove iz renderovanja stranice, gde kolačići ne mogu da se
+  // menjaju, pa signOut tu baca grešku. Sesija je svakako već nevažeća zbog
+  // uvećanog tokenVersion; brisanje kolačića je samo čišćenje.
+  try {
+    await signOut({ redirect: false });
+  } catch (_err) {}
 
   return { status: "success", newEmail, signedOut: true };
 }

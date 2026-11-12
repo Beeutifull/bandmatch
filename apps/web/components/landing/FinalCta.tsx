@@ -10,11 +10,8 @@ type Props = { faces: string[] };
 
 const FOOTER_LINKS = [
   { label: "Pretraži muzičare", href: "/pretraga" },
-  { label: "Za škole", href: "/za-skole" },
-  { label: "O nama", href: "/o-platformi" },
-  { label: "Kontakt", href: "/kontakt" },
-  { label: "Privatnost", href: "/privatnost" },
-  { label: "Pravila", href: "/pravila" },
+  { label: "Prijava", href: "/prijava" },
+  { label: "Registracija", href: "/registracija" },
 ];
 
 function GlitchText({ text, className }: { text: string; className?: string }) {

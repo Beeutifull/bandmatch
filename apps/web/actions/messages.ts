@@ -186,6 +186,31 @@ export async function getMessages(conversationId: string, cursor?: string) {
   return messages.reverse();
 }
 
+/**
+ * Označi razgovor kao pročitan. Poziva se kad poruka stigne uživo u već otvoren
+ * razgovor: korisnik ju je video, pa ne sme da ostane u brojaču nepročitanih.
+ */
+export async function markConversationRead(conversationId: string) {
+  const session = await auth();
+  if (!session?.user) throw new Error("Unauthorized");
+
+  await Promise.all([
+    db.conversationParticipant.updateMany({
+      where: { conversationId, userId: session.user.id },
+      data: { lastReadAt: new Date() },
+    }),
+    db.notification.updateMany({
+      where: {
+        userId: session.user.id,
+        type: "NEW_MESSAGE",
+        link: `/poruke/${conversationId}`,
+        read: false,
+      },
+      data: { read: true },
+    }),
+  ]);
+}
+
 export async function getConversations() {
   const session = await auth();
   if (!session?.user) return [];

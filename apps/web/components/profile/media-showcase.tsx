@@ -2,6 +2,7 @@
 
 import { Play, Star, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { ReportButton } from "@/components/profile/report-button";
 
 interface MediaItem {
@@ -136,7 +137,9 @@ function Lightbox({ item, onClose }: { item: LightboxItem; onClose: () => void }
     };
   }, [onClose]);
 
-  return (
+  // Portal u <body>: unutar stranice profila modal je zarobljen u njenom sloju,
+  // pa je gornja traka na telefonu prekrivala dugme za zatvaranje.
+  return createPortal(
     <div
       className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4"
       role="dialog"
@@ -174,7 +177,8 @@ function Lightbox({ item, onClose }: { item: LightboxItem; onClose: () => void }
           className="relative max-h-full max-w-full object-contain rounded-lg"
         />
       )}
-    </div>
+    </div>,
+    document.body,
   );
 }
 

@@ -42,6 +42,8 @@ export function FilterBar({ genres, instruments }: FilterBarProps) {
   const city = searchParams.get("city") ?? "";
   const level = searchParams.get("level") ?? "";
   const sort = searchParams.get("sort") ?? "relevance";
+  // Nivo i sortiranje važe samo za muzičare; na tabu Bendovi ne rade ništa.
+  const isBands = searchParams.get("tab") === "bands";
 
   const [showFilters, setShowFilters] = useState(false);
   const activeCount =
@@ -177,42 +179,46 @@ export function FilterBar({ genres, instruments }: FilterBarProps) {
           </Select>
         </div>
 
-        <div className="space-y-1.5">
-          <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-            Nivo
-          </Label>
-          <Select
-            value={level}
-            onValueChange={(val) => updateParams({ level: val === "all" ? null : val })}
-          >
-            <SelectTrigger className="rounded-md border-border bg-secondary/50 focus:ring-primary/30 focus:ring-2">
-              <SelectValue placeholder="Svi nivoi" />
-            </SelectTrigger>
-            <SelectContent className="rounded-md">
-              <SelectItem value="all">Svi nivoi</SelectItem>
-              {EXP_LEVELS.map((l) => (
-                <SelectItem key={l.value} value={l.value}>
-                  {l.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+        {!isBands && (
+          <>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                Nivo
+              </Label>
+              <Select
+                value={level}
+                onValueChange={(val) => updateParams({ level: val === "all" ? null : val })}
+              >
+                <SelectTrigger className="rounded-md border-border bg-secondary/50 focus:ring-primary/30 focus:ring-2">
+                  <SelectValue placeholder="Svi nivoi" />
+                </SelectTrigger>
+                <SelectContent className="rounded-md">
+                  <SelectItem value="all">Svi nivoi</SelectItem>
+                  {EXP_LEVELS.map((l) => (
+                    <SelectItem key={l.value} value={l.value}>
+                      {l.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
 
-        <div className="space-y-1.5">
-          <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-            Sortiranje
-          </Label>
-          <Select value={sort} onValueChange={(val) => updateParams({ sort: val })}>
-            <SelectTrigger className="rounded-md border-border bg-secondary/50 focus:ring-primary/30 focus:ring-2">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent className="rounded-md">
-              <SelectItem value="relevance">Relevantnost</SelectItem>
-              <SelectItem value="newest">Najnoviji</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                Sortiranje
+              </Label>
+              <Select value={sort} onValueChange={(val) => updateParams({ sort: val })}>
+                <SelectTrigger className="rounded-md border-border bg-secondary/50 focus:ring-primary/30 focus:ring-2">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="rounded-md">
+                  <SelectItem value="relevance">Relevantnost</SelectItem>
+                  <SelectItem value="newest">Najnoviji</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </>
+        )}
       </div>
 
       {/* Genre chips - pill style */}

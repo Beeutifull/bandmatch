@@ -113,14 +113,16 @@ const LOOKING_FOR_OPTIONS = [
   { value: "COLLABORATION", label: "Saradnja" },
 ] as const;
 
-const DAY_NAMES = [
-  "Ponedeljak",
-  "Utorak",
-  "Sreda",
-  "Četvrtak",
-  "Petak",
-  "Subota",
-  "Nedelja",
+// Vrednost dana je kao u JavaScript-u (0 = nedelja), isto kao u onboardingu i
+// na profilu. Redosled prikaza je od ponedeljka.
+const DAYS = [
+  { value: 1, label: "Ponedeljak" },
+  { value: 2, label: "Utorak" },
+  { value: 3, label: "Sreda" },
+  { value: 4, label: "Četvrtak" },
+  { value: 5, label: "Petak" },
+  { value: 6, label: "Subota" },
+  { value: 0, label: "Nedelja" },
 ] as const;
 
 type InstrumentEntry = {
@@ -344,13 +346,13 @@ export function MusicianForm({
       city,
       lookingFor,
       availableDays,
-      influences: influences || undefined,
-      equipment: serializeEquipment(equipmentItems),
-      phone: phone || undefined,
-      websiteUrl: websiteUrl || undefined,
-      instagramHandle: instagramHandle || undefined,
-      youtubeUrl: youtubeUrl || undefined,
-      tiktokHandle: tiktokHandle || undefined,
+      influences: influences.trim() || null,
+      equipment: serializeEquipment(equipmentItems) ?? null,
+      phone: phone.trim() || null,
+      websiteUrl: websiteUrl.trim() || null,
+      instagramHandle: instagramHandle.trim() || null,
+      youtubeUrl: youtubeUrl.trim() || null,
+      tiktokHandle: tiktokHandle.trim() || null,
       phonePublic,
       websitePublic,
       instagramPublic,
@@ -397,7 +399,11 @@ export function MusicianForm({
           className="hidden"
           onChange={(e) => {
             const file = e.target.files?.[0];
-            if (file) setAvatarCropFile(file);
+            if (file && !["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+              toast.error("Izaberi sliku u formatu JPG, PNG ili WebP.");
+            } else if (file) {
+              setAvatarCropFile(file);
+            }
             e.target.value = "";
           }}
         />
@@ -783,18 +789,18 @@ export function MusicianForm({
           <div className="space-y-3">
             <Label>Dostupni dani</Label>
             <div className="flex flex-wrap gap-2">
-              {DAY_NAMES.map((day, idx) => (
+              {DAYS.map((day) => (
                 <button
-                  key={idx}
+                  key={day.value}
                   type="button"
-                  onClick={() => toggleDay(idx)}
+                  onClick={() => toggleDay(day.value)}
                   className={`cursor-pointer px-3 py-1.5 rounded-md text-sm font-medium transition-all ${
-                    availableDays.includes(idx)
+                    availableDays.includes(day.value)
                       ? "bg-accent text-accent-foreground"
                       : "bg-secondary/50 text-muted-foreground border border-border hover:bg-secondary"
                   }`}
                 >
-                  {day}
+                  {day.label}
                 </button>
               ))}
             </div>

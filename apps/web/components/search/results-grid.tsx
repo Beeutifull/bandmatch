@@ -61,6 +61,7 @@ export function ResultsGrid(props: ResultsGridProps) {
                 genres={item.genres}
                 matchScore={props.matchScores?.[item.user?.id]}
                 initialSaved={props.savedIds?.includes(item.user?.id) ?? false}
+                school={item.user?.schoolVerification?.school}
                 variant="glass"
               />
             ))}

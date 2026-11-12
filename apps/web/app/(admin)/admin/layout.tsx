@@ -12,6 +12,7 @@ import type { ReactNode } from "react";
 import { AdminSignOut } from "@/components/admin/admin-sign-out";
 import { GlassBackdrop } from "@/components/shared/glass-backdrop";
 import { requireAdminPanelAccess } from "@/lib/admin";
+import { db } from "@/lib/db";
 
 type NavItem = { href: string; label: string; icon: typeof Shield };
 
@@ -33,6 +34,21 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     ? SUPER_ADMIN_NAV
     : [{ href: `/admin/skole/${user.staffSchoolId}`, label: "Moja škola", icon: GraduationCap }];
   const roleLabel = user.isAdmin ? "Super admin" : "Osoblje škole";
+  // „Nazad u aplikaciju" ima smisla samo za nalog sa muzičarskim profilom;
+  // ostale middleware odmah vraća u panel. Osoblje škole umesto toga dobija
+  // link ka javnoj stranici svoje škole.
+  const staffSchool =
+    !user.onboarded && user.staffSchoolId
+      ? await db.schoolPartner.findUnique({
+          where: { id: user.staffSchoolId },
+          select: { slug: true },
+        })
+      : null;
+  const exitLink = user.onboarded
+    ? { href: "/dashboard", label: "← Nazad u aplikaciju" }
+    : staffSchool
+      ? { href: `/skola/${staffSchool.slug}`, label: "Javna stranica škole →" }
+      : null;
 
   return (
     <div className="min-h-screen md:flex">
@@ -49,11 +65,13 @@ export default async function AdminLayout({ children }: { children: ReactNode })
             <AdminNavLink key={item.href} item={item} />
           ))}
         </nav>
-        <div className="mt-6">
-          <Link href="/dashboard" className="text-xs text-muted-foreground hover:underline">
-            ← Nazad u aplikaciju
-          </Link>
-        </div>
+        {exitLink && (
+          <div className="mt-6">
+            <Link href={exitLink.href} className="text-xs text-muted-foreground hover:underline">
+              {exitLink.label}
+            </Link>
+          </div>
+        )}
         <div className="mt-4 border-t border-border pt-4">
           <AdminSignOut />
         </div>

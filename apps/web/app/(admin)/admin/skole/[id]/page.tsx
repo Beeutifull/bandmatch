@@ -110,26 +110,26 @@ export default async function AdminSchoolPage({
           <EmptyState>Još nema kodova.</EmptyState>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm sm:min-w-[40rem]">
+            <table className="w-full text-left text-xs sm:min-w-[40rem] sm:text-sm">
               <thead className="text-muted-foreground">
                 <tr>
-                  <th className="py-2 font-normal">Kod</th>
-                  <th className="hidden py-2 font-normal sm:table-cell">Program</th>
-                  <th className="py-2 font-normal">Status</th>
-                  <th className="py-2 font-normal">Iskoristio</th>
-                  <th className="hidden py-2 font-normal sm:table-cell">Važi do</th>
+                  <th className="py-2 pr-3 font-normal">Kod</th>
+                  <th className="hidden py-2 pr-3 font-normal sm:table-cell">Program</th>
+                  <th className="py-2 pr-3 font-normal">Status</th>
+                  <th className="py-2 pr-3 font-normal">Iskoristio</th>
+                  <th className="hidden py-2 pr-3 font-normal sm:table-cell">Važi do</th>
                   <th className="py-2" />
                 </tr>
               </thead>
               <tbody>
                 {codes.map((c) => (
                   <tr key={c.id} className="border-t border-border">
-                    <td className="py-2 font-mono tabular-nums text-foreground">{c.code}</td>
-                    <td className="hidden py-2 text-muted-foreground sm:table-cell">
+                    <td className="whitespace-nowrap py-2 pr-3 font-mono tabular-nums text-foreground">{c.code}</td>
+                    <td className="hidden py-2 pr-3 text-muted-foreground sm:table-cell">
                       {c.program ?? "—"}
                     </td>
-                    <td className="py-2 text-foreground">{STATUS_LABEL[c.status]}</td>
-                    <td className="py-2">
+                    <td className="py-2 pr-3 text-foreground">{STATUS_LABEL[c.status]}</td>
+                    <td className="py-2 pr-3">
                       {c.usedBy ? (
                         <Link href={`/profil/${c.usedBy.id}`} className="hover:underline">
                           {c.usedBy.name}
@@ -138,7 +138,7 @@ export default async function AdminSchoolPage({
                         <span className="text-muted-foreground">—</span>
                       )}
                     </td>
-                    <td className="hidden py-2 tabular-nums text-muted-foreground sm:table-cell">
+                    <td className="hidden py-2 pr-3 tabular-nums text-muted-foreground sm:table-cell">
                       {c.expiresAt ? dateFormat.format(c.expiresAt) : "bez roka"}
                     </td>
                     <td className="py-2 text-right">

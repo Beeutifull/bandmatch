@@ -228,6 +228,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
                 </Button>
                 <SaveButton userId={user.id} initialSaved={saved} />
                 <InviteButton userId={user.id} />
+                <ReportButton target={{ type: "USER", userId: user.id }} />
               </>
             )}
           </div>
@@ -235,7 +236,9 @@ export default async function ProfilePage({ params }: { params: Promise<{ id: st
 
         {/* Bio — full width below avatar row */}
         <div className="mt-3 pt-3 border-t border-border">
-          <p className="text-sm leading-[1.7] text-foreground/70">{profile.bio}</p>
+          <p className="text-sm leading-[1.7] text-foreground/70 [overflow-wrap:anywhere]">
+            {profile.bio}
+          </p>
         </div>
       </div>
 
